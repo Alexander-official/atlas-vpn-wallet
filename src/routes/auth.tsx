@@ -59,7 +59,7 @@ function AuthPage() {
   const input = "w-full rounded-xl border border-input bg-card px-4 py-3 outline-hidden focus:border-primary";
   return (
     <main className="mx-auto flex min-h-[80vh] max-w-sm flex-col justify-center px-4">
-      <h1 className="font-display text-3xl font-bold">{mode === "login" ? t("login") : t("register")}</h1>
+      <h1 className="font-display text-5xl">{mode === "login" ? t("login") : t("register")}</h1>
       <form onSubmit={submit} className="mt-8 space-y-3">
         <input aria-label={t("username")} placeholder={t("username")} className={input} value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" />
         <input aria-label={t("password")} placeholder={t("password")} type="password" minLength={6} required className={input} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={mode === "login" ? "current-password" : "new-password"} />

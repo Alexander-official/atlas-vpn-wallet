@@ -1,4 +1,4 @@
 - [ ] Binance otomatik ödeme (Binance Pay anahtarları bekleniyor)
 - [ ] Admin hesabı: kullanıcı kayıt olunca admin rolü verilecek
 - [x] RU/TKM panellerine otomatik VPN açma
-- [ ] Tasarımı daha özgün hale getirme
+- [x] Tasarımı daha özgün hale getirme

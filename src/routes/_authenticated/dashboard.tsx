@@ -75,8 +75,8 @@ function Dashboard() {
       <div className="grid gap-4 md:grid-cols-[1fr_1.4fr]">
         <div className={card}>
           <div className="font-mono text-xs uppercase tracking-widest text-muted-foreground">{t("balance")} · {profile?.username}</div>
-          <div className="mt-4 font-display text-4xl font-bold">{Number(profile?.balance_rub ?? 0)} ₽</div>
-          <div className="mt-1 font-display text-2xl font-semibold text-muted-foreground">{Number(profile?.balance_tmt ?? 0)} TMT</div>
+          <div className="mt-4 font-display text-6xl">{Number(profile?.balance_rub ?? 0)} ₽</div>
+          <div className="mt-1 font-display text-2xl  text-muted-foreground">{Number(profile?.balance_tmt ?? 0)} TMT</div>
         </div>
         <div className={card}>
           <div className="font-mono text-xs uppercase tracking-widest text-muted-foreground">{t("topup")}</div>
@@ -97,23 +97,23 @@ function Dashboard() {
       </div>
 
       <section>
-        <h2 className="mb-4 font-display text-2xl font-bold">{t("plans")}</h2>
+        <h2 className="mb-4 font-display text-4xl">{t("plans")}</h2>
         <PlansGrid trialUsed={profile?.trial_used ?? false} renderAction={(p) => (
           <div className="grid grid-cols-2 gap-2">
-            <button disabled={buy.isPending} onClick={() => buy.mutate({ plan: p.id, currency: "rub" })} className="rounded-full bg-secondary py-2 text-sm font-semibold hover:bg-primary hover:text-primary-foreground">{Number(p.price_rub)} ₽</button>
-            <button disabled={buy.isPending} onClick={() => buy.mutate({ plan: p.id, currency: "tmt" })} className="rounded-full bg-secondary py-2 text-sm font-semibold hover:bg-primary hover:text-primary-foreground">{Number(p.price_tmt)} TMT</button>
+            <button disabled={buy.isPending} onClick={() => buy.mutate({ plan: p.id, currency: "rub" })} className="rounded-full bg-primary py-2 text-sm font-medium text-primary-foreground hover:opacity-85">{Number(p.price_rub)} ₽</button>
+            <button disabled={buy.isPending} onClick={() => buy.mutate({ plan: p.id, currency: "tmt" })} className="rounded-full bg-primary py-2 text-sm font-medium text-primary-foreground hover:opacity-85">{Number(p.price_tmt)} TMT</button>
           </div>
         )} />
       </section>
 
       <section>
-        <h2 className="mb-4 font-display text-2xl font-bold">{t("mySubs")}</h2>
+        <h2 className="mb-4 font-display text-4xl">{t("mySubs")}</h2>
         {subs?.length ? (
           <div className="space-y-3">
             {subs.map((s) => (
               <div key={s.id} className={card}>
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <div className="font-display text-lg font-semibold">{s.plan_title} · {s.traffic_gb_month} {t("gbMonth")}</div>
+                  <div className="font-display text-lg ">{s.plan_title} · {s.traffic_gb_month} {t("gbMonth")}</div>
                   <div className="font-mono text-sm text-muted-foreground">{t("until")} {new Date(s.expires_at).toLocaleDateString()}</div>
                 </div>
                 {s.config ? (
@@ -132,7 +132,7 @@ function Dashboard() {
 
       {!!topups?.length && (
         <section>
-          <h2 className="mb-4 font-display text-2xl font-bold">{t("myTopups")}</h2>
+          <h2 className="mb-4 font-display text-4xl">{t("myTopups")}</h2>
           <div className="divide-y divide-border rounded-2xl border border-border bg-card">
             {topups.map((x) => (
               <div key={x.id} className="grid grid-cols-[minmax(0,1fr)_auto] gap-2 px-4 py-3 text-sm">

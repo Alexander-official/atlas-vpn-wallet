@@ -20,8 +20,8 @@ export function Header() {
   return (
     <header className="sticky top-0 z-30 border-b border-border bg-background/80 backdrop-blur">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
-        <Link to="/" className="font-display text-lg font-bold tracking-tight">
-          arslan<span className="text-primary">/</span>vpn
+        <Link to="/" className="font-display text-2xl tracking-tight">
+          arslan<em className="text-primary">/</em>vpn
         </Link>
         <nav className="flex flex-1 flex-wrap items-center gap-4">
           {session && <Link to="/dashboard" className={link}>{t("dashboard")}</Link>}

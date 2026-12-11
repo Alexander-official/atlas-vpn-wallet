@@ -35,7 +35,7 @@ function AdminPage() {
   if (!isAdmin) return <main className="mx-auto max-w-6xl px-4 py-20 text-muted-foreground">403</main>;
   return (
     <main className="mx-auto max-w-6xl px-4 py-10">
-      <h1 className="font-display text-3xl font-bold">Admin</h1>
+      <h1 className="font-display text-5xl">Admin</h1>
       <div className="my-6 flex flex-wrap gap-2">
         {TABS.map((x) => (
           <button key={x} onClick={() => setTab(x)} className={`rounded-full border px-4 py-1.5 text-sm ${tab === x ? "border-primary bg-primary text-primary-foreground" : "border-border"}`}>{x}</button>
@@ -80,7 +80,7 @@ function Topups() {
           <div key={x.id} className="rounded-2xl border border-border bg-card p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <span className="font-display text-xl font-bold">{Number(x.amount)} {x.method === "tmt" ? "TMT" : "₽"}</span>
+                <span className="font-display text-xl ">{Number(x.amount)} {x.method === "tmt" ? "TMT" : "₽"}</span>
                 <span className="ml-3 text-sm text-muted-foreground">{p?.username}{p?.tg_username ? ` · @${p.tg_username}` : ""} · {new Date(x.created_at).toLocaleString()}</span>
               </div>
               <span className="font-mono text-xs uppercase">{x.status}</span>

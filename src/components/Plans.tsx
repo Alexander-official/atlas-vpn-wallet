@@ -29,14 +29,14 @@ export function PlansGrid({ renderAction, trialUsed }: { renderAction: (p: Plan)
   return (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       {list.map((p, i) => (
-        <div key={p.id} className={`group relative flex flex-col rounded-2xl border p-6 transition-colors ${i === 2 ? "border-primary bg-primary/5" : "border-border bg-card hover:border-primary/50"}`}>
-          <div className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
+        <div key={p.id} className={`group relative flex flex-col rounded-2xl border p-6 transition-colors ${i === 2 ? "border-ink bg-ink text-ink-foreground" : "border-border bg-card hover:border-primary/50"}`}>
+          <div className="font-mono text-xs uppercase tracking-widest opacity-60">
             {p.is_trial ? `${p.duration_days} ${t("days")} · ${t("trialNote")}` : `${p.duration_days} ${t("days")}`}
           </div>
-          <div className="mt-2 font-display text-3xl font-bold">{title(p)}</div>
+          <div className="mt-2 font-display text-5xl">{title(p)}</div>
           <div className="mt-6 space-y-1">
-            <div className="font-display text-2xl font-semibold">{Number(p.price_rub)} ₽</div>
-            <div className="font-mono text-sm text-muted-foreground">{Number(p.price_tmt)} TMT</div>
+            <div className="font-mono text-2xl font-medium">{Number(p.price_rub)} ₽</div>
+            <div className="font-mono text-sm opacity-60">{Number(p.price_tmt)} TMT</div>
           </div>
           <div className="mt-4 font-mono text-sm"><span className="text-primary">●</span> {p.traffic_gb_month} {t("gbMonth")}</div>
           <div className="mt-6 flex-1" />
