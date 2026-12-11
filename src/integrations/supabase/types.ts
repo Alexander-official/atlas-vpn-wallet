@@ -270,6 +270,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_adjust_balance: {
+        Args: { p_amount: number; p_currency: string; p_user: string }
+        Returns: undefined
+      }
       approve_topup: { Args: { p_id: string }; Returns: undefined }
       buy_plan: {
         Args: { p_currency: string; p_plan: string }

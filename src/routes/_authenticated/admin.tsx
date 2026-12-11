@@ -15,7 +15,7 @@ export const Route = createFileRoute("/_authenticated/admin")({
   component: AdminPage,
 });
 
-const TABS = ["Ödemeler", "Abonelikler", "Tarifeler", "Mesajlar"] as const;
+const TABS = ["Mesajlar", "Ödemeler", "Kullanıcılar", "Abonelikler", "Tarifeler"] as const;
 const input = "rounded-lg border border-input bg-background px-3 py-2 text-sm outline-hidden focus:border-primary";
 const btn = "rounded-full bg-primary px-4 py-1.5 text-sm font-semibold text-primary-foreground disabled:opacity-50";
 
@@ -33,7 +33,7 @@ function useProfilesMap() {
 function AdminPage() {
   const { userId } = Route.useRouteContext();
   const { data: isAdmin, isLoading } = useIsAdmin(userId);
-  const [tab, setTab] = useState<(typeof TABS)[number]>("Ödemeler");
+  const [tab, setTab] = useState<(typeof TABS)[number]>("Mesajlar");
   if (isLoading) return null;
   if (!isAdmin) return <main className="mx-auto max-w-6xl px-4 py-20 text-muted-foreground">403</main>;
   return (
@@ -46,6 +46,7 @@ function AdminPage() {
       </div>
       {tab === "Ödemeler" && <Topups />}
       {tab === "Abonelikler" && <Subs />}
+      {tab === "Kullanıcılar" && <Users />}
       {tab === "Tarifeler" && <PlansAdmin />}
       {tab === "Mesajlar" && <Chats meId={userId} />}
     </main>
@@ -332,8 +333,91 @@ function Chats({ meId }: { meId: string }) {
               {selP?.tg_username && <a className="text-primary" href={`https://t.me/${selP.tg_username}`} target="_blank" rel="noreferrer">@{selP.tg_username}</a>} · {Number(selP?.balance_rub ?? 0)}₽ / {Number(selP?.balance_tmt ?? 0)} TMT
             </div>
           </div>
-        } />
+        } footer={<UserTools userId={sel} />} />
       ) : <div className="rounded-2xl border border-dashed border-border p-10 text-center text-muted-foreground">Bir sohbet seçin</div>}
+    </div>
+  );
+}
+
+function useAdminRefresh() {
+  const qc = useQueryClient();
+  return () => ["adminTopups", "allProfiles", "userTopups"].forEach((k) => qc.invalidateQueries({ queryKey: [k] }));
+}
+
+function ManualBalance({ userId }: { userId: string }) {
+  const refresh = useAdminRefresh();
+  const [cur, setCur] = useState<"rub" | "tmt">("rub");
+  const [amt, setAmt] = useState("");
+  const m = useMutation({
+    mutationFn: async () => {
+      const a = Number(amt);
+      if (!a) throw new Error("Tutar girin");
+      const { error } = await supabase.rpc("admin_adjust_balance", { p_user: userId, p_currency: cur, p_amount: a });
+      if (error) throw new Error(error.message.includes("insufficient") ? "Bakiye eksiye düşemez" : error.message);
+    },
+    onSuccess: () => { toast.success("Bakiye güncellendi"); setAmt(""); refresh(); },
+    onError: (e) => toast.error(e.message),
+  });
+  return (
+    <form className="flex flex-wrap items-center gap-2" onSubmit={(e) => { e.preventDefault(); m.mutate(); }}>
+      <select aria-label="Para birimi" className={input} value={cur} onChange={(e) => setCur(e.target.value as "rub" | "tmt")}><option value="rub">₽</option><option value="tmt">TMT</option></select>
+      <input aria-label="Manuel tutar" type="number" step="any" className={`${input} w-28`} value={amt} onChange={(e) => setAmt(e.target.value)} placeholder="+100 / -50" />
+      <button disabled={m.isPending} className={btn}>Bakiye yükle</button>
+    </form>
+  );
+}
+
+function UserTools({ userId }: { userId: string }) {
+  const refresh = useAdminRefresh();
+  const { data: pending } = useQuery({
+    queryKey: ["userTopups", userId],
+    refetchInterval: 5000,
+    queryFn: async () => (await supabase.from("topups").select("*").eq("user_id", userId).eq("status", "pending").order("created_at")).data ?? [],
+  });
+  const approve = useMutation({
+    mutationFn: async (id: string) => { const { error } = await supabase.rpc("approve_topup", { p_id: id }); if (error) throw error; },
+    onSuccess: () => { toast.success("Onaylandı, bakiye yüklendi"); refresh(); },
+    onError: (e) => toast.error(e.message),
+  });
+  const reject = useMutation({
+    mutationFn: async (id: string) => { const { error } = await supabase.from("topups").update({ status: "rejected" }).eq("id", id); if (error) throw error; },
+    onSuccess: () => { toast.success("Reddedildi"); refresh(); },
+    onError: (e) => toast.error(e.message),
+  });
+  return (
+    <div className="space-y-2 border-b border-border bg-secondary/40 px-4 py-3">
+      {(pending ?? []).map((x) => (
+        <div key={x.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-primary/50 bg-card px-3 py-2 text-sm">
+          <span>Ödeme talebi: <b>{Number(x.amount)} {x.method === "tmt" ? "TMT" : "₽"}</b></span>
+          <span className="flex gap-2">
+            <button className={btn} onClick={() => approve.mutate(x.id)}>Ödemeyi onayla</button>
+            <button className="rounded-full border border-border px-3 py-1.5 text-sm" onClick={() => reject.mutate(x.id)}>Reddet</button>
+          </span>
+        </div>
+      ))}
+      <ManualBalance userId={userId} />
+    </div>
+  );
+}
+
+function Users() {
+  const { data: profiles } = useProfilesMap();
+  const [q, setQ] = useState("");
+  const list = Object.values(profiles ?? {}).filter((p) => p.username.toLowerCase().includes(q.toLowerCase()) || (p.tg_username ?? "").toLowerCase().includes(q.toLowerCase()));
+  return (
+    <div className="space-y-3">
+      <input className={`${input} w-full max-w-sm`} placeholder="Kullanıcı ara…" value={q} onChange={(e) => setQ(e.target.value)} />
+      <div className="divide-y divide-border rounded-2xl border border-border bg-card">
+        {list.map((p) => (
+          <div key={p.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+            <div className="min-w-0">
+              <div className="font-semibold">{p.username}{p.tg_username ? <span className="ml-2 text-xs text-muted-foreground">@{p.tg_username}</span> : null}</div>
+              <div className="font-mono text-xs text-muted-foreground">{Number(p.balance_rub)}₽ · {Number(p.balance_tmt)} TMT</div>
+            </div>
+            <ManualBalance userId={p.id} />
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
