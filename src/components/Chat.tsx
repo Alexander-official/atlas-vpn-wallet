@@ -80,7 +80,7 @@ export function Chat({ threadUserId, meId, header, footer }: { threadUserId: str
   });
 
   return (
-    <div className="flex h-[70vh] flex-col overflow-hidden rounded-2xl border border-border bg-card">
+    <div className="glass-card flex h-[70vh] flex-col overflow-hidden rounded-[28px]">
       <div className="border-b border-border px-4 py-3">{header}</div>
       {footer}
       <div className="flex-1 space-y-2 overflow-y-auto p-4">

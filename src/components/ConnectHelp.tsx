@@ -10,7 +10,7 @@ const APPS = [
 export function ConnectHelp() {
   const { t } = useT();
   return (
-    <details className="group mt-3 rounded-xl border border-border px-4 py-2">
+    <details className="group mt-4 rounded-2xl border border-border bg-secondary/30 px-4 py-3">
       <summary className="cursor-pointer list-none text-sm font-medium text-primary">{t("guide")} <span className="inline-block transition-transform group-open:rotate-90">›</span></summary>
       <ol className="mt-3 space-y-1.5 text-sm text-muted-foreground">
         {(["step1", "step2", "step3"] as const).map((k, i) => <li key={k}><span className="font-mono text-primary">0{i + 1}</span> {t(k)}</li>)}

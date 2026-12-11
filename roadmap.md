@@ -1,5 +1,6 @@
 - [ ] Binance otomatik ödeme (Binance Pay anahtarları bekleniyor)
 - [x] RU/TKM panellerine otomatik VPN açma
 - [x] Tasarımı daha özgün hale getirme
+- [x] Milan Brand görsel dilini ShopZara'ya uygulama (koyu cam kartlar, turuncu geçişler)
 - [ ] Telegram bildirimleri: kullanıcının @shopzara_bot'a /start yazması bekleniyor
 - [ ] shopzara.shop alan adını bağlama (DNS kartı + yayınlama)

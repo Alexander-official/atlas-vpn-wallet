@@ -100,7 +100,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" },
+      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500&display=swap" },
     ],
   }),
   shellComponent: RootShell,
@@ -114,7 +114,7 @@ function RootShell({ children }: { children: ReactNode }) {
     <html lang="en" suppressHydrationWarning>
       <head>
         <HeadContent />
-        <script dangerouslySetInnerHTML={{ __html: "try{if(localStorage.getItem('theme')==='dark')document.documentElement.classList.add('dark')}catch(e){}" }} />
+        <script dangerouslySetInnerHTML={{ __html: "try{if(localStorage.getItem('theme')!=='light')document.documentElement.classList.add('dark')}catch(e){document.documentElement.classList.add('dark')}" }} />
       </head>
       <body>
         {children}
@@ -151,7 +151,7 @@ function RootComponent() {
       <I18nProvider>
         <Header />
         <Outlet />
-        <footer className="mt-20 border-t border-border py-8 text-center font-mono text-xs text-muted-foreground">
+        <footer className="border-t border-border/70 py-8 text-center font-mono text-xs text-muted-foreground">
           © ShopZara · <a href="https://t.me/arslan_online" target="_blank" rel="noreferrer" className="hover:text-primary">@arslan_online</a>
         </footer>
         <Toaster />

@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { Gauge, Headphones, ShieldCheck, Zap } from "lucide-react";
 import { PlansGrid } from "@/components/Plans";
 import { useT } from "@/lib/i18n";
 import { useSession } from "@/lib/auth";
@@ -21,51 +22,77 @@ function Index() {
   const { t } = useT();
   const { session } = useSession();
   const target = session ? "/dashboard" : "/auth";
+  const words = t("heroTitle").split(" ");
   return (
-    <main>
-      <section className="relative border-b border-border">
-        <div className="grid-bg absolute inset-0" aria-hidden />
-        <div className="relative mx-auto grid max-w-6xl gap-12 px-4 pb-20 pt-16 sm:pt-24 lg:grid-cols-[1.3fr_1fr] lg:items-end">
+    <main className="overflow-hidden">
+      <section className="hero-aurora relative border-b border-border/70">
+        <div className="relative mx-auto grid max-w-6xl gap-14 px-4 pb-16 pt-14 sm:pb-24 sm:pt-20 lg:grid-cols-[1.05fr_.95fr] lg:items-center">
           <div>
-            <div className="rise font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">{t("heroTag")}</div>
-            <h1 style={{ animationDelay: "120ms" }} className="rise mt-6 font-display text-6xl leading-[0.95] tracking-tight sm:text-8xl">
-              {t("heroTitle").split(" ").slice(0, -1).join(" ")}{" "}
-              <em className="text-primary">{t("heroTitle").split(" ").slice(-1)}</em>
+            <div className="rise inline-flex items-center gap-2 rounded-full border border-border bg-secondary/45 px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.16em] text-muted-foreground backdrop-blur-xl">
+              <span className="h-2 w-2 rounded-full bg-signal shadow-[0_0_12px_var(--signal)]" />{t("heroTag")}
+            </div>
+            <h1 style={{ animationDelay: "100ms" }} className="rise mt-7 max-w-2xl font-display text-5xl font-bold leading-[1.02] tracking-[-0.055em] sm:text-7xl">
+              {words.slice(0, -1).join(" ")} <span className="text-gradient">{words.slice(-1)}</span>
             </h1>
-            <p style={{ animationDelay: "260ms" }} className="rise mt-8 max-w-md text-lg text-muted-foreground">{t("heroSub")}</p>
-            <div style={{ animationDelay: "380ms" }} className="rise mt-10 flex flex-wrap items-center gap-3">
-              <Link to={target} className="rounded-full bg-ink px-7 py-3.5 font-medium text-ink-foreground transition-colors hover:bg-primary">{t("getStarted")}</Link>
-              <a href="https://t.me/arslan_online" target="_blank" rel="noreferrer" className="px-4 py-3 font-mono text-sm underline decoration-primary underline-offset-4">t.me/arslan_online</a>
+            <p style={{ animationDelay: "220ms" }} className="rise mt-6 max-w-lg text-base leading-7 text-muted-foreground sm:text-lg">{t("heroSub")}</p>
+            <div style={{ animationDelay: "340ms" }} className="rise mt-9 flex flex-wrap items-center gap-3">
+              <Link to={target} className="primary-button rounded-2xl px-6 py-3.5 font-semibold">{t("getStarted")}</Link>
+              <a href="https://t.me/arslan_online" target="_blank" rel="noreferrer" className="rounded-2xl border border-border bg-secondary/40 px-5 py-3.5 font-mono text-sm text-foreground transition-colors hover:border-primary/40 hover:text-primary">@arslan_online</a>
             </div>
           </div>
-          <div style={{ animationDelay: "450ms" }} className="rise"><div className="float rounded-2xl bg-ink p-6 text-ink-foreground shadow-[12px_12px_0_0_var(--primary)]">
-            <div className="flex items-center justify-between font-mono text-xs uppercase tracking-widest opacity-60">
-              <span>shopzara</span><span>v2ray · xray</span>
+
+          <div style={{ animationDelay: "280ms" }} className="rise relative mx-auto w-full max-w-md lg:mx-0">
+            <div className="absolute -inset-8 rounded-full bg-primary/10 blur-3xl" aria-hidden />
+            <div className="glass-card float relative overflow-hidden rounded-[30px] p-6 sm:p-7">
+              <div className="card-sheen" aria-hidden />
+              <div className="relative flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+                <span>ShopZara / VPN</span><span>VLESS · XRAY</span>
+              </div>
+              <div className="relative mt-9 flex items-center gap-4">
+                <span className="primary-button grid h-14 w-14 shrink-0 place-items-center rounded-2xl"><ShieldCheck className="h-7 w-7" /></span>
+                <div>
+                  <div className="flex items-center gap-2 text-xs font-medium text-signal"><span className="h-2 w-2 rounded-full bg-signal" />{t("connected")}</div>
+                  <div className="mt-1 font-display text-2xl font-bold tracking-tight">ShopZara Premium</div>
+                </div>
+              </div>
+              <div className="relative mt-8 grid grid-cols-3 gap-3 border-y border-border py-5">
+                <div><div className="text-[11px] text-muted-foreground">{t("ping")}</div><div className="mt-1.5 font-mono text-lg font-medium">24 <span className="text-xs text-muted-foreground">ms</span></div></div>
+                <div className="border-x border-border px-3"><div className="text-[11px] text-muted-foreground">{t("traffic")}</div><div className="mt-1.5 font-mono text-lg font-medium">80 <span className="text-xs text-muted-foreground">GB</span></div></div>
+                <div className="pl-2"><div className="text-[11px] text-muted-foreground">{t("logs")}</div><div className="mt-1.5 font-mono text-lg font-medium">0</div></div>
+              </div>
+              <div className="relative mt-5 flex h-16 items-end gap-1.5" aria-hidden>
+                {Array.from({ length: 24 }, (_, i) => (
+                  <span key={i} className="bar flex-1 rounded-full bg-gradient-to-t from-primary/25 to-primary" style={{ height: `${30 + ((i * 37) % 70)}%`, animationDelay: `${(i % 7) * 120}ms` }} />
+                ))}
+              </div>
             </div>
-            <div className="mt-10 flex items-center gap-3">
-              <span className="relative flex h-3 w-3"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-signal opacity-60 motion-reduce:animate-none" /><span className="relative inline-flex h-3 w-3 rounded-full bg-signal" /></span>
-              <span className="font-display text-4xl">{t("connected")}</span>
+            <div className="glass-card absolute -bottom-5 -left-3 flex items-center gap-2 rounded-2xl px-4 py-3 text-xs font-semibold shadow-xl sm:-left-8">
+              <Zap className="h-4 w-4 text-primary" />{t("feat2")}
             </div>
-            <dl className="mt-8 grid grid-cols-3 gap-4 border-t border-ink-foreground/15 pt-5 font-mono text-sm">
-              <div><dt className="text-xs opacity-50">{t("ping")}</dt><dd className="mt-1">24 ms</dd></div>
-              <div><dt className="text-xs opacity-50">{t("traffic")}</dt><dd className="mt-1">80 GB</dd></div>
-              <div><dt className="text-xs opacity-50">{t("logs")}</dt><dd className="mt-1">0</dd></div>
-            </dl>
-            <div className="mt-6 flex h-14 items-end gap-1" aria-hidden>
-              {Array.from({ length: 28 }, (_, i) => (
-                <span key={i} className="bar flex-1 rounded-sm bg-primary/80" style={{ height: `${30 + ((i * 37) % 70)}%`, animationDelay: `${(i % 7) * 120}ms` }} />
-              ))}
-            </div>
-          </div></div>
-        </div>
-        <div className="relative mx-auto flex max-w-6xl flex-wrap gap-x-10 gap-y-2 border-t border-border px-4 py-5 font-mono text-xs uppercase tracking-widest text-muted-foreground">
-          <span>01 — {t("feat1")}</span><span>02 — {t("feat2")}</span><span>03 — {t("feat3")}</span>
+          </div>
         </div>
       </section>
-      <section className="mx-auto max-w-6xl px-4 py-20">
-        <h2 className="mb-10 font-display text-5xl">{t("plans")}</h2>
+
+      <section className="mx-auto grid max-w-6xl gap-3 px-4 py-8 sm:grid-cols-3">
+        {[
+          { icon: ShieldCheck, label: t("feat1"), n: "01" },
+          { icon: Gauge, label: t("feat2"), n: "02" },
+          { icon: Headphones, label: t("feat3"), n: "03" },
+        ].map((f) => (
+          <div key={f.n} className="flex items-center gap-3 rounded-2xl border border-border/70 bg-card/50 p-4">
+            <span className="grid h-10 w-10 place-items-center rounded-xl bg-primary/10 text-primary"><f.icon className="h-5 w-5" /></span>
+            <span className="text-sm font-semibold">{f.label}</span><span className="ml-auto font-mono text-[10px] text-muted-foreground">{f.n}</span>
+          </div>
+        ))}
+      </section>
+
+      <section className="mx-auto max-w-6xl px-4 pb-24 pt-12">
+        <div className="mb-8 flex items-end justify-between gap-4">
+          <div><div className="font-mono text-[11px] uppercase tracking-[0.18em] text-primary">ShopZara / VPN</div><h2 className="mt-2 font-display text-4xl font-bold tracking-tight">{t("plans")}</h2></div>
+          <div className="hidden items-center gap-2 text-xs text-muted-foreground sm:flex"><span className="h-2 w-2 rounded-full bg-signal" />{t("connected")}</div>
+        </div>
         <PlansGrid renderAction={() => (
-          <Link to={target} className="block rounded-full bg-primary py-2.5 text-center text-sm font-medium text-primary-foreground transition-opacity hover:opacity-85">{t("buy")}</Link>
+          <Link to={target} className="primary-button block rounded-2xl py-3 text-center text-sm font-semibold">{t("buy")}</Link>
         )} />
       </section>
     </main>

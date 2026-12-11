@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Moon, Sun } from "lucide-react";
+import { Moon, ShieldCheck, Sun, UserRound } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { LANGS, useT } from "@/lib/i18n";
@@ -17,21 +17,22 @@ export function Header() {
     await supabase.auth.signOut();
     navigate({ to: "/auth", replace: true });
   };
-  const link = "text-sm text-muted-foreground hover:text-foreground transition-colors";
+  const link = "rounded-xl px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground";
   return (
-    <header className="sticky top-0 z-30 border-b border-border bg-background/80 backdrop-blur">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
-        <Link to="/" className="font-display text-2xl tracking-tight">
-          shop<em className="text-primary">/</em>zara
+    <header className="sticky top-0 z-30 border-b border-border/70 bg-background/80 backdrop-blur-xl">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-2 gap-y-3 px-4 py-3.5 sm:gap-x-4">
+        <Link to="/" className="flex items-center gap-2.5 font-display text-lg font-bold tracking-tight sm:text-xl">
+          <span className="primary-button grid h-9 w-9 place-items-center rounded-xl"><ShieldCheck className="h-5 w-5" /></span>
+          <span>shop<span className="text-primary">zara</span></span>
         </Link>
-        <nav className="flex flex-1 flex-wrap items-center gap-4">
+        <nav className="flex min-w-0 flex-1 flex-wrap items-center gap-1">
           {session && !isAdmin && <Link to="/dashboard" className={link}>{t("dashboard")}</Link>}
           {session && !isAdmin && <Link to="/support" className={link}>{t("support")}</Link>}
           {isAdmin && <Link to="/admin" className={link}>Admin panel</Link>}
         </nav>
-        <div className="flex items-center gap-1 rounded-full border border-border p-0.5 font-mono text-xs">
+        <div className="flex items-center gap-0.5 rounded-xl border border-border bg-secondary/50 p-0.5 font-mono text-[10px] sm:p-1 sm:text-[11px]">
           {LANGS.map((l) => (
-            <button key={l} onClick={() => setLang(l)} className={`rounded-full px-2 py-1 uppercase ${l === lang ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}>
+            <button key={l} onClick={() => setLang(l)} className={`rounded-lg px-1.5 py-1.5 uppercase transition-colors sm:px-2 ${l === lang ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}>
               {l}
             </button>
           ))}
@@ -39,13 +40,13 @@ export function Header() {
         <button aria-label="Theme" onClick={() => {
           const dark = document.documentElement.classList.toggle("dark");
           localStorage.setItem("theme", dark ? "dark" : "light");
-        }} className="rounded-full border border-border p-2 text-muted-foreground hover:text-foreground">
+        }} className="rounded-xl border border-border bg-secondary/50 p-2 text-muted-foreground transition-colors hover:text-foreground sm:p-2.5">
           <Sun className="hidden h-4 w-4 dark:block" /><Moon className="h-4 w-4 dark:hidden" />
         </button>
         {session ? (
           <button onClick={logout} className={link}>{t("logout")}</button>
         ) : (
-          <Link to="/auth" className="rounded-full bg-primary px-4 py-1.5 text-sm font-semibold text-primary-foreground">{t("login")}</Link>
+          <Link to="/auth" aria-label={t("login")} className="primary-button rounded-xl p-2.5 text-sm font-semibold sm:px-4 sm:py-2.5"><UserRound className="h-4 w-4 sm:hidden" /><span className="hidden sm:inline">{t("login")}</span></Link>
         )}
       </div>
     </header>

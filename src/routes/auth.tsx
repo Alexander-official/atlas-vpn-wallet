@@ -1,5 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
+import { ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useT } from "@/lib/i18n";
@@ -56,23 +57,27 @@ function AuthPage() {
     }
   };
 
-  const input = "w-full rounded-xl border border-input bg-card px-4 py-3 outline-hidden focus:border-primary";
+  const input = "w-full rounded-2xl border border-input bg-background/60 px-4 py-3.5 outline-hidden transition-colors placeholder:text-muted-foreground/70 focus:border-primary/60 focus:bg-background";
   return (
-    <main className="mx-auto flex min-h-[80vh] max-w-sm flex-col justify-center px-4">
-      <h1 className="font-display text-5xl">{mode === "login" ? t("login") : t("register")}</h1>
-      <form onSubmit={submit} className="mt-8 space-y-3">
-        <input aria-label={t("username")} placeholder={t("username")} className={input} value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" />
-        <input aria-label={t("password")} placeholder={t("password")} type="password" minLength={6} required className={input} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={mode === "login" ? "current-password" : "new-password"} />
-        {mode === "register" && (
-          <input aria-label={t("tgOptional")} placeholder={`@ ${t("tgOptional")}`} className={input} value={tg} onChange={(e) => setTg(e.target.value)} />
-        )}
-        <button disabled={busy} className="w-full rounded-full bg-primary py-3 font-semibold text-primary-foreground disabled:opacity-50">
-          {mode === "login" ? t("login") : t("register")}
+    <main className="hero-aurora mx-auto flex min-h-[82vh] max-w-md flex-col justify-center px-4 py-12">
+      <div className="glass-card rise rounded-[30px] p-6 sm:p-8">
+        <span className="primary-button grid h-12 w-12 place-items-center rounded-2xl"><ShieldCheck className="h-6 w-6" /></span>
+        <div className="mt-6 font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">ShopZara / VPN</div>
+        <h1 className="mt-2 font-display text-4xl font-bold tracking-tight">{mode === "login" ? t("login") : t("register")}</h1>
+        <form onSubmit={submit} className="mt-7 space-y-3">
+          <input aria-label={t("username")} placeholder={t("username")} className={input} value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" />
+          <input aria-label={t("password")} placeholder={t("password")} type="password" minLength={6} required className={input} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={mode === "login" ? "current-password" : "new-password"} />
+          {mode === "register" && (
+            <input aria-label={t("tgOptional")} placeholder={`@ ${t("tgOptional")}`} className={input} value={tg} onChange={(e) => setTg(e.target.value)} />
+          )}
+          <button disabled={busy} className="primary-button w-full rounded-2xl py-3.5 font-semibold disabled:opacity-50">
+            {mode === "login" ? t("login") : t("register")}
+          </button>
+        </form>
+        <button onClick={() => setMode(mode === "login" ? "register" : "login")} className="mt-6 text-sm text-muted-foreground">
+          {mode === "login" ? t("noAccount") : t("haveAccount")} <span className="font-medium text-primary">{mode === "login" ? t("register") : t("login")}</span>
         </button>
-      </form>
-      <button onClick={() => setMode(mode === "login" ? "register" : "login")} className="mt-6 text-sm text-muted-foreground">
-        {mode === "login" ? t("noAccount") : t("haveAccount")} <span className="text-primary">{mode === "login" ? t("register") : t("login")}</span>
-      </button>
+      </div>
     </main>
   );
 }

@@ -1,3 +1,4 @@
+import { Check, Globe2 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useT, type Lang } from "@/lib/i18n";
@@ -52,32 +53,34 @@ export function PlansGrid({ renderAction, trialUsed }: { renderAction: (p: Plan)
         const feats = planText(p, lang, "features").split("\n").map((f) => f.trim()).filter(Boolean);
         const countries = planText(p, lang, "countries").split(",").map((c) => c.trim()).filter(Boolean);
         return (
-        <div key={p.id} style={{ animationDelay: `${i * 90}ms`, borderTopColor: accent, ["--accent-c" as string]: accent }} className="rise group relative flex flex-col rounded-2xl border border-t-4 border-border bg-card p-6 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[8px_8px_0_0_var(--accent-c)]">
-          {badge && <span className="absolute -top-3 right-5 rounded-full px-3 py-0.5 font-mono text-[11px] uppercase tracking-widest text-white" style={{ background: accent }}>{badge}</span>}
-          <div className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
-            {p.is_trial ? `${p.duration_days} ${t("days")} · ${t("trialNote")}` : `${p.duration_days} ${t("days")}`}
-          </div>
-          <div className="mt-2 font-display text-5xl">{title(p)}</div>
-          {desc && <p className="mt-2 text-sm text-muted-foreground">{desc}</p>}
-          <div className="mt-5 flex items-baseline gap-3">
-            <div className="font-mono text-2xl font-medium" style={{ color: p.color || undefined }}>{Number(p.price_rub)} ₽</div>
-            <div className="font-mono text-sm text-muted-foreground">/ {Number(p.price_tmt)} TMT</div>
-          </div>
-          <ul className="mt-5 space-y-1.5 text-sm">
-            <li className="flex gap-2"><span style={{ color: accent }}>✓</span>{p.traffic_gb_month} {t("gbMonth")}</li>
-            {feats.map((f) => <li key={f} className="flex gap-2"><span style={{ color: accent }}>✓</span><span className="min-w-0">{f}</span></li>)}
-          </ul>
-          {countries.length > 0 && (
-            <div className="mt-5">
-              <div className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">{t("countries")}</div>
-              <div className="mt-2 flex flex-wrap gap-1.5">
-                {countries.map((c) => <span key={c} className="rounded-full border border-border px-2.5 py-0.5 text-xs">{c}</span>)}
-              </div>
+          <div key={p.id} style={{ animationDelay: `${i * 90}ms`, ["--accent-c" as string]: accent }} className="plan-card glass-card rise group relative flex flex-col rounded-[28px] p-5 transition-transform duration-300 hover:-translate-y-1.5 sm:p-6">
+            <div className="relative flex min-h-6 items-center justify-between gap-2">
+              <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
+                {p.is_trial ? `${p.duration_days} ${t("days")} · ${t("trialNote")}` : `${p.duration_days} ${t("days")}`}
+              </span>
+              {badge && <span className="shrink-0 rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-primary-foreground" style={{ background: accent }}>{badge}</span>}
             </div>
-          )}
-          <div className="mt-6 flex-1" />
-          {renderAction(p)}
-        </div>
+            <div className="relative mt-5 font-display text-3xl font-bold tracking-tight">{title(p)}</div>
+            {desc && <p className="relative mt-2 min-h-10 text-sm leading-5 text-muted-foreground">{desc}</p>}
+            <div className="relative mt-6 flex items-baseline gap-2">
+              <div className="font-display text-3xl font-bold tracking-tight" style={{ color: p.color || undefined }}>{Number(p.price_rub)} ₽</div>
+              <div className="font-mono text-xs text-muted-foreground">/ {Number(p.price_tmt)} TMT</div>
+            </div>
+            <ul className="relative mt-6 space-y-2.5 border-t border-border pt-5 text-sm">
+              <li className="flex items-center gap-2.5"><span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-primary/10" style={{ color: accent }}><Check className="h-3 w-3" /></span>{p.traffic_gb_month} {t("gbMonth")}</li>
+              {feats.map((f) => <li key={f} className="flex items-center gap-2.5"><span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-primary/10" style={{ color: accent }}><Check className="h-3 w-3" /></span><span className="min-w-0">{f}</span></li>)}
+            </ul>
+            {countries.length > 0 && (
+              <div className="relative mt-5">
+                <div className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground"><Globe2 className="h-3.5 w-3.5" />{t("countries")}</div>
+                <div className="mt-2.5 flex flex-wrap gap-1.5">
+                  {countries.map((c) => <span key={c} className="rounded-lg border border-border bg-secondary/45 px-2.5 py-1 text-[11px]">{c}</span>)}
+                </div>
+              </div>
+            )}
+            <div className="relative mt-6 flex-1" />
+            <div className="relative">{renderAction(p)}</div>
+          </div>
         );
       })}
     </div>
