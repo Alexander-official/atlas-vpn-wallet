@@ -6,6 +6,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { PlansGrid } from "@/components/Plans";
 import { errKey, useT } from "@/lib/i18n";
 import { useProfile } from "@/lib/auth";
+import { useServerFn } from "@tanstack/react-start";
+import { purchasePlan } from "@/lib/vpn.functions";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({ meta: [{ title: "Dashboard — ArslanVPN" }, { name: "description", content: "Your balance and VPN subscriptions." }, { property: "og:title", content: "Dashboard — ArslanVPN" }, { property: "og:description", content: "Your balance and VPN subscriptions." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
@@ -32,10 +34,11 @@ function Dashboard() {
     queryFn: async () => (await supabase.from("topups").select("*").eq("user_id", userId).order("created_at", { ascending: false }).limit(20)).data ?? [],
   });
 
+  const purchase = useServerFn(purchasePlan);
   const buy = useMutation({
     mutationFn: async ({ plan, currency }: { plan: string; currency: "rub" | "tmt" }) => {
-      const { error } = await supabase.rpc("buy_plan", { p_plan: plan, p_currency: currency });
-      if (error) throw error;
+      const r = await purchase({ data: { planId: plan, currency } });
+      if (!r.ok) throw new Error(r.error);
     },
     onSuccess: () => {
       toast.success(t("bought"));
