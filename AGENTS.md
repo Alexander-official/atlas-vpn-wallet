@@ -34,4 +34,4 @@ use the editor.
 - Balances are changed only by SECURITY DEFINER RPCs (`buy_plan`, `approve_topup`); profiles grants allow users to update only tg_username/last_seen.
 - UI strings live in src/lib/i18n.tsx for ru/tr/en/tk; admin panel is Turkish-only.
 - Chat and presence use polling (react-query refetchInterval), not realtime, to keep it simple.
-- VPN keys are provisioned on purchase via the Xray panel API (src/lib/vpn.server.ts, secrets PANEL_URL/USERNAME/PASSWORD); panel username is `web_<site username>`; on failure the purchase stays and admin fills the key manually.
+- VPN keys are provisioned on purchase via the Xray panel API (src/lib/vpn.server.ts, secrets PANEL_RU_* for ruble purchases, PANEL_TM_* for manat purchases); panel username is `web_<site username>`; on failure the purchase stays and admin fills the key manually.

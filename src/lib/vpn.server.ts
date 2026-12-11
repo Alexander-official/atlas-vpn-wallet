@@ -1,16 +1,18 @@
 // Talks to the Xray panel (AlexenAPI / Marzban-style) with admin credentials from secrets.
 type PanelUser = { username: string; expire: number | null; subscription_url: string; links?: string[] };
 
-function cfg() {
-  const url = process.env["PANEL_URL"]?.replace(/\/+$/, "");
-  const username = process.env["PANEL_USERNAME"];
-  const password = process.env["PANEL_PASSWORD"];
+export type PanelId = "RU" | "TM";
+
+function cfg(panel: PanelId) {
+  const url = process.env[`PANEL_${panel}_URL`]?.replace(/\/+$/, "");
+  const username = process.env[`PANEL_${panel}_USERNAME`];
+  const password = process.env[`PANEL_${panel}_PASSWORD`];
   if (!url || !username || !password) throw new Error("Panel credentials are not configured");
   return { url, username, password };
 }
 
-async function token() {
-  const c = cfg();
+async function token(panel: PanelId) {
+  const c = cfg(panel);
   const res = await fetch(`${c.url}/api/admin/token`, {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
@@ -22,8 +24,8 @@ async function token() {
 }
 
 /** Creates or extends the panel user; returns the subscription link. */
-export async function provisionVpn(opts: { panelUsername: string; days: number; trafficGbMonth: number; note: string }) {
-  const { url, headers } = await token();
+export async function provisionVpn(opts: { panel: PanelId; panelUsername: string; days: number; trafficGbMonth: number; note: string }) {
+  const { url, headers } = await token(opts.panel);
   const now = Math.floor(Date.now() / 1000);
   const addSec = opts.days * 86400;
   const dataLimit = opts.trafficGbMonth * 1024 ** 3;

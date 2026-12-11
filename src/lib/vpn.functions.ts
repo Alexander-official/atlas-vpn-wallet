@@ -18,6 +18,7 @@ export const purchasePlan = createServerFn({ method: "POST" })
     try {
       const { provisionVpn } = await import("./vpn.server");
       const config = await provisionVpn({
+        panel: data.currency === "tmt" ? "TM" : "RU",
         panelUsername: `web_${profile.username}`,
         days: plan.duration_days,
         trafficGbMonth: plan.traffic_gb_month,
