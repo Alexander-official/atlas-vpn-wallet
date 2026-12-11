@@ -152,7 +152,7 @@ function RootComponent() {
         <Header />
         <Outlet />
         <footer className="mt-20 border-t border-border py-8 text-center font-mono text-xs text-muted-foreground">
-          © ShopZara · <Link to="/guide" className="hover:text-primary">Guide</Link> · <a href="https://t.me/arslan_online" target="_blank" rel="noreferrer" className="hover:text-primary">@arslan_online</a>
+          © ShopZara · <a href="https://t.me/arslan_online" target="_blank" rel="noreferrer" className="hover:text-primary">@arslan_online</a>
         </footer>
         <Toaster />
       </I18nProvider>

@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -6,8 +6,11 @@ import { supabase } from "@/integrations/supabase/client";
 import { useIsAdmin } from "@/lib/auth";
 import { Chat, PresenceLabel } from "@/components/Chat";
 import type { Tables } from "@/integrations/supabase/types";
+import type { Lang } from "@/lib/i18n";
+import type { PlanTr, TrField } from "@/components/Plans";
 
 export const Route = createFileRoute("/_authenticated/admin")({
+  beforeLoad: ({ context }) => { if (!context.isAdmin) throw redirect({ to: "/dashboard" }); },
   head: () => ({ meta: [{ title: "Admin — ShopZara" }, { name: "description", content: "ShopZara admin panel." }, { name: "robots", content: "noindex" }, { property: "og:title", content: "Admin — ShopZara" }, { property: "og:description", content: "ShopZara admin panel." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   component: AdminPage,
 });
@@ -139,73 +142,154 @@ function Subs() {
 }
 
 type Plan = Tables<"plans">;
-const emptyPlan = { title: "", duration_days: 30, price_rub: 0, price_tmt: 0, traffic_gb_month: 80, is_trial: false, active: true, sort: 10, countries: "", features: "", color: "", badge: "", description: "" };
+type Draft = Omit<Plan, "id" | "created_at"> & { id?: string };
+const emptyPlan: Draft = { title: "", duration_days: 30, price_rub: 0, price_tmt: 0, traffic_gb_month: 80, is_trial: false, active: true, sort: 100, countries: "", features: "", color: "", badge: "", description: "", translations: {} };
+const COLORS = ["", "#e8592a", "#16a34a", "#2563eb", "#9333ea", "#db2777", "#ca8a04", "#0f172a"];
+const LANG_TABS: { id: Lang; label: string }[] = [{ id: "ru", label: "🇷🇺 Rusça" }, { id: "tr", label: "🇹🇷 Türkçe" }, { id: "en", label: "🇬🇧 İngilizce" }, { id: "tk", label: "🇹🇲 Türkmence" }];
 
 function PlansAdmin() {
   const qc = useQueryClient();
+  const [editing, setEditing] = useState<Draft | null>(null);
   const { data } = useQuery({
     queryKey: ["adminPlans"],
     queryFn: async () => (await supabase.from("plans").select("*").order("sort")).data ?? [],
   });
-  const done = () => { qc.invalidateQueries({ queryKey: ["adminPlans"] }); qc.invalidateQueries({ queryKey: ["plans"] }); toast.success("Kaydedildi"); };
+  const list = data ?? [];
+  const refresh = () => { qc.invalidateQueries({ queryKey: ["adminPlans"] }); qc.invalidateQueries({ queryKey: ["plans"] }); };
   const upsert = useMutation({
-    mutationFn: async (p: Partial<Plan>) => {
-      const { id, created_at: _c, ...rest } = p;
-      const { error } = id ? await supabase.from("plans").update(rest).eq("id", id) : await supabase.from("plans").insert({ ...emptyPlan, ...rest });
+    mutationFn: async (d: Draft) => {
+      const { id, ...rest } = d;
+      const { error } = id ? await supabase.from("plans").update(rest).eq("id", id) : await supabase.from("plans").insert(rest);
       if (error) throw error;
     },
-    onSuccess: done,
+    onSuccess: () => { refresh(); toast.success("Kaydedildi"); setEditing(null); },
+    onError: (e) => toast.error(e.message),
+  });
+  const patch = useMutation({
+    mutationFn: async (v: { id: string; values: Partial<Plan> }) => { const { error } = await supabase.from("plans").update(v.values).eq("id", v.id); if (error) throw error; },
+    onSuccess: refresh,
     onError: (e) => toast.error(e.message),
   });
   const del = useMutation({
     mutationFn: async (id: string) => { const { error } = await supabase.from("plans").delete().eq("id", id); if (error) throw error; },
-    onSuccess: done,
-    onError: (e) => toast.error(e.message),
+    onSuccess: () => { refresh(); toast.success("Silindi"); },
+    onError: () => toast.error("Silinemedi: bu tarifeyle satın alma yapılmış. Bunun yerine gizleyin (Aktif kapalı)."),
   });
+  const move = (i: number, dir: -1 | 1) => {
+    const a = list[i]; const b = list[i + dir];
+    if (!a || !b) return;
+    patch.mutate({ id: a.id, values: { sort: b.sort === a.sort ? a.sort + dir : b.sort } });
+    patch.mutate({ id: b.id, values: { sort: a.sort } });
+  };
+  if (editing) return <PlanEditor initial={editing} saving={upsert.isPending} onCancel={() => setEditing(null)} onSave={(d) => upsert.mutate(d)} />;
   return (
     <div className="space-y-3">
-      <p className="text-sm text-muted-foreground">Başlık sadece sayı ise (ör. "1") sitede "1 ay" olarak gösterilir.</p>
-      {(data ?? []).map((p) => <PlanRow key={p.id} plan={p} onSave={(v) => upsert.mutate(v)} onDelete={() => del.mutate(p.id)} />)}
-      <PlanRow plan={emptyPlan} onSave={(v) => upsert.mutate(v)} />
+      <div className="flex items-center justify-between">
+        <p className="text-sm text-muted-foreground">{list.length} tarife · sıralamak için oklar, düzenlemek için satıra tıklayın</p>
+        <button className={btn} onClick={() => setEditing({ ...emptyPlan, sort: (list.at(-1)?.sort ?? 0) + 10 })}>+ Yeni tarife</button>
+      </div>
+      <div className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card">
+        {list.map((p, i) => (
+          <div key={p.id} className={`grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3 sm:flex ${p.active ? "" : "opacity-50"}`}>
+            <button className="flex min-w-0 flex-1 items-center gap-3 text-left" onClick={() => setEditing(p)}>
+              <span className="h-8 w-1.5 shrink-0 rounded-full" style={{ background: p.color || "var(--primary)" }} />
+              <span className="min-w-0">
+                <span className="block truncate font-semibold">{p.title || "—"} {p.is_trial && <span className="ml-1 rounded-full bg-secondary px-2 text-xs">deneme</span>} {p.badge && <span className="ml-1 rounded-full border border-border px-2 text-xs">{p.badge}</span>}</span>
+                <span className="block font-mono text-xs text-muted-foreground">{p.duration_days} gün · {Number(p.price_rub)}₽ / {Number(p.price_tmt)} TMT · {p.traffic_gb_month} GB</span>
+              </span>
+            </button>
+            <div className="flex shrink-0 items-center gap-1">
+              <label className="mr-2 flex items-center gap-1 text-xs"><input type="checkbox" checked={p.active} onChange={(e) => patch.mutate({ id: p.id, values: { active: e.target.checked } })} /> Aktif</label>
+              <button aria-label="Yukarı" disabled={i === 0} className="rounded-full border border-border px-2 py-1 text-xs disabled:opacity-30" onClick={() => move(i, -1)}>↑</button>
+              <button aria-label="Aşağı" disabled={i === list.length - 1} className="rounded-full border border-border px-2 py-1 text-xs disabled:opacity-30" onClick={() => move(i, 1)}>↓</button>
+              <button className="rounded-full border border-border px-3 py-1 text-xs" onClick={() => setEditing(p)}>Düzenle</button>
+              <button className="rounded-full border border-border px-3 py-1 text-xs" onClick={() => { const { id: _i, created_at: _c, ...rest } = p; setEditing({ ...rest, title: `${p.title} (kopya)`, sort: p.sort + 1 }); }}>Kopyala</button>
+              <button className="rounded-full border border-destructive/40 px-3 py-1 text-xs text-destructive" onClick={() => confirm(`"${p.title}" silinsin mi?`) && del.mutate(p.id)}>Sil</button>
+            </div>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
 
-function PlanRow({ plan, onSave, onDelete }: { plan: Partial<Plan>; onSave: (p: Partial<Plan>) => void; onDelete?: () => void }) {
-  const [p, setP] = useState(plan);
-  const num = (k: keyof Plan, label: string) => (
-    <label className="text-xs text-muted-foreground">{label}
-      <input type="number" className={`${input} mt-1 block w-24`} value={String(p[k] ?? 0)} onChange={(e) => setP({ ...p, [k]: Number(e.target.value) })} />
-    </label>
+function PlanEditor({ initial, saving, onSave, onCancel }: { initial: Draft; saving: boolean; onSave: (d: Draft) => void; onCancel: () => void }) {
+  const [d, setD] = useState<Draft>(initial);
+  const [lang, setLang] = useState<Lang>("ru");
+  const tr = (d.translations && typeof d.translations === "object" && !Array.isArray(d.translations) ? d.translations : {}) as PlanTr;
+  const cur = tr[lang] ?? {};
+  const setTr = (f: TrField, v: string) => setD({ ...d, translations: { ...tr, [lang]: { ...cur, [f]: v } } });
+  const set = <K extends keyof Draft>(k: K, v: Draft[K]) => setD({ ...d, [k]: v });
+  const field = "block text-xs font-medium text-muted-foreground";
+  const numIn = (k: "duration_days" | "price_rub" | "price_tmt" | "traffic_gb_month", label: string) => (
+    <label className={field}>{label}<input type="number" min={0} className={`${input} mt-1 w-full`} value={String(d[k])} onChange={(e) => set(k, Number(e.target.value))} /></label>
   );
+  const accent = d.color || "var(--primary)";
+  const pv = (f: TrField) => cur[f]?.trim() || d[f];
   return (
-    <div className="flex flex-wrap items-end gap-3 rounded-2xl border border-border bg-card p-4">
-      <label className="text-xs text-muted-foreground">Başlık
-        <input className={`${input} mt-1 block w-32`} value={p.title ?? ""} onChange={(e) => setP({ ...p, title: e.target.value })} />
-      </label>
-      {num("duration_days", "Gün")}{num("price_rub", "₽")}{num("price_tmt", "TMT")}{num("traffic_gb_month", "GB/ay")}{num("sort", "Sıra")}
-      <label className="flex items-center gap-1 text-sm"><input type="checkbox" checked={!!p.is_trial} onChange={(e) => setP({ ...p, is_trial: e.target.checked })} /> Deneme</label>
-      <label className="flex items-center gap-1 text-sm"><input type="checkbox" checked={!!p.active} onChange={(e) => setP({ ...p, active: e.target.checked })} /> Aktif</label>
-      <label className="text-xs text-muted-foreground">Rozet
-        <input className={`${input} mt-1 block w-28`} value={p.badge ?? ""} onChange={(e) => setP({ ...p, badge: e.target.value })} placeholder="Popular" />
-      </label>
-      <label className="text-xs text-muted-foreground">Renk
-        <span className="mt-1 flex items-center gap-1">
-          <input type="color" className="h-9 w-10 rounded border border-input" value={p.color || "#e8592a"} onChange={(e) => setP({ ...p, color: e.target.value })} />
-          {p.color && <button className="text-xs underline" onClick={() => setP({ ...p, color: "" })}>sıfırla</button>}
-        </span>
-      </label>
-      <label className="w-full text-xs text-muted-foreground">Kısa açıklama
-        <input className={`${input} mt-1 block w-full`} value={p.description ?? ""} onChange={(e) => setP({ ...p, description: e.target.value })} />
-      </label>
-      <label className="w-full text-xs text-muted-foreground">Ülkeler (virgülle: 🇷🇺 Russia, 🇩🇪 Germany)
-        <input className={`${input} mt-1 block w-full`} value={p.countries ?? ""} onChange={(e) => setP({ ...p, countries: e.target.value })} />
-      </label>
-      <label className="w-full text-xs text-muted-foreground">Özellikler (her satıra bir tane)
-        <textarea rows={3} className={`${input} mt-1 block w-full`} value={p.features ?? ""} onChange={(e) => setP({ ...p, features: e.target.value })} />
-      </label>
-      <button className={btn} onClick={() => { onSave(p); if (!plan.id) setP(emptyPlan); }}>{plan.id ? "Kaydet" : "Ekle"}</button>
-      {onDelete && <button className="rounded-full border border-border px-4 py-1.5 text-sm" onClick={() => confirm("Silinsin mi?") && onDelete()}>Sil</button>}
+    <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
+      <div className="space-y-6">
+        <div className="flex items-center justify-between">
+          <h2 className="font-display text-3xl">{d.id ? "Tarifeyi düzenle" : "Yeni tarife"}</h2>
+          <button className="text-sm text-muted-foreground underline" onClick={onCancel}>← Listeye dön</button>
+        </div>
+        <section className="space-y-4 rounded-2xl border border-border bg-card p-5">
+          <div className="font-mono text-xs uppercase tracking-widest text-muted-foreground">Genel</div>
+          <label className={field}>Varsayılan başlık (sadece sayı yazarsanız "1 ay" gibi gösterilir)<input className={`${input} mt-1 w-full`} value={d.title} onChange={(e) => set("title", e.target.value)} /></label>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {numIn("duration_days", "Süre (gün)")}{numIn("price_rub", "Fiyat ₽")}{numIn("price_tmt", "Fiyat TMT")}{numIn("traffic_gb_month", "GB / ay")}
+          </div>
+          <div className="flex flex-wrap gap-5 text-sm">
+            <label className="flex items-center gap-2"><input type="checkbox" checked={d.active} onChange={(e) => set("active", e.target.checked)} /> Sitede göster</label>
+            <label className="flex items-center gap-2"><input type="checkbox" checked={d.is_trial} onChange={(e) => set("is_trial", e.target.checked)} /> Deneme tarifesi (hesap başına 1 kez)</label>
+          </div>
+          <div>
+            <div className={field}>Renk</div>
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              {COLORS.map((c) => (
+                <button key={c || "def"} aria-label={c || "varsayılan"} onClick={() => set("color", c)} className={`h-8 w-8 rounded-full border-2 ${d.color === c ? "border-foreground" : "border-transparent"}`} style={{ background: c || "var(--primary)" }} />
+              ))}
+              <input type="color" className="h-8 w-10 rounded border border-input" value={d.color || "#e8592a"} onChange={(e) => set("color", e.target.value)} />
+            </div>
+          </div>
+        </section>
+        <section className="space-y-4 rounded-2xl border border-border bg-card p-5">
+          <div className="font-mono text-xs uppercase tracking-widest text-muted-foreground">Metinler — her dil için ayrı</div>
+          <div className="flex flex-wrap gap-2">
+            {LANG_TABS.map((l) => {
+              const filled = Object.values(tr[l.id] ?? {}).some((v) => v?.trim());
+              return <button key={l.id} onClick={() => setLang(l.id)} className={`rounded-full border px-3 py-1 text-sm ${lang === l.id ? "border-primary bg-primary text-primary-foreground" : "border-border"}`}>{l.label}{filled ? " ●" : ""}</button>;
+            })}
+          </div>
+          <p className="text-xs text-muted-foreground">Boş bırakılan alanlarda varsayılan metin gösterilir: {d.title || "—"}</p>
+          <label className={field}>Başlık<input className={`${input} mt-1 w-full`} value={cur.title ?? ""} onChange={(e) => setTr("title", e.target.value)} placeholder={d.title} /></label>
+          <div className="grid gap-3 sm:grid-cols-[1fr_180px]">
+            <label className={field}>Kısa açıklama<input className={`${input} mt-1 w-full`} value={cur.description ?? ""} onChange={(e) => setTr("description", e.target.value)} placeholder={d.description} /></label>
+            <label className={field}>Rozet<input className={`${input} mt-1 w-full`} value={cur.badge ?? ""} onChange={(e) => setTr("badge", e.target.value)} placeholder={d.badge || "Popüler"} /></label>
+          </div>
+          <label className={field}>Ülkeler (virgülle ayırın: 🇷🇺 Rusya, 🇩🇪 Almanya)<input className={`${input} mt-1 w-full`} value={cur.countries ?? ""} onChange={(e) => setTr("countries", e.target.value)} placeholder={d.countries} /></label>
+          <label className={field}>Özellikler (her satıra bir tane)<textarea rows={4} className={`${input} mt-1 w-full`} value={cur.features ?? ""} onChange={(e) => setTr("features", e.target.value)} placeholder={d.features} /></label>
+        </section>
+        <div className="flex gap-2">
+          <button disabled={saving || !d.title.trim()} className={btn} onClick={() => onSave(d)}>{d.id ? "Kaydet" : "Tarifeyi ekle"}</button>
+          <button className="rounded-full border border-border px-4 py-1.5 text-sm" onClick={onCancel}>Vazgeç</button>
+        </div>
+      </div>
+      <aside className="lg:sticky lg:top-20 lg:self-start">
+        <div className="mb-2 font-mono text-xs uppercase tracking-widest text-muted-foreground">Önizleme · {lang.toUpperCase()}</div>
+        <div className="relative rounded-2xl border border-t-4 border-border bg-card p-6" style={{ borderTopColor: accent }}>
+          {pv("badge") && <span className="absolute -top-3 right-5 rounded-full px-3 py-0.5 font-mono text-[11px] uppercase text-white" style={{ background: accent }}>{pv("badge")}</span>}
+          <div className="font-mono text-xs text-muted-foreground">{d.duration_days} gün</div>
+          <div className="mt-2 font-display text-4xl">{pv("title") || "—"}</div>
+          {pv("description") && <p className="mt-2 text-sm text-muted-foreground">{pv("description")}</p>}
+          <div className="mt-4 font-mono text-xl" style={{ color: d.color || undefined }}>{d.price_rub} ₽ <span className="text-sm text-muted-foreground">/ {d.price_tmt} TMT</span></div>
+          <ul className="mt-4 space-y-1 text-sm">
+            <li><span style={{ color: accent }}>✓</span> {d.traffic_gb_month} GB</li>
+            {pv("features").split("\n").filter((f) => f.trim()).map((f) => <li key={f}><span style={{ color: accent }}>✓</span> {f}</li>)}
+          </ul>
+          <div className="mt-4 flex flex-wrap gap-1.5">{pv("countries").split(",").filter((c) => c.trim()).map((c) => <span key={c} className="rounded-full border border-border px-2.5 py-0.5 text-xs">{c.trim()}</span>)}</div>
+        </div>
+      </aside>
     </div>
   );
 }

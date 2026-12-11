@@ -25,10 +25,9 @@ export function Header() {
           shop<em className="text-primary">/</em>zara
         </Link>
         <nav className="flex flex-1 flex-wrap items-center gap-4">
-          {session && <Link to="/dashboard" className={link}>{t("dashboard")}</Link>}
-          <Link to="/guide" className={link}>{t("guide")}</Link>
-          {session && <Link to="/support" className={link}>{t("support")}</Link>}
-          {isAdmin && <Link to="/admin" className={link}>{t("admin")}</Link>}
+          {session && !isAdmin && <Link to="/dashboard" className={link}>{t("dashboard")}</Link>}
+          {session && !isAdmin && <Link to="/support" className={link}>{t("support")}</Link>}
+          {isAdmin && <Link to="/admin" className={link}>Admin panel</Link>}
         </nav>
         <div className="flex items-center gap-1 rounded-full border border-border p-0.5 font-mono text-xs">
           {LANGS.map((l) => (

@@ -1,10 +1,11 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Chat, PresenceLabel } from "@/components/Chat";
 import { useT } from "@/lib/i18n";
 
 export const Route = createFileRoute("/_authenticated/support")({
+  beforeLoad: ({ context }) => { if (context.isAdmin) throw redirect({ to: "/admin" }); },
   head: () => ({ meta: [{ title: "Support — ShopZara" }, { name: "description", content: "Chat with ShopZara support." }, { property: "og:title", content: "Support — ShopZara" }, { property: "og:description", content: "Chat with ShopZara support." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   component: SupportPage,
 });

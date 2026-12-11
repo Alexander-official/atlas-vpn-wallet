@@ -27,7 +27,7 @@ function Index() {
         <div className="grid-bg absolute inset-0" aria-hidden />
         <div className="relative mx-auto grid max-w-6xl gap-12 px-4 pb-20 pt-16 sm:pt-24 lg:grid-cols-[1.3fr_1fr] lg:items-end">
           <div>
-            <div className="rise font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">{t("heroTag")} — RU · TM</div>
+            <div className="rise font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">{t("heroTag")}</div>
             <h1 style={{ animationDelay: "120ms" }} className="rise mt-6 font-display text-6xl leading-[0.95] tracking-tight sm:text-8xl">
               {t("heroTitle").split(" ").slice(0, -1).join(" ")}{" "}
               <em className="text-primary">{t("heroTitle").split(" ").slice(-1)}</em>
@@ -44,12 +44,12 @@ function Index() {
             </div>
             <div className="mt-10 flex items-center gap-3">
               <span className="relative flex h-3 w-3"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-signal opacity-60 motion-reduce:animate-none" /><span className="relative inline-flex h-3 w-3 rounded-full bg-signal" /></span>
-              <span className="font-display text-4xl">Connected</span>
+              <span className="font-display text-4xl">{t("connected")}</span>
             </div>
             <dl className="mt-8 grid grid-cols-3 gap-4 border-t border-ink-foreground/15 pt-5 font-mono text-sm">
-              <div><dt className="text-xs opacity-50">ping</dt><dd className="mt-1">24 ms</dd></div>
-              <div><dt className="text-xs opacity-50">traffic</dt><dd className="mt-1">80 GB</dd></div>
-              <div><dt className="text-xs opacity-50">logs</dt><dd className="mt-1">0</dd></div>
+              <div><dt className="text-xs opacity-50">{t("ping")}</dt><dd className="mt-1">24 ms</dd></div>
+              <div><dt className="text-xs opacity-50">{t("traffic")}</dt><dd className="mt-1">80 GB</dd></div>
+              <div><dt className="text-xs opacity-50">{t("logs")}</dt><dd className="mt-1">0</dd></div>
             </dl>
             <div className="mt-6 flex h-14 items-end gap-1" aria-hidden>
               {Array.from({ length: 28 }, (_, i) => (

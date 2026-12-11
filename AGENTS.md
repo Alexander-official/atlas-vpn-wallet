@@ -36,3 +36,6 @@ use the editor.
 - Chat and presence use polling (react-query refetchInterval), not realtime, to keep it simple.
 - VPN keys are provisioned on purchase via the Xray panel API (src/lib/vpn.server.ts, secrets PANEL_RU_* for ruble purchases, PANEL_TM_* for manat purchases); panel username is `web_<site username>`; on failure the purchase stays and admin fills the key manually.
 - Admin Telegram notifications go through the user's own bot (TELEGRAM_BOT_TOKEN, TELEGRAM_ADMIN_CHAT_ID) from server code; message text is built server-side from DB rows.
+- Admin accounts never see customer pages: `_authenticated` beforeLoad puts `isAdmin` in context; dashboard/support redirect admins to /admin and vice versa. Why: admin answers support as a DM inbox, not as a customer.
+- Plan texts per language live in `plans.translations` jsonb ({lang:{title,description,badge,features,countries}}), read via `planText`; base columns are the fallback. Why: no mixed languages on the site.
+- No separate connect-guide page; setup help is the collapsible ConnectHelp inside each subscription card. Why: owner rejected the /guide page.

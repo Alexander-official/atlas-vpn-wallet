@@ -74,6 +74,7 @@ export type Database = {
           sort: number
           title: string
           traffic_gb_month: number
+          translations: NonNullable<Json>
         }
         ComputedFields: never
         Insert: {
@@ -92,6 +93,7 @@ export type Database = {
           sort?: number
           title: string
           traffic_gb_month?: number
+          translations?: NonNullable<Json>
         }
         Update: {
           active?: boolean
@@ -109,6 +111,7 @@ export type Database = {
           sort?: number
           title?: string
           traffic_gb_month?: number
+          translations?: NonNullable<Json>
         }
         Relationships: []
       }

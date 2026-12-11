@@ -64,6 +64,10 @@ const dict = {
   step2: { ru: "Установите приложение для вашего устройства (список ниже).", tr: "Cihazınıza uygun uygulamayı kurun (aşağıdaki liste).", en: "Install the app for your device (list below).", tk: "Enjamyňyz üçin programmany guruň (aşakdaky sanaw)." },
   step3: { ru: "В приложении нажмите «+» → «Импорт из буфера» и подключитесь.", tr: "Uygulamada «+» → «Panodan içe aktar» deyin ve bağlanın.", en: "In the app tap “+” → “Import from clipboard”, then connect.", tk: "Programmada «+» → «Buferden import» basyň we birikiň." },
   recommended: { ru: "Рекомендуем", tr: "Önerilen", en: "Recommended", tk: "Maslahat berilýär" },
+  connected: { ru: "Подключено", tr: "Bağlandı", en: "Connected", tk: "Birikdi" },
+  ping: { ru: "пинг", tr: "ping", en: "ping", tk: "ping" },
+  traffic: { ru: "трафик", tr: "trafik", en: "traffic", tk: "trafik" },
+  logs: { ru: "логи", tr: "kayıt", en: "logs", tk: "log" },
   countries: { ru: "Страны", tr: "Ülkeler", en: "Countries", tk: "Ýurtlar" },
 } satisfies Record<string, Record<Lang, string>>;
 
@@ -79,10 +83,11 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<Lang>("ru");
   useEffect(() => {
     const s = localStorage.getItem("lang");
-    if (s && (LANGS as string[]).includes(s)) setLangState(s as Lang);
+    if (s && (LANGS as string[]).includes(s)) { setLangState(s as Lang); document.documentElement.lang = s; }
   }, []);
   const setLang = (l: Lang) => {
     localStorage.setItem("lang", l);
+    document.documentElement.lang = l;
     setLangState(l);
   };
   return <Ctx.Provider value={{ lang, setLang, t: (k) => dict[k][lang] }}>{children}</Ctx.Provider>;
