@@ -1,0 +1,2 @@
+- [ ] Binance otomatik ödeme (Binance Pay merchant anahtarları bekleniyor)
+- [ ] Admin hesabı: kullanıcı kayıt olunca admin rolü verilecek

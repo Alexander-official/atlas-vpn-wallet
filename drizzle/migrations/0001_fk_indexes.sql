@@ -1,0 +1,1 @@
+create index on public.messages (sender_id); create index on public.subscriptions (plan_id);

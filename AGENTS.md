@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Auth is username+password via synthetic emails (`toEmail` in src/lib/auth.ts) with auto-confirm; never ask users for email.
+- Balances are changed only by SECURITY DEFINER RPCs (`buy_plan`, `approve_topup`); profiles grants allow users to update only tg_username/last_seen.
+- UI strings live in src/lib/i18n.tsx for ru/tr/en/tk; admin panel is Turkish-only.
+- Chat and presence use polling (react-query refetchInterval), not realtime, to keep it simple.

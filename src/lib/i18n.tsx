@@ -1,0 +1,91 @@
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+
+export type Lang = "ru" | "tr" | "en" | "tk";
+export const LANGS: Lang[] = ["ru", "tr", "en", "tk"];
+
+const dict = {
+  heroTag: { ru: "Быстрый и приватный VPN", tr: "Hızlı ve gizli VPN", en: "Fast, private VPN", tk: "Çalt we gizlin VPN" },
+  heroTitle: { ru: "Интернет без границ.", tr: "Sınırsız internet.", en: "Internet without borders.", tk: "Serhetsiz internet." },
+  heroSub: { ru: "80 ГБ в месяц, стабильные серверы и поддержка в Telegram. Оплата в рублях, манатах или криптовалюте.", tr: "Aylık 80 GB, stabil sunucular ve Telegram desteği. Ruble, manat veya kripto ile ödeme.", en: "80 GB per month, stable servers and Telegram support. Pay in rubles, manats or crypto.", tk: "Aýda 80 GB, durnukly serwerler we Telegram goldawy. Rubl, manat ýa-da kripto bilen töleg." },
+  plans: { ru: "Тарифы", tr: "Tarifeler", en: "Plans", tk: "Tarifler" },
+  month: { ru: "мес.", tr: "ay", en: "mo", tk: "aý" },
+  days: { ru: "дн.", tr: "gün", en: "days", tk: "gün" },
+  trial: { ru: "Тест", tr: "Deneme", en: "Trial", tk: "Synag" },
+  trialNote: { ru: "Один раз на аккаунт", tr: "Hesap başına bir kez", en: "Once per account", tk: "Hasaba bir gezek" },
+  gbMonth: { ru: "ГБ / мес.", tr: "GB / ay", en: "GB / mo", tk: "GB / aý" },
+  buy: { ru: "Купить", tr: "Satın al", en: "Buy", tk: "Satyn al" },
+  getStarted: { ru: "Начать", tr: "Başla", en: "Get started", tk: "Başla" },
+  login: { ru: "Войти", tr: "Giriş", en: "Log in", tk: "Giriş" },
+  register: { ru: "Регистрация", tr: "Kayıt ol", en: "Sign up", tk: "Hasaba dur" },
+  logout: { ru: "Выйти", tr: "Çıkış", en: "Log out", tk: "Çykyş" },
+  username: { ru: "Имя пользователя", tr: "Kullanıcı adı", en: "Username", tk: "Ulanyjy ady" },
+  password: { ru: "Пароль", tr: "Şifre", en: "Password", tk: "Açar sözi" },
+  tgOptional: { ru: "Telegram (необязательно)", tr: "Telegram (opsiyonel)", en: "Telegram (optional)", tk: "Telegram (hökmany däl)" },
+  noAccount: { ru: "Нет аккаунта?", tr: "Hesabın yok mu?", en: "No account?", tk: "Hasabyňyz ýokmy?" },
+  haveAccount: { ru: "Уже есть аккаунт?", tr: "Hesabın var mı?", en: "Have an account?", tk: "Hasabyňyz barmy?" },
+  badUsername: { ru: "3–20 символов: латиница, цифры, _", tr: "3–20 karakter: harf, rakam, _", en: "3–20 chars: letters, digits, _", tk: "3–20 belgi: harp, san, _" },
+  badLogin: { ru: "Неверное имя или пароль", tr: "Kullanıcı adı veya şifre hatalı", en: "Wrong username or password", tk: "Ady ýa-da açar sözi nädogry" },
+  taken: { ru: "Имя занято", tr: "Bu kullanıcı adı alınmış", en: "Username taken", tk: "Bu at eýýäm bar" },
+  dashboard: { ru: "Кабинет", tr: "Panel", en: "Dashboard", tk: "Kabinet" },
+  support: { ru: "Поддержка", tr: "Destek", en: "Support", tk: "Goldaw" },
+  admin: { ru: "Админ", tr: "Admin", en: "Admin", tk: "Admin" },
+  balance: { ru: "Баланс", tr: "Bakiye", en: "Balance", tk: "Balans" },
+  topup: { ru: "Пополнить", tr: "Bakiye yükle", en: "Top up", tk: "Doldur" },
+  amount: { ru: "Сумма", tr: "Tutar", en: "Amount", tk: "Mukdar" },
+  topupHint: { ru: "После заявки администратор пришлёт реквизиты в чате поддержки и подтвердит оплату.", tr: "Talepten sonra yönetici destek sohbetinde ödeme bilgilerini gönderecek ve ödemeyi onaylayacak.", en: "After your request, the admin sends payment details in support chat and confirms the payment.", tk: "Haýyşdan soň administrator goldaw çatynda töleg maglumatlaryny iberer we tassyklar." },
+  binanceSoon: { ru: "Binance — автоматически (скоро)", tr: "Binance — otomatik (yakında)", en: "Binance — automatic (soon)", tk: "Binance — awtomatik (ýakynda)" },
+  sendRequest: { ru: "Отправить заявку", tr: "Talep gönder", en: "Send request", tk: "Haýyş iber" },
+  mySubs: { ru: "Мои подписки", tr: "Aboneliklerim", en: "My subscriptions", tk: "Abunalyklarym" },
+  noSubs: { ru: "Подписок пока нет", tr: "Henüz abonelik yok", en: "No subscriptions yet", tk: "Entek abunalyk ýok" },
+  until: { ru: "до", tr: "bitiş", en: "until", tk: "çenli" },
+  configPending: { ru: "Ключ скоро появится здесь", tr: "Anahtar yakında burada görünecek", en: "Your key will appear here soon", tk: "Açar ýakynda şu ýerde peýda bolar" },
+  copy: { ru: "Копировать", tr: "Kopyala", en: "Copy", tk: "Göçür" },
+  copied: { ru: "Скопировано", tr: "Kopyalandı", en: "Copied", tk: "Göçürildi" },
+  myTopups: { ru: "Заявки на пополнение", tr: "Yükleme talepleri", en: "Top-up requests", tk: "Doldurma haýyşlary" },
+  pending: { ru: "Ожидает", tr: "Bekliyor", en: "Pending", tk: "Garaşylýar" },
+  approved: { ru: "Подтверждено", tr: "Onaylandı", en: "Approved", tk: "Tassyklandy" },
+  rejected: { ru: "Отклонено", tr: "Reddedildi", en: "Rejected", tk: "Ret edildi" },
+  payWith: { ru: "Оплатить", tr: "Öde", en: "Pay with", tk: "Töle" },
+  bought: { ru: "Подписка оформлена", tr: "Abonelik alındı", en: "Subscription purchased", tk: "Abunalyk alyndy" },
+  err_insufficient_balance: { ru: "Недостаточно средств", tr: "Yetersiz bakiye", en: "Insufficient balance", tk: "Balans ýeterlik däl" },
+  err_trial_used: { ru: "Тест уже использован", tr: "Deneme zaten kullanıldı", en: "Trial already used", tk: "Synag eýýäm ulanyldy" },
+  online: { ru: "в сети", tr: "çevrimiçi", en: "online", tk: "onlaýn" },
+  lastSeen: { ru: "был(а)", tr: "son görülme", en: "last seen", tk: "soňky gezek" },
+  typeMessage: { ru: "Сообщение…", tr: "Mesaj yaz…", en: "Message…", tk: "Hat…" },
+  send: { ru: "Отправить", tr: "Gönder", en: "Send", tk: "Iber" },
+  topupMsg: { ru: "Заявка на пополнение", tr: "Bakiye yükleme talebi", en: "Top-up request", tk: "Doldurma haýyşy" },
+  saved: { ru: "Сохранено", tr: "Kaydedildi", en: "Saved", tk: "Ýatda saklandy" },
+  feat1: { ru: "Без логов", tr: "Kayıt tutulmaz", en: "No logs", tk: "Log ýok" },
+  feat2: { ru: "Высокая скорость", tr: "Yüksek hız", en: "High speed", tk: "Ýokary tizlik" },
+  feat3: { ru: "Поддержка 24/7", tr: "7/24 destek", en: "24/7 support", tk: "24/7 goldaw" },
+} satisfies Record<string, Record<Lang, string>>;
+
+export type Key = keyof typeof dict;
+
+const Ctx = createContext<{ lang: Lang; setLang: (l: Lang) => void; t: (k: Key) => string }>({
+  lang: "ru",
+  setLang: () => {},
+  t: (k) => dict[k].ru,
+});
+
+export function I18nProvider({ children }: { children: ReactNode }) {
+  const [lang, setLangState] = useState<Lang>("ru");
+  useEffect(() => {
+    const s = localStorage.getItem("lang");
+    if (s && (LANGS as string[]).includes(s)) setLangState(s as Lang);
+  }, []);
+  const setLang = (l: Lang) => {
+    localStorage.setItem("lang", l);
+    setLangState(l);
+  };
+  return <Ctx.Provider value={{ lang, setLang, t: (k) => dict[k][lang] }}>{children}</Ctx.Provider>;
+}
+
+export const useT = () => useContext(Ctx);
+
+export function errKey(e: unknown): Key | null {
+  const m = e instanceof Error ? e.message : typeof e === "object" && e && "message" in e ? String((e as { message: unknown }).message) : "";
+  if (m.includes("insufficient_balance")) return "err_insufficient_balance";
+  if (m.includes("trial_used")) return "err_trial_used";
+  return null;
+}
