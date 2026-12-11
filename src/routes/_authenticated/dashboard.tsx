@@ -8,6 +8,7 @@ import { errKey, useT } from "@/lib/i18n";
 import { useProfile } from "@/lib/auth";
 import { useServerFn } from "@tanstack/react-start";
 import { purchasePlan } from "@/lib/vpn.functions";
+import { notifyEvent } from "@/lib/notify.functions";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({ meta: [{ title: "Dashboard — ArslanVPN" }, { name: "description", content: "Your balance and VPN subscriptions." }, { property: "og:title", content: "Dashboard — ArslanVPN" }, { property: "og:description", content: "Your balance and VPN subscriptions." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
@@ -35,6 +36,7 @@ function Dashboard() {
   });
 
   const purchase = useServerFn(purchasePlan);
+  const notify = useServerFn(notifyEvent);
   const buy = useMutation({
     mutationFn: async ({ plan, currency }: { plan: string; currency: "rub" | "tmt" }) => {
       const r = await purchase({ data: { planId: plan, currency } });
@@ -55,8 +57,9 @@ function Dashboard() {
     mutationFn: async () => {
       const a = Number(amount);
       if (!(a > 0)) throw new Error(t("amount"));
-      const { error } = await supabase.from("topups").insert({ user_id: userId, method, amount: a });
+      const { data: row, error } = await supabase.from("topups").insert({ user_id: userId, method, amount: a }).select("id").single();
       if (error) throw error;
+      notify({ data: { kind: "topup", id: row.id } }).catch(() => {});
       await supabase.from("messages").insert({ user_id: userId, sender_id: userId, body: `${t("topupMsg")}: ${a} ${method === "rub" ? "₽ (T-Bank)" : "TMT"}` });
     },
     onSuccess: () => {

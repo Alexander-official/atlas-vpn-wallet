@@ -15,6 +15,7 @@ export const purchasePlan = createServerFn({ method: "POST" })
       supabase.from("profiles").select("username").eq("id", userId).single(),
     ]);
     if (!plan || !profile) return { ok: true as const, provisioned: false };
+    const { notifyAdmin, esc } = await import("./telegram.server");
     try {
       const { provisionVpn } = await import("./vpn.server");
       const config = await provisionVpn({
@@ -26,10 +27,12 @@ export const purchasePlan = createServerFn({ method: "POST" })
       });
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
       await supabaseAdmin.from("subscriptions").update({ config }).eq("id", subId);
+      await notifyAdmin(`🛒 <b>Satış</b> — ${esc(profile.username)}\n${plan.duration_days} gün · ${data.currency === "tmt" ? "TMT" : "₽"}\n✅ VPN otomatik açıldı`);
       return { ok: true as const, provisioned: true };
     } catch (e) {
       // Purchase stays valid; admin can paste the key manually from the admin panel.
       console.error("VPN provisioning failed:", e);
+      await notifyAdmin(`⚠️ <b>Satış</b> — ${esc(profile.username)}\n${plan.duration_days} gün · ${data.currency === "tmt" ? "TMT" : "₽"}\nPanel hatası: anahtarı admin panelinden elle girin.`);
       return { ok: true as const, provisioned: false };
     }
   });

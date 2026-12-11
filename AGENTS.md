@@ -35,3 +35,4 @@ use the editor.
 - UI strings live in src/lib/i18n.tsx for ru/tr/en/tk; admin panel is Turkish-only.
 - Chat and presence use polling (react-query refetchInterval), not realtime, to keep it simple.
 - VPN keys are provisioned on purchase via the Xray panel API (src/lib/vpn.server.ts, secrets PANEL_RU_* for ruble purchases, PANEL_TM_* for manat purchases); panel username is `web_<site username>`; on failure the purchase stays and admin fills the key manually.
+- Admin Telegram notifications go through the user's own bot (TELEGRAM_BOT_TOKEN, TELEGRAM_ADMIN_CHAT_ID) from server code; message text is built server-side from DB rows.

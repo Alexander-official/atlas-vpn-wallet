@@ -148,3 +148,23 @@
   @media (prefers-reduced-motion: reduce) { animation: none; }
 }
 @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+@utility float {
+  animation: float 6s ease-in-out infinite;
+  @media (prefers-reduced-motion: reduce) { animation: none; }
+}
+@keyframes float { 0%, 100% { transform: translateY(0) rotate(1deg); } 50% { transform: translateY(-10px) rotate(-0.5deg); } }
+
+@utility bar {
+  transform-origin: bottom;
+  animation: bar 1.6s ease-in-out infinite;
+  @media (prefers-reduced-motion: reduce) { animation: none; }
+}
+@keyframes bar { 0%, 100% { transform: scaleY(0.35); } 50% { transform: scaleY(1); } }
+
+@utility rise {
+  opacity: 0;
+  animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+  @media (prefers-reduced-motion: reduce) { animation: none; opacity: 1; }
+}
+@keyframes rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }

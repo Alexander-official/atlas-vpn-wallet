@@ -29,7 +29,7 @@ export function PlansGrid({ renderAction, trialUsed }: { renderAction: (p: Plan)
   return (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       {list.map((p, i) => (
-        <div key={p.id} className={`group relative flex flex-col rounded-2xl border p-6 transition-colors ${i === 2 ? "border-ink bg-ink text-ink-foreground" : "border-border bg-card hover:border-primary/50"}`}>
+        <div key={p.id} style={{ animationDelay: `${i * 90}ms` }} className={`rise group relative flex flex-col rounded-2xl border p-6 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[8px_8px_0_0_var(--primary)] ${i === 2 ? "border-ink bg-ink text-ink-foreground" : "border-border bg-card hover:border-primary/50"}`}>
           <div className="font-mono text-xs uppercase tracking-widest opacity-60">
             {p.is_trial ? `${p.duration_days} ${t("days")} · ${t("trialNote")}` : `${p.duration_days} ${t("days")}`}
           </div>

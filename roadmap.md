@@ -2,3 +2,4 @@
 - [ ] Admin hesabı: kullanıcı kayıt olunca admin rolü verilecek
 - [x] RU/TKM panellerine otomatik VPN açma
 - [x] Tasarımı daha özgün hale getirme
+- [ ] Telegram bildirimleri: kullanıcının @shopzara_bot'a /start yazması bekleniyor

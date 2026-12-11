@@ -5,6 +5,8 @@ import { ImagePlus, Send } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useT } from "@/lib/i18n";
 import { isOnline } from "@/lib/auth";
+import { useServerFn } from "@tanstack/react-start";
+import { notifyEvent } from "@/lib/notify.functions";
 
 function ChatImage({ path }: { path: string }) {
   const { data } = useQuery({
@@ -56,6 +58,7 @@ export function Chat({ threadUserId, meId, header }: { threadUserId: string; meI
     endRef.current?.scrollIntoView({ block: "end" });
   }, [msgs?.length]);
 
+  const notify = useServerFn(notifyEvent);
   const send = useMutation({
     mutationFn: async ({ body, file }: { body?: string; file?: File }) => {
       let image_path: string | null = null;
@@ -64,8 +67,9 @@ export function Chat({ threadUserId, meId, header }: { threadUserId: string; meI
         const { error } = await supabase.storage.from("chat-images").upload(image_path, file);
         if (error) throw error;
       }
-      const { error } = await supabase.from("messages").insert({ user_id: threadUserId, sender_id: meId, body: body || null, image_path });
+      const { data: row, error } = await supabase.from("messages").insert({ user_id: threadUserId, sender_id: meId, body: body || null, image_path }).select("id").single();
       if (error) throw error;
+      if (threadUserId === meId) notify({ data: { kind: "message", id: row.id } }).catch(() => {});
     },
     onSuccess: () => {
       setText("");
