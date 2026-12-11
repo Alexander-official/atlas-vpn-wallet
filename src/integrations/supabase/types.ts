@@ -60,8 +60,13 @@ export type Database = {
       plans: {
         Row: {
           active: boolean
+          badge: string
+          color: string
+          countries: string
           created_at: string
+          description: string
           duration_days: number
+          features: string
           id: string
           is_trial: boolean
           price_rub: number
@@ -73,8 +78,13 @@ export type Database = {
         ComputedFields: never
         Insert: {
           active?: boolean
+          badge?: string
+          color?: string
+          countries?: string
           created_at?: string
+          description?: string
           duration_days: number
+          features?: string
           id?: string
           is_trial?: boolean
           price_rub: number
@@ -85,8 +95,13 @@ export type Database = {
         }
         Update: {
           active?: boolean
+          badge?: string
+          color?: string
+          countries?: string
           created_at?: string
+          description?: string
           duration_days?: number
+          features?: string
           id?: string
           is_trial?: boolean
           price_rub?: number

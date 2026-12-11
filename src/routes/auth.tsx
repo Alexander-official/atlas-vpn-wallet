@@ -8,10 +8,10 @@ import { toEmail, USERNAME_RE } from "@/lib/auth";
 export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
-      { title: "Log in — ArslanVPN" },
-      { name: "description", content: "Log in or create your ArslanVPN account." },
-      { property: "og:title", content: "Log in — ArslanVPN" },
-      { property: "og:description", content: "Log in or create your ArslanVPN account." },
+      { title: "Log in — ShopZara" },
+      { name: "description", content: "Log in or create your ShopZara account." },
+      { property: "og:title", content: "Log in — ShopZara" },
+      { property: "og:description", content: "Log in or create your ShopZara account." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

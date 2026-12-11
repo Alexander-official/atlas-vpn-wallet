@@ -6,9 +6,9 @@ import { useSession } from "@/lib/auth";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "ArslanVPN — fast, private VPN" },
+      { title: "ShopZara — fast, private VPN" },
       { name: "description", content: "VPN plans from 199₽ / 150 TMT a month. 80 GB monthly, Telegram support." },
-      { property: "og:title", content: "ArslanVPN — fast, private VPN" },
+      { property: "og:title", content: "ShopZara — fast, private VPN" },
       { property: "og:description", content: "VPN plans from 199₽ / 150 TMT a month. 80 GB monthly, Telegram support." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -40,7 +40,7 @@ function Index() {
           </div>
           <div style={{ animationDelay: "450ms" }} className="rise"><div className="float rounded-2xl bg-ink p-6 text-ink-foreground shadow-[12px_12px_0_0_var(--primary)]">
             <div className="flex items-center justify-between font-mono text-xs uppercase tracking-widest opacity-60">
-              <span>arslan/vpn</span><span>v2ray · xray</span>
+              <span>shopzara</span><span>v2ray · xray</span>
             </div>
             <div className="mt-10 flex items-center gap-3">
               <span className="relative flex h-3 w-3"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-signal opacity-60 motion-reduce:animate-none" /><span className="relative inline-flex h-3 w-3 rounded-full bg-signal" /></span>

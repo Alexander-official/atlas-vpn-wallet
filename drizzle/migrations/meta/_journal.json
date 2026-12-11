@@ -15,6 +15,13 @@
       "when": 1797019702335,
       "tag": "0001_fk_indexes",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797021446963,
+      "tag": "0002_plan_customization",
+      "breakpoints": true
     }
   ]
 }

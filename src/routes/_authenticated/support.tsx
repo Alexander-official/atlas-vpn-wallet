@@ -5,7 +5,7 @@ import { Chat, PresenceLabel } from "@/components/Chat";
 import { useT } from "@/lib/i18n";
 
 export const Route = createFileRoute("/_authenticated/support")({
-  head: () => ({ meta: [{ title: "Support — ArslanVPN" }, { name: "description", content: "Chat with ArslanVPN support." }, { property: "og:title", content: "Support — ArslanVPN" }, { property: "og:description", content: "Chat with ArslanVPN support." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
+  head: () => ({ meta: [{ title: "Support — ShopZara" }, { name: "description", content: "Chat with ShopZara support." }, { property: "og:title", content: "Support — ShopZara" }, { property: "og:description", content: "Chat with ShopZara support." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   component: SupportPage,
 });
 
@@ -22,7 +22,7 @@ function SupportPage() {
       <h1 className="mb-6 font-display text-5xl">{t("support")}</h1>
       <Chat threadUserId={userId} meId={userId} header={
         <div className="flex items-center justify-between gap-2">
-          <PresenceLabel lastSeen={lastSeen} name="Arslan · Support" />
+          <PresenceLabel lastSeen={lastSeen} name="ShopZara · Support" />
           <a href="https://t.me/arslan_online" target="_blank" rel="noreferrer" className="font-mono text-xs text-primary">@arslan_online</a>
         </div>
       } />

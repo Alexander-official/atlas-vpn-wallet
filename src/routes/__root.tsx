@@ -85,9 +85,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "ArslanVPN" },
+      { title: "ShopZara" },
       { name: "description", content: "Fast, private VPN with ruble and manat payments." },
-            { property: "og:title", content: "ArslanVPN" },
+            { property: "og:title", content: "ShopZara" },
       { property: "og:description", content: "Fast, private VPN with ruble and manat payments." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -111,9 +111,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
         <HeadContent />
+        <script dangerouslySetInnerHTML={{ __html: "try{if(localStorage.getItem('theme')==='dark')document.documentElement.classList.add('dark')}catch(e){}" }} />
       </head>
       <body>
         {children}
@@ -151,7 +152,7 @@ function RootComponent() {
         <Header />
         <Outlet />
         <footer className="mt-20 border-t border-border py-8 text-center font-mono text-xs text-muted-foreground">
-          © ArslanVPN · <a href="https://t.me/arslan_online" target="_blank" rel="noreferrer" className="hover:text-primary">@arslan_online</a>
+          © ShopZara · <Link to="/guide" className="hover:text-primary">Guide</Link> · <a href="https://t.me/arslan_online" target="_blank" rel="noreferrer" className="hover:text-primary">@arslan_online</a>
         </footer>
         <Toaster />
       </I18nProvider>

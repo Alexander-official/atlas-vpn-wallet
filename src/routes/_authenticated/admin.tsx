@@ -8,7 +8,7 @@ import { Chat, PresenceLabel } from "@/components/Chat";
 import type { Tables } from "@/integrations/supabase/types";
 
 export const Route = createFileRoute("/_authenticated/admin")({
-  head: () => ({ meta: [{ title: "Admin — ArslanVPN" }, { name: "description", content: "ArslanVPN admin panel." }, { name: "robots", content: "noindex" }, { property: "og:title", content: "Admin — ArslanVPN" }, { property: "og:description", content: "ArslanVPN admin panel." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
+  head: () => ({ meta: [{ title: "Admin — ShopZara" }, { name: "description", content: "ShopZara admin panel." }, { name: "robots", content: "noindex" }, { property: "og:title", content: "Admin — ShopZara" }, { property: "og:description", content: "ShopZara admin panel." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   component: AdminPage,
 });
 
@@ -139,7 +139,7 @@ function Subs() {
 }
 
 type Plan = Tables<"plans">;
-const emptyPlan = { title: "", duration_days: 30, price_rub: 0, price_tmt: 0, traffic_gb_month: 80, is_trial: false, active: true, sort: 10 };
+const emptyPlan = { title: "", duration_days: 30, price_rub: 0, price_tmt: 0, traffic_gb_month: 80, is_trial: false, active: true, sort: 10, countries: "", features: "", color: "", badge: "", description: "" };
 
 function PlansAdmin() {
   const qc = useQueryClient();
@@ -186,6 +186,24 @@ function PlanRow({ plan, onSave, onDelete }: { plan: Partial<Plan>; onSave: (p: 
       {num("duration_days", "Gün")}{num("price_rub", "₽")}{num("price_tmt", "TMT")}{num("traffic_gb_month", "GB/ay")}{num("sort", "Sıra")}
       <label className="flex items-center gap-1 text-sm"><input type="checkbox" checked={!!p.is_trial} onChange={(e) => setP({ ...p, is_trial: e.target.checked })} /> Deneme</label>
       <label className="flex items-center gap-1 text-sm"><input type="checkbox" checked={!!p.active} onChange={(e) => setP({ ...p, active: e.target.checked })} /> Aktif</label>
+      <label className="text-xs text-muted-foreground">Rozet
+        <input className={`${input} mt-1 block w-28`} value={p.badge ?? ""} onChange={(e) => setP({ ...p, badge: e.target.value })} placeholder="Popular" />
+      </label>
+      <label className="text-xs text-muted-foreground">Renk
+        <span className="mt-1 flex items-center gap-1">
+          <input type="color" className="h-9 w-10 rounded border border-input" value={p.color || "#e8592a"} onChange={(e) => setP({ ...p, color: e.target.value })} />
+          {p.color && <button className="text-xs underline" onClick={() => setP({ ...p, color: "" })}>sıfırla</button>}
+        </span>
+      </label>
+      <label className="w-full text-xs text-muted-foreground">Kısa açıklama
+        <input className={`${input} mt-1 block w-full`} value={p.description ?? ""} onChange={(e) => setP({ ...p, description: e.target.value })} />
+      </label>
+      <label className="w-full text-xs text-muted-foreground">Ülkeler (virgülle: 🇷🇺 Russia, 🇩🇪 Germany)
+        <input className={`${input} mt-1 block w-full`} value={p.countries ?? ""} onChange={(e) => setP({ ...p, countries: e.target.value })} />
+      </label>
+      <label className="w-full text-xs text-muted-foreground">Özellikler (her satıra bir tane)
+        <textarea rows={3} className={`${input} mt-1 block w-full`} value={p.features ?? ""} onChange={(e) => setP({ ...p, features: e.target.value })} />
+      </label>
       <button className={btn} onClick={() => { onSave(p); if (!plan.id) setP(emptyPlan); }}>{plan.id ? "Kaydet" : "Ekle"}</button>
       {onDelete && <button className="rounded-full border border-border px-4 py-1.5 text-sm" onClick={() => confirm("Silinsin mi?") && onDelete()}>Sil</button>}
     </div>

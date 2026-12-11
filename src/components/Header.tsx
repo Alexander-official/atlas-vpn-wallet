@@ -1,4 +1,5 @@
 import { Link, useNavigate } from "@tanstack/react-router";
+import { Moon, Sun } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { LANGS, useT } from "@/lib/i18n";
@@ -21,10 +22,11 @@ export function Header() {
     <header className="sticky top-0 z-30 border-b border-border bg-background/80 backdrop-blur">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
         <Link to="/" className="font-display text-2xl tracking-tight">
-          arslan<em className="text-primary">/</em>vpn
+          shop<em className="text-primary">/</em>zara
         </Link>
         <nav className="flex flex-1 flex-wrap items-center gap-4">
           {session && <Link to="/dashboard" className={link}>{t("dashboard")}</Link>}
+          <Link to="/guide" className={link}>{t("guide")}</Link>
           {session && <Link to="/support" className={link}>{t("support")}</Link>}
           {isAdmin && <Link to="/admin" className={link}>{t("admin")}</Link>}
         </nav>
@@ -35,6 +37,12 @@ export function Header() {
             </button>
           ))}
         </div>
+        <button aria-label="Theme" onClick={() => {
+          const dark = document.documentElement.classList.toggle("dark");
+          localStorage.setItem("theme", dark ? "dark" : "light");
+        }} className="rounded-full border border-border p-2 text-muted-foreground hover:text-foreground">
+          <Sun className="hidden h-4 w-4 dark:block" /><Moon className="h-4 w-4 dark:hidden" />
+        </button>
         {session ? (
           <button onClick={logout} className={link}>{t("logout")}</button>
         ) : (

@@ -58,6 +58,13 @@ const dict = {
   feat1: { ru: "Без логов", tr: "Kayıt tutulmaz", en: "No logs", tk: "Log ýok" },
   feat2: { ru: "Высокая скорость", tr: "Yüksek hız", en: "High speed", tk: "Ýokary tizlik" },
   feat3: { ru: "Поддержка 24/7", tr: "7/24 destek", en: "24/7 support", tk: "24/7 goldaw" },
+  guide: { ru: "Как подключить", tr: "Nasıl bağlanır", en: "How to connect", tk: "Nädip birikdirmeli" },
+  guideSub: { ru: "Три шага — и вы в сети. Займёт меньше минуты.", tr: "Üç adım, bir dakikadan kısa sürer.", en: "Three steps, under a minute.", tk: "Üç ädim, bir minutdan az." },
+  step1: { ru: "Купите тариф и скопируйте ссылку подписки в кабинете.", tr: "Tarife alın ve paneldeki abonelik linkini kopyalayın.", en: "Buy a plan and copy the subscription link from your dashboard.", tk: "Tarif satyn alyň we kabinetdäki abuna salgysyny göçüriň." },
+  step2: { ru: "Установите приложение для вашего устройства (список ниже).", tr: "Cihazınıza uygun uygulamayı kurun (aşağıdaki liste).", en: "Install the app for your device (list below).", tk: "Enjamyňyz üçin programmany guruň (aşakdaky sanaw)." },
+  step3: { ru: "В приложении нажмите «+» → «Импорт из буфера» и подключитесь.", tr: "Uygulamada «+» → «Panodan içe aktar» deyin ve bağlanın.", en: "In the app tap “+” → “Import from clipboard”, then connect.", tk: "Programmada «+» → «Buferden import» basyň we birikiň." },
+  recommended: { ru: "Рекомендуем", tr: "Önerilen", en: "Recommended", tk: "Maslahat berilýär" },
+  countries: { ru: "Страны", tr: "Ülkeler", en: "Countries", tk: "Ýurtlar" },
 } satisfies Record<string, Record<Lang, string>>;
 
 export type Key = keyof typeof dict;
