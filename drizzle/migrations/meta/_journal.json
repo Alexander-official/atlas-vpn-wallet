@@ -50,6 +50,13 @@
       "when": 1797096488054,
       "tag": "0006_new_year_site_setting",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797096802633,
+      "tag": "0007_restrict_public_site_settings",
+      "breakpoints": true
     }
   ]
 }
