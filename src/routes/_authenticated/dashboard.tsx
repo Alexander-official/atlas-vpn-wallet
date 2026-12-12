@@ -11,6 +11,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { purchasePlan } from "@/lib/vpn.functions";
 import { ConnectHelp } from "@/components/ConnectHelp";
 import { notifyEvent } from "@/lib/notify.functions";
+import { currencyForRegion, priceForRegion, useRegion } from "@/lib/region";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   beforeLoad: ({ context }) => { if (context.isAdmin) throw redirect({ to: "/admin" }); },
@@ -21,10 +22,12 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
 function Dashboard() {
   const { userId } = Route.useRouteContext();
   const { t } = useT();
+  const { region } = useRegion();
+  const currency = currencyForRegion(region ?? "RU");
   const qc = useQueryClient();
   const navigate = useNavigate();
   const { data: profile } = useProfile(userId);
-  const [method, setMethod] = useState<"rub" | "tmt">("rub");
+  const method = currency;
   const [amount, setAmount] = useState("");
 
   const { data: subs } = useQuery({
@@ -92,11 +95,9 @@ function Dashboard() {
         <div className={card}>
           <div className="flex items-center gap-2 font-display text-xl font-bold"><Plus className="h-5 w-5 text-primary" />{t("topup")}</div>
           <div className="mt-5 flex flex-wrap gap-2">
-            {(["rub", "tmt"] as const).map((m) => (
-              <button key={m} onClick={() => setMethod(m)} className={`rounded-xl border px-4 py-2 text-sm font-medium transition-colors ${method === m ? "border-primary/40 bg-primary/10 text-primary" : "border-border bg-secondary/35 text-muted-foreground"}`}>
-                {m === "rub" ? "₽ T-Bank" : "TMT"}
-              </button>
-            ))}
+            <span className="rounded-xl border border-primary/40 bg-primary/10 px-4 py-2 text-sm font-medium text-primary">
+              {method === "rub" ? "🇷🇺 ₽ T-Bank" : "🇹🇲 TMT"}
+            </span>
             <span className="rounded-xl border border-dashed border-border px-4 py-2 text-sm text-muted-foreground">{t("binanceSoon")}</span>
           </div>
           <form onSubmit={(e) => { e.preventDefault(); topup.mutate(); }} className="mt-4 flex gap-2">
@@ -111,10 +112,9 @@ function Dashboard() {
         <div className="mb-2 font-mono text-[10px] uppercase tracking-[0.18em] text-primary">ShopZara / VPN</div>
         <h2 className="mb-6 font-display text-3xl font-bold tracking-tight">{t("plans")}</h2>
         <PlansGrid trialUsed={profile?.trial_used ?? false} renderAction={(p) => (
-          <div className="grid grid-cols-2 gap-2">
-            <button disabled={buy.isPending} onClick={() => buy.mutate({ plan: p.id, currency: "rub" })} className="primary-button rounded-xl py-2.5 text-sm font-semibold disabled:opacity-50">{Number(p.price_rub)} ₽</button>
-            <button disabled={buy.isPending} onClick={() => buy.mutate({ plan: p.id, currency: "tmt" })} className="rounded-xl border border-primary/30 bg-primary/10 py-2.5 text-sm font-semibold text-primary transition-colors hover:bg-primary/15 disabled:opacity-50">{Number(p.price_tmt)} TMT</button>
-          </div>
+          <button disabled={buy.isPending} onClick={() => buy.mutate({ plan: p.id, currency })} className="primary-button w-full rounded-xl py-2.5 text-sm font-semibold disabled:opacity-50">
+            {t("buy")} · {priceForRegion(p, region ?? "RU")} {currency === "rub" ? "₽" : "TMT"}
+          </button>
         )} />
       </section>
 

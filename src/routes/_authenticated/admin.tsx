@@ -10,6 +10,7 @@ import { Chat, PresenceLabel } from "@/components/Chat";
 import type { Tables } from "@/integrations/supabase/types";
 import type { Lang } from "@/lib/i18n";
 import type { PlanTr, TrField } from "@/components/Plans";
+import { NEW_YEAR_QUERY_KEY, useNewYearSetting } from "@/components/NewYear";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   beforeLoad: ({ context }) => { if (!context.isAdmin) throw redirect({ to: "/dashboard" }); },
@@ -17,7 +18,7 @@ export const Route = createFileRoute("/_authenticated/admin")({
   component: AdminPage,
 });
 
-const TABS = ["Mesajlar", "Ödemeler", "Kullanıcılar", "Abonelikler", "Tarifeler"] as const;
+const TABS = ["Mesajlar", "Ödemeler", "Kullanıcılar", "Abonelikler", "Tarifeler", "Ayarlar"] as const;
 const input = "rounded-lg border border-input bg-background px-3 py-2 text-sm outline-hidden focus:border-primary";
 const btn = "rounded-full bg-primary px-4 py-1.5 text-sm font-semibold text-primary-foreground disabled:opacity-50";
 
@@ -49,6 +50,7 @@ function AdminPage() {
       {tab === "Abonelikler" && <Subs />}
       {tab === "Kullanıcılar" && <Users />}
       {tab === "Tarifeler" && <PlansAdmin />}
+      {tab === "Ayarlar" && <SiteSettings />}
       {tab === "Mesajlar" && <Chats meId={userId} />}
     </main>
   );
@@ -343,6 +345,51 @@ function PlanEditor({ initial, saving, onSave, onCancel }: { initial: Draft; sav
         </div>
       </aside>
     </div>
+  );
+}
+
+function SiteSettings() {
+  const qc = useQueryClient();
+  const { data: enabled = false, isLoading } = useNewYearSetting();
+  const update = useMutation({
+    mutationFn: async (next: boolean) => {
+      const { error } = await supabase.from("site_settings").update({ enabled: next, updated_at: new Date().toISOString() }).eq("key", "new_year");
+      if (error) throw error;
+    },
+    onMutate: async (next) => {
+      await qc.cancelQueries({ queryKey: NEW_YEAR_QUERY_KEY });
+      const previous = qc.getQueryData<boolean>(NEW_YEAR_QUERY_KEY);
+      qc.setQueryData<boolean>(NEW_YEAR_QUERY_KEY, next);
+      return { previous };
+    },
+    onSuccess: (_data, next) => toast.success(next ? "Yeni yıl süsleri açıldı" : "Yeni yıl süsleri kapatıldı"),
+    onError: (e, _next, context) => {
+      if (context?.previous !== undefined) qc.setQueryData<boolean>(NEW_YEAR_QUERY_KEY, context.previous);
+      toast.error(e.message);
+    },
+    onSettled: () => qc.invalidateQueries({ queryKey: NEW_YEAR_QUERY_KEY }),
+  });
+
+  return (
+    <section className="glass-card max-w-2xl rounded-[28px] p-6">
+      <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-primary">Site görünümü</div>
+      <h2 className="mt-2 font-display text-2xl font-bold">Yeni yıl eklentileri</h2>
+      <p className="mt-2 text-sm leading-6 text-muted-foreground">Işık zinciri ve yumuşak kar yağışı bütün sayfalarda gösterilir. Hareket azaltma tercihi olan ziyaretçilerde kar animasyonu çalışmaz.</p>
+      <label className="mt-6 flex cursor-pointer items-center justify-between gap-4 rounded-2xl border border-border bg-secondary/35 p-4">
+        <span>
+          <span className="block text-sm font-semibold">Yeni yıl süsleri</span>
+          <span className="mt-1 block text-xs text-muted-foreground">{enabled ? "Şu anda herkes için açık" : "Şu anda herkes için kapalı"}</span>
+        </span>
+        <input
+          type="checkbox"
+          aria-label="Yeni yıl süsleri"
+          checked={enabled}
+          disabled={isLoading || update.isPending}
+          onChange={(e) => update.mutate(e.target.checked)}
+          className="h-5 w-5 accent-[var(--primary)]"
+        />
+      </label>
+    </section>
   );
 }
 

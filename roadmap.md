@@ -7,3 +7,6 @@
 - [x] Tarife metinlerini dört dile ayırma; satır ve bayrak düzenleyici
 - [x] Yöneticiden kullanıcıya otomatik anahtarlı VPN hediyesi
 - [x] Telegram, WhatsApp ve IMO iletişim bağlantıları
+- [x] İlk açılışta RU/TM ülke seçimi ve seçime göre fiyat/ödeme/panel
+- [x] Yönetici kontrollü yeni yıl süslemeleri
+- [x] Görünür ArslanOnline yazılarını kaldırma

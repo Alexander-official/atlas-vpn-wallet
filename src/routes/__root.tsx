@@ -14,6 +14,8 @@ import { I18nProvider } from "@/lib/i18n";
 import { Header } from "@/components/Header";
 import { ContactLinks } from "@/components/ContactLinks";
 import { supabase } from "@/integrations/supabase/client";
+import { RegionProvider } from "@/lib/region";
+import { NewYearDecorations } from "@/components/NewYear";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -150,13 +152,16 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <I18nProvider>
-        <Header />
-        <Outlet />
-        <footer className="border-t border-border/70 px-4 py-8 text-center font-mono text-xs text-muted-foreground">
-          <ContactLinks className="mb-5" />
-          <div>© ShopZara · <a href="https://t.me/arslan_online" target="_blank" rel="noreferrer" className="hover:text-primary">Support @arslan_online</a></div>
-        </footer>
-        <Toaster />
+        <RegionProvider>
+          <Header />
+          <NewYearDecorations />
+          <Outlet />
+          <footer className="border-t border-border/70 px-4 py-8 text-center font-mono text-xs text-muted-foreground">
+            <ContactLinks className="mb-5" />
+            <div>© ShopZara</div>
+          </footer>
+          <Toaster />
+        </RegionProvider>
       </I18nProvider>
     </QueryClientProvider>
   );

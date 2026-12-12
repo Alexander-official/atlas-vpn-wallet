@@ -43,6 +43,13 @@
       "when": 1797094760277,
       "tag": "0005_admin_gift_vpn",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797096488054,
+      "tag": "0006_new_year_site_setting",
+      "breakpoints": true
     }
   ]
 }

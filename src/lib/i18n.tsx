@@ -70,6 +70,10 @@ const dict = {
   traffic: { ru: "трафик", tr: "trafik", en: "traffic", tk: "trafik" },
   logs: { ru: "логи", tr: "kayıt", en: "logs", tk: "log" },
   countries: { ru: "Страны", tr: "Ülkeler", en: "Countries", tk: "Ýurtlar" },
+  chooseCountry: { ru: "Выберите страну", tr: "Ülkenizi seçin", en: "Choose your country", tk: "Ýurdyňyzy saýlaň" },
+  countryHint: { ru: "Тарифы и способ оплаты будут показаны для вашего региона.", tr: "Tarifeler ve ödeme yöntemi bölgenize göre gösterilecek.", en: "Plans and payment method will match your region.", tk: "Tarifler we töleg usuly sebitiňize görä görkeziler." },
+  russia: { ru: "Россия", tr: "Rusya", en: "Russia", tk: "Russiýa" },
+  turkmenistan: { ru: "Туркменистан", tr: "Türkmenistan", en: "Turkmenistan", tk: "Türkmenistan" },
   gift: { ru: "Подарок", tr: "Hediye", en: "Gift", tk: "Sowgat" },
 } satisfies Record<string, Record<Lang, string>>;
 

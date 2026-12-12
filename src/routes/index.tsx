@@ -37,7 +37,7 @@ function Index() {
             <p style={{ animationDelay: "220ms" }} className="rise mt-6 max-w-lg text-base leading-7 text-muted-foreground sm:text-lg">{t("heroSub")}</p>
             <div style={{ animationDelay: "340ms" }} className="rise mt-9 flex flex-wrap items-center gap-3">
               <Link to={target} className="primary-button rounded-2xl px-6 py-3.5 font-semibold">{t("getStarted")}</Link>
-              <a href="https://t.me/arslan_online" target="_blank" rel="noreferrer" className="rounded-2xl border border-border bg-secondary/40 px-5 py-3.5 font-mono text-sm text-foreground transition-colors hover:border-primary/40 hover:text-primary">@arslan_online</a>
+              <a href="https://t.me/shopzara0" target="_blank" rel="noreferrer" className="rounded-2xl border border-border bg-secondary/40 px-5 py-3.5 font-mono text-sm text-foreground transition-colors hover:border-primary/40 hover:text-primary">@shopzara0</a>
             </div>
           </div>
 

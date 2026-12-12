@@ -26,7 +26,6 @@ function SupportPage() {
       <Chat threadUserId={userId} meId={userId} header={
         <div className="flex items-center justify-between gap-2">
           <PresenceLabel lastSeen={lastSeen} name="ShopZara · Support" />
-          <a href="https://t.me/arslan_online" target="_blank" rel="noreferrer" className="font-mono text-xs text-primary">@arslan_online</a>
         </div>
       } />
       <ContactLinks className="mt-5" />

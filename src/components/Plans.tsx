@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useT, type Lang } from "@/lib/i18n";
 import type { Tables } from "@/integrations/supabase/types";
+import { currencyForRegion, priceForRegion, useRegion } from "@/lib/region";
 
 export type Plan = Tables<"plans">;
 
@@ -44,6 +45,9 @@ export function usePlanTitle() {
 
 export function PlansGrid({ renderAction, trialUsed }: { renderAction: (p: Plan) => React.ReactNode; trialUsed?: boolean }) {
   const { t, lang } = useT();
+  const { region } = useRegion();
+  const selectedRegion = region ?? "RU";
+  const currency = currencyForRegion(selectedRegion);
   const { data: plans } = usePlans();
   const title = usePlanTitle();
   const list = (plans ?? []).filter((p) => !(p.is_trial && trialUsed));
@@ -66,8 +70,9 @@ export function PlansGrid({ renderAction, trialUsed }: { renderAction: (p: Plan)
             <div className="relative mt-5 font-display text-3xl font-bold tracking-tight">{title(p)}</div>
             {desc && <p className="relative mt-2 min-h-10 text-sm leading-5 text-muted-foreground">{desc}</p>}
             <div className="relative mt-6 flex items-baseline gap-2">
-              <div className="font-display text-3xl font-bold tracking-tight" style={{ color: p.color || undefined }}>{Number(p.price_rub)} ₽</div>
-              <div className="font-mono text-xs text-muted-foreground">/ {Number(p.price_tmt)} TMT</div>
+              <div className="font-display text-3xl font-bold tracking-tight" style={{ color: p.color || undefined }}>
+                {priceForRegion(p, selectedRegion)} {currency === "rub" ? "₽" : "TMT"}
+              </div>
             </div>
             <ul className="relative mt-6 space-y-2.5 border-t border-border pt-5 text-sm">
               <li className="flex items-center gap-2.5"><span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-primary/10" style={{ color: accent }}><Check className="h-3 w-3" /></span>{p.traffic_gb_month} {t("gbMonth")}</li>
