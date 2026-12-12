@@ -36,6 +36,13 @@
       "when": 1797022295403,
       "tag": "0004_admin_adjust_balance",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797094760277,
+      "tag": "0005_admin_gift_vpn",
+      "breakpoints": true
     }
   ]
 }

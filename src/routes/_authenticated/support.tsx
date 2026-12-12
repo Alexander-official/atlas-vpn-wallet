@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Chat, PresenceLabel } from "@/components/Chat";
 import { useT } from "@/lib/i18n";
+import { ContactLinks } from "@/components/ContactLinks";
 
 export const Route = createFileRoute("/_authenticated/support")({
   beforeLoad: ({ context }) => { if (context.isAdmin) throw redirect({ to: "/admin" }); },
@@ -28,6 +29,7 @@ function SupportPage() {
           <a href="https://t.me/arslan_online" target="_blank" rel="noreferrer" className="font-mono text-xs text-primary">@arslan_online</a>
         </div>
       } />
+      <ContactLinks className="mt-5" />
     </main>
   );
 }

@@ -156,6 +156,7 @@ export type Database = {
           currency: string
           expires_at: string
           id: string
+          is_gift: boolean
           plan_id: string | null
           plan_title: string
           price: number
@@ -170,6 +171,7 @@ export type Database = {
           currency: string
           expires_at: string
           id?: string
+          is_gift?: boolean
           plan_id?: string | null
           plan_title: string
           price: number
@@ -183,6 +185,7 @@ export type Database = {
           currency?: string
           expires_at?: string
           id?: string
+          is_gift?: boolean
           plan_id?: string | null
           plan_title?: string
           price?: number
@@ -273,6 +276,10 @@ export type Database = {
       admin_adjust_balance: {
         Args: { p_amount: number; p_currency: string; p_user: string }
         Returns: undefined
+      }
+      admin_gift_plan: {
+        Args: { p_currency: string; p_plan: string; p_user: string }
+        Returns: string
       }
       approve_topup: { Args: { p_id: string }; Returns: undefined }
       buy_plan: {

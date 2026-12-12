@@ -1,7 +1,9 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
+import { giftPlan } from "@/lib/vpn.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { useIsAdmin } from "@/lib/auth";
 import { Chat, PresenceLabel } from "@/components/Chat";
@@ -133,7 +135,7 @@ function Subs() {
       {(data ?? []).map((s) => (
         <div key={s.id} className={`rounded-2xl border bg-card p-4 ${s.config ? "border-border" : "border-primary"}`}>
           <div className="text-sm">
-            <b>{profiles?.[s.user_id]?.username}</b> · {s.plan_title} · {Number(s.price)} {s.currency === "tmt" ? "TMT" : "₽"} · bitiş {new Date(s.expires_at).toLocaleDateString()}
+            <b>{profiles?.[s.user_id]?.username}</b> · {s.plan_title} · {s.is_gift ? <span className="font-semibold text-primary">HEDİYE</span> : `${Number(s.price)} ${s.currency === "tmt" ? "TMT" : "₽"}`} · bitiş {new Date(s.expires_at).toLocaleDateString()}
           </div>
           <NoteRow initial={s.config ?? ""} onSave={(c) => save.mutate({ id: s.id, config: c })} placeholder="VPN anahtarı / config (vless://...)" />
         </div>
@@ -147,6 +149,19 @@ type Draft = Omit<Plan, "id" | "created_at"> & { id?: string };
 const emptyPlan: Draft = { title: "", duration_days: 30, price_rub: 0, price_tmt: 0, traffic_gb_month: 80, is_trial: false, active: true, sort: 100, countries: "", features: "", color: "", badge: "", description: "", translations: {} };
 const COLORS = ["", "#e8592a", "#16a34a", "#2563eb", "#9333ea", "#db2777", "#ca8a04", "#0f172a"];
 const LANG_TABS: { id: Lang; label: string }[] = [{ id: "ru", label: "🇷🇺 Rusça" }, { id: "tr", label: "🇹🇷 Türkçe" }, { id: "en", label: "🇬🇧 İngilizce" }, { id: "tk", label: "🇹🇲 Türkmence" }];
+const FLAG_OPTIONS = ["🌐", "🇷🇺", "🇹🇲", "🇹🇷", "🇬🇧", "🇺🇸", "🇩🇪", "🇳🇱", "🇫🇷", "🇮🇹", "🇪🇸", "🇰🇿", "🇺🇿", "🇺🇦", "🇦🇪", "🇨🇳"];
+type CountryRow = { flag: string; name: string };
+
+function parseCountries(value: string): CountryRow[] {
+  return value.split(",").map((x) => x.trim()).filter(Boolean).map((x) => {
+    const match = x.match(/^(\S+)\s+(.+)$/);
+    return match ? { flag: match[1] ?? "🌐", name: match[2] ?? "" } : { flag: "🌐", name: x };
+  });
+}
+
+function serializeCountries(rows: CountryRow[]) {
+  return rows.map((r) => `${r.flag} ${r.name.trim()}`.trim()).filter((x) => x !== "🌐").join(", ");
+}
 
 function PlansAdmin() {
   const qc = useQueryClient();
@@ -227,6 +242,10 @@ function PlanEditor({ initial, saving, onSave, onCancel }: { initial: Draft; sav
   );
   const accent = d.color || "var(--primary)";
   const pv = (f: TrField) => cur[f]?.trim() || d[f];
+  const featureRows = (cur.features ?? "").split("\n");
+  const countryRows = parseCountries(cur.countries ?? "");
+  const setFeatures = (rows: string[]) => setTr("features", rows.join("\n"));
+  const setCountries = (rows: CountryRow[]) => setTr("countries", serializeCountries(rows));
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
       <div className="space-y-6">
@@ -268,8 +287,41 @@ function PlanEditor({ initial, saving, onSave, onCancel }: { initial: Draft; sav
             <label className={field}>Kısa açıklama<input className={`${input} mt-1 w-full`} value={cur.description ?? ""} onChange={(e) => setTr("description", e.target.value)} placeholder={d.description} /></label>
             <label className={field}>Rozet<input className={`${input} mt-1 w-full`} value={cur.badge ?? ""} onChange={(e) => setTr("badge", e.target.value)} placeholder={d.badge || "Popüler"} /></label>
           </div>
-          <label className={field}>Ülkeler (virgülle ayırın: 🇷🇺 Rusya, 🇩🇪 Almanya)<input className={`${input} mt-1 w-full`} value={cur.countries ?? ""} onChange={(e) => setTr("countries", e.target.value)} placeholder={d.countries} /></label>
-          <label className={field}>Özellikler (her satıra bir tane)<textarea rows={4} className={`${input} mt-1 w-full`} value={cur.features ?? ""} onChange={(e) => setTr("features", e.target.value)} placeholder={d.features} /></label>
+          <div>
+            <div className="mb-2 flex items-center justify-between gap-3">
+              <span className={field}>Ülkeler ve bayraklar</span>
+              <button type="button" className="rounded-full border border-border px-3 py-1 text-xs" onClick={() => setCountries([...countryRows, { flag: "🌐", name: "" }])}>+ Ülke ekle</button>
+            </div>
+            <div className="space-y-2">
+              {countryRows.map((row, i) => (
+                <div key={i} className="grid grid-cols-[92px_minmax(0,1fr)_auto] gap-2">
+                  <select aria-label={`Bayrak ${i + 1}`} className={input} value={row.flag} onChange={(e) => setCountries(countryRows.map((r, j) => j === i ? { ...r, flag: e.target.value } : r))}>
+                    {!FLAG_OPTIONS.includes(row.flag) && <option value={row.flag}>{row.flag}</option>}
+                    {FLAG_OPTIONS.map((flag) => <option key={flag} value={flag}>{flag}</option>)}
+                  </select>
+                  <input aria-label={`Ülke adı ${i + 1}`} className={input} value={row.name} placeholder="Ülke adı" onChange={(e) => setCountries(countryRows.map((r, j) => j === i ? { ...r, name: e.target.value } : r))} />
+                  <button type="button" aria-label={`Ülkeyi sil ${i + 1}`} className="rounded-lg border border-destructive/40 px-3 text-xs text-destructive" onClick={() => setCountries(countryRows.filter((_, j) => j !== i))}>Sil</button>
+                </div>
+              ))}
+              {!countryRows.length && <p className="rounded-xl border border-dashed border-border p-3 text-xs text-muted-foreground">Ülke yok. Bayrak ve ülke adı eklemek için “Ülke ekle” düğmesini kullanın.</p>}
+            </div>
+          </div>
+          <div>
+            <div className="mb-2 flex items-center justify-between gap-3">
+              <span className={field}>Özellik satırları</span>
+              <button type="button" className="rounded-full border border-border px-3 py-1 text-xs" onClick={() => setFeatures([...featureRows, ""])}>+ Satır ekle</button>
+            </div>
+            <div className="space-y-2">
+              {featureRows.map((feature, i) => (
+                <div key={i} className="flex items-center gap-2">
+                  <span className="w-5 shrink-0 text-center font-mono text-xs text-muted-foreground">{i + 1}</span>
+                  <input aria-label={`Özellik ${i + 1}`} className={`${input} min-w-0 flex-1`} value={feature} placeholder={lang === "ru" ? "Работает на всех операторах" : lang === "tr" ? "Tüm operatörlerde çalışır" : lang === "en" ? "Works on all carriers" : "Ähli operatorlarda işleýär"} onChange={(e) => setFeatures(featureRows.map((r, j) => j === i ? e.target.value : r))} />
+                  <button type="button" aria-label={`Özelliği sil ${i + 1}`} className="rounded-lg border border-destructive/40 px-3 py-2 text-xs text-destructive" onClick={() => setFeatures(featureRows.filter((_, j) => j !== i))}>Sil</button>
+                </div>
+              ))}
+            </div>
+            <p className="mt-2 text-xs text-muted-foreground">Her satır kartta ayrı bir ✓ maddesi olarak görünür. Çeviriyi bu dil için yazın; diğer dilin metnini buraya kopyalamayın.</p>
+          </div>
         </section>
         <div className="flex gap-2">
           <button disabled={saving || !d.title.trim()} className={btn} onClick={() => onSave(d)}>{d.id ? "Kaydet" : "Tarifeyi ekle"}</button>
@@ -341,7 +393,7 @@ function Chats({ meId }: { meId: string }) {
 
 function useAdminRefresh() {
   const qc = useQueryClient();
-  return () => ["adminTopups", "allProfiles", "userTopups"].forEach((k) => qc.invalidateQueries({ queryKey: [k] }));
+  return () => ["adminTopups", "allProfiles", "userTopups", "adminSubs"].forEach((k) => qc.invalidateQueries({ queryKey: [k] }));
 }
 
 function ManualBalance({ userId }: { userId: string }) {
@@ -363,6 +415,42 @@ function ManualBalance({ userId }: { userId: string }) {
       <select aria-label="Para birimi" className={input} value={cur} onChange={(e) => setCur(e.target.value as "rub" | "tmt")}><option value="rub">₽</option><option value="tmt">TMT</option></select>
       <input aria-label="Manuel tutar" type="number" step="any" className={`${input} w-28`} value={amt} onChange={(e) => setAmt(e.target.value)} placeholder="+100 / -50" />
       <button disabled={m.isPending} className={btn}>Bakiye yükle</button>
+    </form>
+  );
+}
+
+function GiftVpn({ userId }: { userId: string }) {
+  const refresh = useAdminRefresh();
+  const gift = useServerFn(giftPlan);
+  const [planId, setPlanId] = useState("");
+  const [currency, setCurrency] = useState<"rub" | "tmt">("rub");
+  const { data: plans } = useQuery({
+    queryKey: ["adminPlans"],
+    queryFn: async () => (await supabase.from("plans").select("*").order("sort")).data ?? [],
+  });
+  const selected = planId || plans?.[0]?.id || "";
+  const m = useMutation({
+    mutationFn: async () => {
+      if (!selected) throw new Error("Önce tarife ekleyin");
+      const result = await gift({ data: { userId, planId: selected, currency } });
+      if (!result.ok) throw new Error(result.error);
+      return result;
+    },
+    onSuccess: (result) => {
+      toast.success(result.provisioned ? "Hediye açıldı, VPN anahtarı oluşturuldu" : "Hediye açıldı; panel hatası nedeniyle anahtarı Abonelikler sekmesinden girin");
+      refresh();
+    },
+    onError: (e) => toast.error(e.message),
+  });
+  return (
+    <form className="flex flex-wrap items-center gap-2" onSubmit={(e) => { e.preventDefault(); m.mutate(); }}>
+      <select aria-label="Hediye tarife" className={`${input} max-w-44`} value={selected} onChange={(e) => setPlanId(e.target.value)}>
+        {(plans ?? []).map((p) => <option key={p.id} value={p.id}>{p.title} · {p.duration_days} gün{p.active ? "" : " (gizli)"}</option>)}
+      </select>
+      <select aria-label="VPN paneli" className={input} value={currency} onChange={(e) => setCurrency(e.target.value as "rub" | "tmt")}>
+        <option value="rub">🇷🇺 RU panel</option><option value="tmt">🇹🇲 TM panel</option>
+      </select>
+      <button disabled={m.isPending || !selected} className={btn}>{m.isPending ? "Açılıyor…" : "VPN hediye et"}</button>
     </form>
   );
 }
@@ -395,7 +483,10 @@ function UserTools({ userId }: { userId: string }) {
           </span>
         </div>
       ))}
-      <ManualBalance userId={userId} />
+      <div className="flex flex-col gap-2">
+        <ManualBalance userId={userId} />
+        <GiftVpn userId={userId} />
+      </div>
     </div>
   );
 }
@@ -414,7 +505,10 @@ function Users() {
               <div className="font-semibold">{p.username}{p.tg_username ? <span className="ml-2 text-xs text-muted-foreground">@{p.tg_username}</span> : null}</div>
               <div className="font-mono text-xs text-muted-foreground">{Number(p.balance_rub)}₽ · {Number(p.balance_tmt)} TMT</div>
             </div>
-            <ManualBalance userId={p.id} />
+            <div className="flex flex-col gap-2">
+              <ManualBalance userId={p.id} />
+              <GiftVpn userId={p.id} />
+            </div>
           </div>
         ))}
       </div>

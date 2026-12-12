@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 
 export type Lang = "ru" | "tr" | "en" | "tk";
 export const LANGS: Lang[] = ["ru", "tr", "en", "tk"];
+export const LANG_FLAGS: Record<Lang, string> = { ru: "🇷🇺", tr: "🇹🇷", en: "🇬🇧", tk: "🇹🇲" };
 
 const dict = {
   heroTag: { ru: "Быстрый и приватный VPN", tr: "Hızlı ve gizli VPN", en: "Fast, private VPN", tk: "Çalt we gizlin VPN" },
@@ -69,6 +70,7 @@ const dict = {
   traffic: { ru: "трафик", tr: "trafik", en: "traffic", tk: "trafik" },
   logs: { ru: "логи", tr: "kayıt", en: "logs", tk: "log" },
   countries: { ru: "Страны", tr: "Ülkeler", en: "Countries", tk: "Ýurtlar" },
+  gift: { ru: "Подарок", tr: "Hediye", en: "Gift", tk: "Sowgat" },
 } satisfies Record<string, Record<Lang, string>>;
 
 export type Key = keyof typeof dict;

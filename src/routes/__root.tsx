@@ -12,6 +12,7 @@ import { useEffect, type ReactNode } from "react";
 import { Toaster } from "@/components/ui/sonner";
 import { I18nProvider } from "@/lib/i18n";
 import { Header } from "@/components/Header";
+import { ContactLinks } from "@/components/ContactLinks";
 import { supabase } from "@/integrations/supabase/client";
 
 import appCss from "../styles.css?url";
@@ -151,8 +152,9 @@ function RootComponent() {
       <I18nProvider>
         <Header />
         <Outlet />
-        <footer className="border-t border-border/70 py-8 text-center font-mono text-xs text-muted-foreground">
-          © ShopZara · <a href="https://t.me/arslan_online" target="_blank" rel="noreferrer" className="hover:text-primary">@arslan_online</a>
+        <footer className="border-t border-border/70 px-4 py-8 text-center font-mono text-xs text-muted-foreground">
+          <ContactLinks className="mb-5" />
+          <div>© ShopZara · <a href="https://t.me/arslan_online" target="_blank" rel="noreferrer" className="hover:text-primary">Support @arslan_online</a></div>
         </footer>
         <Toaster />
       </I18nProvider>

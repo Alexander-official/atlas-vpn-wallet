@@ -4,3 +4,6 @@
 - [x] Milan Brand görsel dilini ShopZara'ya uygulama (koyu cam kartlar, turuncu geçişler)
 - [ ] Telegram bildirimleri: kullanıcının @shopzara_bot'a /start yazması bekleniyor
 - [ ] shopzara.shop alan adını bağlama (DNS kartı + yayınlama)
+- [x] Tarife metinlerini dört dile ayırma; satır ve bayrak düzenleyici
+- [x] Yöneticiden kullanıcıya otomatik anahtarlı VPN hediyesi
+- [x] Telegram, WhatsApp ve IMO iletişim bağlantıları

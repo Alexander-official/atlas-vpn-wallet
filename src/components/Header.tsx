@@ -2,7 +2,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { Moon, ShieldCheck, Sun, UserRound } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { LANGS, useT } from "@/lib/i18n";
+import { LANG_FLAGS, LANGS, useT } from "@/lib/i18n";
 import { useIsAdmin, useSession } from "@/lib/auth";
 
 export function Header() {
@@ -33,7 +33,7 @@ export function Header() {
         <div className="flex items-center gap-0.5 rounded-xl border border-border bg-secondary/50 p-0.5 font-mono text-[10px] sm:p-1 sm:text-[11px]">
           {LANGS.map((l) => (
             <button key={l} onClick={() => setLang(l)} className={`rounded-lg px-1.5 py-1.5 uppercase transition-colors sm:px-2 ${l === lang ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}>
-              {l}
+              <span className="mr-1" aria-hidden>{LANG_FLAGS[l]}</span>{l}
             </button>
           ))}
         </div>

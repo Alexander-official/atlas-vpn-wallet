@@ -30,13 +30,16 @@ export function planText(p: Plan, lang: Lang, f: TrField): string {
   return planTr(p)[lang]?.[f]?.trim() || p[f];
 }
 
+export function localizedPlanTitle(p: Plan, lang: Lang, trialLabel: string, monthLabel: string) {
+  const own = planTr(p)[lang]?.title?.trim();
+  if (p.is_trial) return own || trialLabel;
+  const value = own || p.title;
+  return /^\d+$/.test(value) ? `${value} ${monthLabel}` : value;
+}
+
 export function usePlanTitle() {
   const { t, lang } = useT();
-  return (p: Plan) => {
-    const own = planTr(p)[lang]?.title?.trim();
-    if (own) return own;
-    return p.is_trial ? t("trial") : /^\d+$/.test(p.title) ? `${p.title} ${t("month")}` : p.title;
-  };
+  return (p: Plan) => localizedPlanTitle(p, lang, t("trial"), t("month"));
 }
 
 export function PlansGrid({ renderAction, trialUsed }: { renderAction: (p: Plan) => React.ReactNode; trialUsed?: boolean }) {
