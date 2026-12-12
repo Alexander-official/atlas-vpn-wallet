@@ -3,6 +3,7 @@ import { Gauge, Headphones, ShieldCheck, Zap } from "lucide-react";
 import { PlansGrid } from "@/components/Plans";
 import { useT } from "@/lib/i18n";
 import { useSession } from "@/lib/auth";
+import { BrandMark } from "@/components/BrandMark";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -49,7 +50,7 @@ function Index() {
                 <span>ShopZara / VPN</span><span>VLESS · XRAY</span>
               </div>
               <div className="relative mt-9 flex items-center gap-4">
-                <span className="primary-button grid h-14 w-14 shrink-0 place-items-center rounded-2xl"><ShieldCheck className="h-7 w-7" /></span>
+                <BrandMark className="h-14 w-14 rounded-2xl border border-border/60" />
                 <div>
                   <div className="flex items-center gap-2 text-xs font-medium text-signal"><span className="h-2 w-2 rounded-full bg-signal" />{t("connected")}</div>
                   <div className="mt-1 font-display text-2xl font-bold tracking-tight">ShopZara Premium</div>

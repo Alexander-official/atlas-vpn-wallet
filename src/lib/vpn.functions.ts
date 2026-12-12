@@ -16,6 +16,7 @@ export const purchasePlan = createServerFn({ method: "POST" })
     ]);
     if (!plan || !profile) return { ok: true as const, provisioned: false };
     const { notifyAdmin, esc } = await import("./telegram.server");
+    const telegram = { token: process.env["TELEGRAM_BOT_TOKEN"], chatId: process.env["TELEGRAM_ADMIN_CHAT_ID"] };
     try {
       const { provisionVpn } = await import("./vpn.server");
       const config = await provisionVpn({
@@ -27,12 +28,12 @@ export const purchasePlan = createServerFn({ method: "POST" })
       });
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
       await supabaseAdmin.from("subscriptions").update({ config }).eq("id", subId);
-      await notifyAdmin(`🛒 <b>Satış</b> — ${esc(profile.username)}\n${plan.duration_days} gün · ${data.currency === "tmt" ? "TMT" : "₽"}\n✅ VPN otomatik açıldı`);
+      await notifyAdmin(`🛒 <b>Satış</b> — ${esc(profile.username)}\n${plan.duration_days} gün · ${data.currency === "tmt" ? "TMT" : "₽"}\n✅ VPN otomatik açıldı`, telegram);
       return { ok: true as const, provisioned: true };
     } catch (e) {
       // Purchase stays valid; admin can paste the key manually from the admin panel.
       console.error("VPN provisioning failed:", e);
-      await notifyAdmin(`⚠️ <b>Satış</b> — ${esc(profile.username)}\n${plan.duration_days} gün · ${data.currency === "tmt" ? "TMT" : "₽"}\nPanel hatası: anahtarı admin panelinden elle girin.`);
+      await notifyAdmin(`⚠️ <b>Satış</b> — ${esc(profile.username)}\n${plan.duration_days} gün · ${data.currency === "tmt" ? "TMT" : "₽"}\nPanel hatası: anahtarı admin panelinden elle girin.`, telegram);
       return { ok: true as const, provisioned: false };
     }
   });
@@ -57,6 +58,7 @@ export const giftPlan = createServerFn({ method: "POST" })
     ]);
     if (!plan || !profile) return { ok: true as const, provisioned: false };
     const { notifyAdmin, esc } = await import("./telegram.server");
+    const telegram = { token: process.env["TELEGRAM_BOT_TOKEN"], chatId: process.env["TELEGRAM_ADMIN_CHAT_ID"] };
     const panel = data.currency === "tmt" ? "TM" : "RU";
     try {
       const { provisionVpn } = await import("./vpn.server");
@@ -70,11 +72,11 @@ export const giftPlan = createServerFn({ method: "POST" })
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
       const { error: updateError } = await supabaseAdmin.from("subscriptions").update({ config }).eq("id", subId);
       if (updateError) throw updateError;
-      await notifyAdmin(`🎁 <b>Hediye VPN</b> — ${esc(profile.username)}\n${plan.duration_days} gün · ${panel}\n✅ VPN otomatik açıldı`);
+      await notifyAdmin(`🎁 <b>Hediye VPN</b> — ${esc(profile.username)}\n${plan.duration_days} gün · ${panel}\n✅ VPN otomatik açıldı`, telegram);
       return { ok: true as const, provisioned: true };
     } catch (e) {
       console.error("Gift VPN provisioning failed:", e);
-      await notifyAdmin(`⚠️ <b>Hediye VPN</b> — ${esc(profile.username)}\n${plan.duration_days} gün · ${panel}\nPanel hatası: anahtarı admin panelinden elle girin.`);
+      await notifyAdmin(`⚠️ <b>Hediye VPN</b> — ${esc(profile.username)}\n${plan.duration_days} gün · ${panel}\nPanel hatası: anahtarı admin panelinden elle girin.`, telegram);
       return { ok: true as const, provisioned: false };
     }
   });

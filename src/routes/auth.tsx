@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
+import { BrandMark } from "@/components/BrandMark";
 import { supabase } from "@/integrations/supabase/client";
 import { useT } from "@/lib/i18n";
 import { toEmail, USERNAME_RE } from "@/lib/auth";
@@ -61,7 +61,7 @@ function AuthPage() {
   return (
     <main className="auth-backdrop relative mx-auto flex min-h-[82vh] items-center justify-center overflow-hidden px-4 py-12">
       <div className="glass-card rise relative w-full max-w-md rounded-[30px] p-6 sm:p-8">
-        <span className="primary-button grid h-12 w-12 place-items-center rounded-2xl"><ShieldCheck className="h-6 w-6" /></span>
+        <BrandMark className="h-14 w-14 rounded-2xl border border-border/60" />
         <div className="mt-6 font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">ShopZara / VPN</div>
         <h1 className="mt-2 font-display text-4xl font-bold tracking-tight">{mode === "login" ? t("login") : t("register")}</h1>
         <form onSubmit={submit} className="mt-7 space-y-3">

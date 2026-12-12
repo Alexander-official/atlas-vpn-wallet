@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { LANG_FLAGS, LANGS, useT } from "@/lib/i18n";
 import { useIsAdmin, useSession } from "@/lib/auth";
 import { CountrySwitcher } from "@/lib/region";
+import { BrandMark } from "@/components/BrandMark";
 
 export function Header() {
   const { t, lang, setLang } = useT();
@@ -23,7 +24,7 @@ export function Header() {
     <header className="sticky top-0 z-30 border-b border-border/70 bg-background/80 backdrop-blur-xl">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-2 gap-y-2 px-3 py-3 sm:gap-x-4 sm:px-4 sm:py-3.5">
         <Link to="/" className="flex items-center gap-2.5 font-display text-lg font-bold tracking-tight sm:text-xl">
-          <span className="primary-button grid h-9 w-9 place-items-center rounded-xl"><ShieldCheck className="h-5 w-5" /></span>
+          <BrandMark className="h-9 w-9 rounded-xl border border-border/60" />
           <span>shop<span className="text-primary">zara</span></span>
         </Link>
         <nav className="flex min-w-0 flex-1 flex-wrap items-center gap-1">

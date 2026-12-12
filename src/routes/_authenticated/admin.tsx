@@ -12,6 +12,7 @@ import type { Tables } from "@/integrations/supabase/types";
 import type { Lang } from "@/lib/i18n";
 import type { PlanTr, TrField } from "@/components/Plans";
 import { NEW_YEAR_QUERY_KEY, useNewYearSetting } from "@/components/NewYear";
+import { testTelegramNotification } from "@/lib/notify.functions";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   beforeLoad: ({ context }) => { if (!context.isAdmin) throw redirect({ to: "/dashboard" }); },
@@ -352,6 +353,15 @@ function PlanEditor({ initial, saving, onSave, onCancel }: { initial: Draft; sav
 function SiteSettings() {
   const qc = useQueryClient();
   const { data: enabled = false, isLoading } = useNewYearSetting();
+  const sendTestNotification = useServerFn(testTelegramNotification);
+  const testNotification = useMutation({
+    mutationFn: async () => {
+      const result = await sendTestNotification();
+      if (!result.ok) throw new Error(result.error);
+    },
+    onSuccess: () => toast.success("Test bildirimi Telegram'a gönderildi"),
+    onError: (e) => toast.error(e.message),
+  });
   const update = useMutation({
     mutationFn: async (next: boolean) => {
       const { error } = await supabase.from("site_settings").update({ enabled: next, updated_at: new Date().toISOString() }).eq("key", "new_year");
@@ -390,6 +400,13 @@ function SiteSettings() {
           className="h-5 w-5 accent-[var(--primary)]"
         />
       </label>
+      <div className="mt-6 border-t border-border pt-6">
+        <h3 className="font-display text-xl font-bold">Telegram bildirimleri</h3>
+        <p className="mt-2 text-sm leading-6 text-muted-foreground">Satış, bakiye talebi ve destek mesajları @shopzara_bot üzerinden yöneticiye gönderilir.</p>
+        <button disabled={testNotification.isPending} onClick={() => testNotification.mutate()} className="primary-button mt-4 rounded-xl px-4 py-2.5 text-sm font-semibold disabled:opacity-50">
+          {testNotification.isPending ? "Gönderiliyor…" : "Test bildirimi gönder"}
+        </button>
+      </div>
     </section>
   );
 }

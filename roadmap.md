@@ -2,7 +2,8 @@
 - [x] RU/TKM panellerine otomatik VPN açma
 - [x] Tasarımı daha özgün hale getirme
 - [x] Milan Brand görsel dilini ShopZara'ya uygulama (koyu cam kartlar, turuncu geçişler)
-- [ ] Telegram bildirimleri: kullanıcının @shopzara_bot'a /start yazması bekleniyor
+- [x] Telegram bot bildirimlerini gerçek testle doğrulama ve çalışmayan akışı düzeltme
+- [x] Kullanıcının yüklediği ShopZara logosunu siteye ve sekme simgesine uygulama
 - [ ] shopzara.shop alan adını bağlama (DNS kartı + yayınlama)
 - [x] Tarife metinlerini dört dile ayırma; satır ve bayrak düzenleyici
 - [x] Yöneticiden kullanıcıya otomatik anahtarlı VPN hediyesi

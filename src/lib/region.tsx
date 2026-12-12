@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { Globe2 } from "lucide-react";
 import { useNavigate, useRouterState } from "@tanstack/react-router";
+import { BrandMark } from "@/components/BrandMark";
 import { useT } from "@/lib/i18n";
 
 export type Region = "RU" | "TM";
@@ -85,7 +85,7 @@ function CountryGate() {
       <div className="glass-card relative w-full max-w-lg overflow-hidden rounded-[30px] p-6 sm:p-8">
         <div className="card-sheen" aria-hidden />
         <div className="relative">
-          <span className="grid h-11 w-11 place-items-center rounded-2xl bg-primary/10 text-primary"><Globe2 className="h-5 w-5" /></span>
+          <BrandMark className="h-12 w-12 rounded-2xl border border-border/60" />
           <div className="mt-6 font-mono text-[10px] uppercase tracking-[0.18em] text-primary">ShopZara / VPN</div>
           <h2 id="country-title" className="mt-2 font-display text-3xl font-bold tracking-tight">{t("chooseCountry")}</h2>
           <p className="mt-3 text-sm leading-6 text-muted-foreground">{t("countryHint")}</p>
