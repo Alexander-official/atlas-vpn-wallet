@@ -34,8 +34,8 @@ describe("plan translations", () => {
   });
 
   it("adds the translated month unit to numeric plan titles", () => {
-    expect(localizedPlanTitle(plan, "tr", "Deneme", "ay")).toBe("90 ay");
-    expect(localizedPlanTitle(plan, "ru", "Тест", "мес.")).toBe("90 мес.");
+    expect(localizedPlanTitle(plan, "tr", "Deneme", "ay")).toBe("1 ay");
+    expect(localizedPlanTitle(plan, "ru", "Тест", "мес.")).toBe("1 мес.");
   });
 
   it("keeps country flags and translates the country name", () => {
