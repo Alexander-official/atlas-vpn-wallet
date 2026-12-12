@@ -21,17 +21,14 @@ export function NewYearDecorations() {
 
   return (
     <>
-      <div className="new-year-lights" aria-hidden>
+      <div className="new-year-lights" aria-hidden data-testid="holiday-decorations">
+        <div className="new-year-halo" />
         <div className="new-year-wire" />
-        <div className="relative mx-auto flex max-w-6xl justify-around px-5">
-          {Array.from({ length: 16 }, (_, i) => (
-            <span
-              key={i}
-              className="new-year-bulb"
-              style={{ animationDelay: `${(i % 8) * 420}ms` }}
-            />
-          ))}
-        </div>
+        <HolidayCorner side="left" />
+        <HolidayCorner side="right" />
+        {Array.from({ length: 20 }, (_, i) => (
+          <span key={i} className="new-year-bulb" style={{ left: `${3 + i * 4.95}%`, animationDelay: `${(i % 8) * 420}ms` }} />
+        ))}
       </div>
       <div className="new-year-snow" aria-hidden>
         {Array.from({ length: 14 }, (_, i) => (
@@ -48,5 +45,30 @@ export function NewYearDecorations() {
         ))}
       </div>
     </>
+  );
+}
+
+function HolidayCorner({ side }: { side: "left" | "right" }) {
+  return (
+    <div className={`holiday-corner holiday-corner-${side}`}>
+      <svg className="holiday-evergreen" viewBox="0 0 340 180" fill="none">
+        {Array.from({ length: 8 }, (_, branch) => {
+          const x = branch * 38 - 32;
+          const y = 12 + (branch % 3) * 9;
+          return (
+            <g key={branch} transform={`translate(${x} ${y}) rotate(${12 + branch * 4})`}>
+              <path className="holiday-stem" d="M0 0 Q60 20 125 0" />
+              {Array.from({ length: 16 }, (_, needle) => {
+                const n = needle * 7;
+                return <path key={needle} className={`holiday-needle holiday-needle-${needle % 3}`} d={`M${n} ${Math.sin(needle / 5) * 8} l-21 -${18 + needle % 4 * 4} M${n} ${Math.sin(needle / 5) * 8} l-15 ${23 + needle % 3 * 5}`} />;
+              })}
+            </g>
+          );
+        })}
+      </svg>
+      <span className="holiday-ornament holiday-ornament-large"><span /></span>
+      <span className="holiday-ornament holiday-ornament-small"><span /></span>
+      <span className="holiday-star" />
+    </div>
   );
 }

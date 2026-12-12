@@ -39,3 +39,4 @@ use the editor.
 - Admin accounts never see customer pages: `_authenticated` beforeLoad puts `isAdmin` in context; dashboard/support redirect admins to /admin and vice versa. Why: admin answers support as a DM inbox, not as a customer.
 - Plan texts per language live in `plans.translations` jsonb ({lang:{title,description,badge,features,countries}}), read via `planText`; base columns are the fallback. Why: no mixed languages on the site.
 - No separate connect-guide page; setup help is the collapsible ConnectHelp inside each subscription card. Why: owner rejected the /guide page.
+- Seasonal decoration stays in NewYearDecorations with semantic CSS tokens, pointer-events disabled and reduced-motion support; preserve the existing site setting so visual changes never alter admin controls.

@@ -106,7 +106,11 @@
   --signal: oklch(0.67 0.17 145);
   --holiday-red: oklch(0.62 0.22 27);
   --holiday-green: oklch(0.62 0.16 145);
-  --holiday-gold: oklch(0.79 0.15 82);
+  --holiday-gold: oklch(0.72 0.085 78);
+  --holiday-champagne: oklch(0.94 0.035 85);
+  --holiday-pine: oklch(0.32 0.05 155);
+  --holiday-pine-light: oklch(0.47 0.06 155);
+  --holiday-shadow: oklch(0.16 0.025 75);
 }
 
 .dark {
@@ -136,7 +140,11 @@
   --signal: oklch(0.77 0.17 145);
   --holiday-red: oklch(0.7 0.2 27);
   --holiday-green: oklch(0.72 0.16 145);
-  --holiday-gold: oklch(0.84 0.14 82);
+  --holiday-gold: oklch(0.78 0.085 78);
+  --holiday-champagne: oklch(0.94 0.035 85);
+  --holiday-pine: oklch(0.28 0.04 155);
+  --holiday-pine-light: oklch(0.43 0.055 155);
+  --holiday-shadow: oklch(0.12 0.025 75);
 }
 
 @layer base {
@@ -248,28 +256,64 @@
   pointer-events: none;
   position: relative;
   z-index: 20;
-  height: 12px;
-  overflow: hidden;
-  opacity: 0.72;
+  height: 24px;
+  overflow: visible;
+}
+
+.new-year-halo {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 180px;
+  background: radial-gradient(ellipse at 0 0, color-mix(in oklab, var(--holiday-gold) 13%, transparent), transparent 45%), radial-gradient(ellipse at 100% 0, color-mix(in oklab, var(--holiday-gold) 13%, transparent), transparent 45%);
 }
 
 .new-year-wire {
   position: absolute;
-  top: 0;
+  top: 8px;
   right: 0;
   left: 0;
   height: 1px;
-  background: linear-gradient(to right, transparent, var(--border) 12%, var(--border) 88%, transparent);
+  background: linear-gradient(to right, transparent, color-mix(in oklab, var(--holiday-gold) 38%, transparent) 25%, color-mix(in oklab, var(--holiday-gold) 38%, transparent) 75%, transparent);
 }
 
 .new-year-bulb {
+  position: absolute;
+  top: 7px;
   width: 3px;
-  height: 5px;
-  margin-top: 2px;
+  height: 3px;
   border-radius: 9999px;
-  background: color-mix(in oklab, var(--holiday-gold) 80%, var(--foreground));
-  box-shadow: 0 0 9px color-mix(in oklab, var(--holiday-gold) 32%, transparent);
-  animation: bulb-glow 5s ease-in-out infinite;
+  background: var(--holiday-champagne);
+  box-shadow: 0 0 5px var(--holiday-gold), 0 0 18px color-mix(in oklab, var(--holiday-gold) 45%, transparent);
+  animation: bulb-glow 7s ease-in-out infinite;
+}
+
+.holiday-corner { position: absolute; top: -6px; width: 310px; height: 175px; }
+.holiday-corner-left { left: 0; }
+.holiday-corner-right { right: 0; transform: scaleX(-1); }
+.holiday-evergreen { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 5px 4px color-mix(in oklab, var(--holiday-shadow) 25%, transparent)); }
+.holiday-stem { stroke: var(--holiday-pine); stroke-width: 2; }
+.holiday-needle { stroke: var(--holiday-pine); stroke-width: 1.5; stroke-linecap: round; }
+.holiday-needle-1 { stroke: var(--holiday-pine-light); opacity: 0.8; }
+.holiday-needle-2 { stroke: color-mix(in oklab, var(--holiday-pine-light) 65%, var(--holiday-gold)); opacity: 0.6; }
+.holiday-ornament {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid color-mix(in oklab, var(--holiday-gold) 65%, transparent);
+  background: radial-gradient(circle at 30% 23%, var(--holiday-champagne), transparent 28%), repeating-linear-gradient(95deg, transparent 0 3px, color-mix(in oklab, var(--holiday-shadow) 8%, transparent) 3px 4px), radial-gradient(circle at 35% 30%, var(--holiday-gold) 20%, color-mix(in oklab, var(--holiday-gold) 75%, var(--holiday-shadow)) 65%, var(--holiday-shadow));
+  box-shadow: inset -7px -5px 12px color-mix(in oklab, var(--holiday-shadow) 20%, transparent), 0 8px 15px color-mix(in oklab, var(--holiday-shadow) 15%, transparent);
+}
+.holiday-ornament::before { content: ""; position: absolute; bottom: calc(100% + 6px); left: 50%; width: 1px; height: var(--cord-length); background: color-mix(in oklab, var(--holiday-gold) 65%, transparent); }
+.holiday-ornament > span { position: absolute; top: -6px; left: calc(50% - 6px); width: 12px; height: 7px; border-radius: 2px 2px 0 0; background: linear-gradient(90deg, var(--holiday-gold), var(--holiday-champagne), var(--holiday-gold)); }
+.holiday-ornament-large { left: 56px; top: 82px; width: 51px; height: 57px; --cord-length: 54px; }
+.holiday-ornament-small { left: 150px; top: 61px; width: 31px; height: 35px; --cord-length: 35px; opacity: 0.9; }
+.holiday-star { position: absolute; left: 225px; top: 39px; width: 17px; height: 27px; background: linear-gradient(115deg, var(--holiday-champagne), var(--holiday-gold)); clip-path: polygon(50% 0, 61% 40%, 100% 50%, 61% 60%, 50% 100%, 39% 60%, 0 50%, 39% 40%); }
+
+@media (max-width: 640px) {
+  .holiday-corner { width: 155px; height: 88px; }
+  .holiday-ornament-large { left: 23px; top: 44px; width: 29px; height: 32px; --cord-length: 23px; }
+  .holiday-ornament-small { left: 85px; top: 31px; width: 18px; height: 20px; --cord-length: 17px; }
+  .holiday-ornament > span { width: 8px; height: 5px; top: -4px; left: calc(50% - 4px); }
+  .holiday-star { left: 123px; top: 27px; width: 9px; height: 15px; }
 }
 
 .new-year-snow {
