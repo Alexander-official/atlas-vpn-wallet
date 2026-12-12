@@ -23,26 +23,26 @@ export function NewYearDecorations() {
     <>
       <div className="new-year-lights" aria-hidden>
         <div className="new-year-wire" />
-        <div className="relative mx-auto flex max-w-7xl justify-around px-2">
-          {Array.from({ length: 24 }, (_, i) => (
+        <div className="relative mx-auto flex max-w-6xl justify-around px-5">
+          {Array.from({ length: 16 }, (_, i) => (
             <span
               key={i}
-              className={`new-year-bulb ${i % 3 === 0 ? "bulb-gold" : i % 3 === 1 ? "bulb-red" : "bulb-green"}`}
-              style={{ animationDelay: `${(i % 8) * 180}ms` }}
+              className="new-year-bulb"
+              style={{ animationDelay: `${(i % 8) * 420}ms` }}
             />
           ))}
         </div>
       </div>
       <div className="new-year-snow" aria-hidden>
-        {Array.from({ length: 22 }, (_, i) => (
+        {Array.from({ length: 14 }, (_, i) => (
           <span
             key={i}
             className="new-year-flake"
             style={{
               left: `${(i * 43 + 7) % 100}%`,
               animationDelay: `${-(i % 10) * 1.35}s`,
-              animationDuration: `${9 + (i % 7) * 1.4}s`,
-              opacity: 0.2 + (i % 4) * 0.12,
+              animationDuration: `${15 + (i % 7) * 1.8}s`,
+              opacity: 0.1 + (i % 3) * 0.06,
             }}
           />
         ))}

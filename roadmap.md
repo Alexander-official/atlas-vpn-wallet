@@ -10,3 +10,5 @@
 - [x] İlk açılışta RU/TM ülke seçimi ve seçime göre fiyat/ödeme/panel
 - [x] Yönetici kontrollü yeni yıl süslemeleri
 - [x] Görünür ArslanOnline yazılarını kaldırma
+- [x] Ülke seçiminden sonra giriş yerine tarifelere yönlendirme
+- [x] Giriş sayfası ışıltısını ve yeni yıl süslerini sadeleştirme

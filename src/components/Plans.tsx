@@ -1,9 +1,10 @@
+import { useEffect } from "react";
 import { Check, Globe2 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useT, type Lang } from "@/lib/i18n";
 import type { Tables } from "@/integrations/supabase/types";
-import { currencyForRegion, priceForRegion, useRegion } from "@/lib/region";
+import { currencyForRegion, PLANS_FOCUS_KEY, priceForRegion, useRegion } from "@/lib/region";
 
 export type Plan = Tables<"plans">;
 
@@ -51,6 +52,26 @@ export function PlansGrid({ renderAction, trialUsed }: { renderAction: (p: Plan)
   const { data: plans } = usePlans();
   const title = usePlanTitle();
   const list = (plans ?? []).filter((p) => !(p.is_trial && trialUsed));
+
+  useEffect(() => {
+    if (!plans) return;
+    let shouldFocus = false;
+    try {
+      shouldFocus = sessionStorage.getItem(PLANS_FOCUS_KEY) === "1";
+    } catch {
+      return;
+    }
+    if (!shouldFocus) return;
+    const frame = requestAnimationFrame(() => {
+      document.getElementById("plans")?.scrollIntoView({ block: "start" });
+      try {
+        sessionStorage.removeItem(PLANS_FOCUS_KEY);
+      } catch {
+        // Scrolling still succeeds when session storage is unavailable.
+      }
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [plans, selectedRegion]);
   return (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       {list.map((p, i) => {

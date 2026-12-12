@@ -86,7 +86,7 @@ function Index() {
         ))}
       </section>
 
-      <section className="mx-auto max-w-6xl px-4 pb-24 pt-12">
+      <section id="plans" className="mx-auto max-w-6xl scroll-mt-24 px-4 pb-24 pt-12">
         <div className="mb-8 flex items-end justify-between gap-4">
           <div><div className="font-mono text-[11px] uppercase tracking-[0.18em] text-primary">ShopZara / VPN</div><h2 className="mt-2 font-display text-4xl font-bold tracking-tight">{t("plans")}</h2></div>
           <div className="hidden items-center gap-2 text-xs text-muted-foreground sm:flex"><span className="h-2 w-2 rounded-full bg-signal" />{t("connected")}</div>

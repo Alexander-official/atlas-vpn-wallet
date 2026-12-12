@@ -59,8 +59,8 @@ function AuthPage() {
 
   const input = "w-full rounded-2xl border border-input bg-background/60 px-4 py-3.5 outline-hidden transition-colors placeholder:text-muted-foreground/70 focus:border-primary/60 focus:bg-background";
   return (
-    <main className="hero-aurora mx-auto flex min-h-[82vh] max-w-md flex-col justify-center px-4 py-12">
-      <div className="glass-card rise rounded-[30px] p-6 sm:p-8">
+    <main className="auth-backdrop relative mx-auto flex min-h-[82vh] items-center justify-center overflow-hidden px-4 py-12">
+      <div className="glass-card rise relative w-full max-w-md rounded-[30px] p-6 sm:p-8">
         <span className="primary-button grid h-12 w-12 place-items-center rounded-2xl"><ShieldCheck className="h-6 w-6" /></span>
         <div className="mt-6 font-mono text-[10px] uppercase tracking-[0.18em] text-muted-foreground">ShopZara / VPN</div>
         <h1 className="mt-2 font-display text-4xl font-bold tracking-tight">{mode === "login" ? t("login") : t("register")}</h1>

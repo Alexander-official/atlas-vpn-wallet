@@ -1,10 +1,12 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { Globe2 } from "lucide-react";
+import { useNavigate, useRouterState } from "@tanstack/react-router";
 import { useT } from "@/lib/i18n";
 
 export type Region = "RU" | "TM";
 export type Currency = "rub" | "tmt";
 export const REGION_STORAGE_KEY = "shopzara_region";
+export const PLANS_FOCUS_KEY = "shopzara_focus_plans";
 
 export function currencyForRegion(region: Region): Currency {
   return region === "TM" ? "tmt" : "rub";
@@ -61,6 +63,18 @@ export function RegionProvider({ children }: { children: ReactNode }) {
 function CountryGate() {
   const { t } = useT();
   const { setRegion } = useRegion();
+  const navigate = useNavigate();
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const choose = async (region: Region) => {
+    setRegion(region);
+    if (pathname !== "/" && pathname !== "/auth") return;
+    try {
+      sessionStorage.setItem(PLANS_FOCUS_KEY, "1");
+    } catch {
+      // Navigation still works when session storage is unavailable.
+    }
+    if (pathname === "/auth") await navigate({ to: "/" });
+  };
   const countries: { id: Region; name: string; flag: string; currency: string }[] = [
     { id: "RU", name: t("russia"), flag: "🇷🇺", currency: "RUB · ₽" },
     { id: "TM", name: t("turkmenistan"), flag: "🇹🇲", currency: "TMT" },
@@ -81,7 +95,7 @@ function CountryGate() {
                 key={country.id}
                 type="button"
                 autoFocus={country.id === "RU"}
-                onClick={() => setRegion(country.id)}
+                onClick={() => { void choose(country.id); }}
                 className="group rounded-2xl border border-border bg-secondary/35 p-5 text-left transition-all hover:-translate-y-0.5 hover:border-primary/50 hover:bg-primary/10"
               >
                 <span className="block text-4xl" aria-hidden>{country.flag}</span>
