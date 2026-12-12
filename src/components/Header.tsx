@@ -28,7 +28,11 @@ export function Header() {
         <nav className="flex min-w-0 flex-1 flex-wrap items-center gap-1">
           {session && !isAdmin && <Link to="/dashboard" className={link}>{t("dashboard")}</Link>}
           {session && !isAdmin && <Link to="/support" className={link}>{t("support")}</Link>}
-          {isAdmin && <Link to="/admin" className={link}>Admin panel</Link>}
+          {isAdmin && (
+            <Link to="/admin" aria-label="Panel" className="rounded-xl border border-border bg-secondary/50 p-2 text-muted-foreground transition-colors hover:text-foreground sm:p-2.5">
+              <ShieldCheck className="h-4 w-4" />
+            </Link>
+          )}
         </nav>
         <div className="flex items-center gap-0.5 rounded-xl border border-border bg-secondary/50 p-0.5 font-mono text-[10px] sm:p-1 sm:text-[11px]">
           {LANGS.map((l) => (

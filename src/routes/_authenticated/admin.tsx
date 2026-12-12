@@ -13,7 +13,7 @@ import type { PlanTr, TrField } from "@/components/Plans";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   beforeLoad: ({ context }) => { if (!context.isAdmin) throw redirect({ to: "/dashboard" }); },
-  head: () => ({ meta: [{ title: "Admin — ShopZara" }, { name: "description", content: "ShopZara admin panel." }, { name: "robots", content: "noindex" }, { property: "og:title", content: "Admin — ShopZara" }, { property: "og:description", content: "ShopZara admin panel." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
+  head: () => ({ meta: [{ title: "Panel — ShopZara" }, { name: "description", content: "ShopZara." }, { name: "robots", content: "noindex" }, { property: "og:title", content: "ShopZara" }, { property: "og:description", content: "ShopZara." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   component: AdminPage,
 });
 
@@ -40,8 +40,7 @@ function AdminPage() {
   if (!isAdmin) return <main className="mx-auto max-w-6xl px-4 py-20 text-muted-foreground">403</main>;
   return (
     <main className="mx-auto max-w-6xl px-4 py-10">
-      <h1 className="font-display text-5xl">Admin</h1>
-      <div className="my-6 flex flex-wrap gap-2">
+      <div className="mb-6 flex flex-wrap gap-2">
         {TABS.map((x) => (
           <button key={x} onClick={() => setTab(x)} className={`rounded-full border px-4 py-1.5 text-sm ${tab === x ? "border-primary bg-primary text-primary-foreground" : "border-border"}`}>{x}</button>
         ))}
