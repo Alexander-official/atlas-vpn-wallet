@@ -5,7 +5,8 @@ import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { giftPlan } from "@/lib/vpn.functions";
 import { supabase } from "@/integrations/supabase/client";
-import { useIsAdmin } from "@/lib/auth";
+import { isOnline, useIsAdmin } from "@/lib/auth";
+import { ChevronRight, Search, X } from "lucide-react";
 import { Chat, PresenceLabel } from "@/components/Chat";
 import type { Tables } from "@/integrations/supabase/types";
 import type { Lang } from "@/lib/i18n";
@@ -27,7 +28,7 @@ function useProfilesMap() {
     queryKey: ["allProfiles"],
     refetchInterval: 30000,
     queryFn: async () => {
-      const { data } = await supabase.from("profiles").select("id, username, tg_username, last_seen, balance_rub, balance_tmt");
+      const { data } = await supabase.from("profiles").select("id, username, tg_username, last_seen, balance_rub, balance_tmt, created_at, trial_used");
       return Object.fromEntries((data ?? []).map((p) => [p.id, p]));
     },
   });
@@ -40,10 +41,10 @@ function AdminPage() {
   if (isLoading) return null;
   if (!isAdmin) return <main className="mx-auto max-w-6xl px-4 py-20 text-muted-foreground">403</main>;
   return (
-    <main className="mx-auto max-w-6xl px-4 py-10">
-      <div className="mb-6 flex flex-wrap gap-2">
+    <main className="mx-auto max-w-6xl px-3 py-6 sm:px-4 sm:py-10">
+      <div className="mb-5 flex flex-nowrap gap-2 overflow-x-auto pb-2 sm:mb-6 sm:flex-wrap sm:overflow-visible sm:pb-0">
         {TABS.map((x) => (
-          <button key={x} onClick={() => setTab(x)} className={`rounded-full border px-4 py-1.5 text-sm ${tab === x ? "border-primary bg-primary text-primary-foreground" : "border-border"}`}>{x}</button>
+          <button key={x} onClick={() => setTab(x)} className={`shrink-0 rounded-full border px-4 py-2 text-sm ${tab === x ? "border-primary bg-primary text-primary-foreground" : "border-border"}`}>{x}</button>
         ))}
       </div>
       {tab === "Ödemeler" && <Topups />}
@@ -109,9 +110,9 @@ function Topups() {
 function NoteRow({ initial, onSave, placeholder }: { initial: string; onSave: (v: string) => void; placeholder: string }) {
   const [v, setV] = useState(initial);
   return (
-    <div className="mt-3 flex gap-2">
-      <input className={`${input} flex-1 font-mono`} value={v} onChange={(e) => setV(e.target.value)} placeholder={placeholder} />
-      <button className="rounded-full border border-border px-4 text-sm" onClick={() => { onSave(v); toast.success("Kaydedildi"); }}>Kaydet</button>
+    <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+      <input className={`${input} min-w-0 flex-1 font-mono`} value={v} onChange={(e) => setV(e.target.value)} placeholder={placeholder} />
+      <button className="self-start rounded-full border border-border px-4 py-2 text-sm sm:self-auto" onClick={() => { onSave(v); toast.success("Kaydedildi"); }}>Kaydet</button>
     </div>
   );
 }
@@ -409,7 +410,7 @@ function Chats({ meId }: { meId: string }) {
   const selP = sel ? profiles?.[sel] : undefined;
   return (
     <div className="grid gap-4 md:grid-cols-[280px_1fr]">
-      <div className="max-h-[70vh] space-y-1 overflow-y-auto rounded-2xl border border-border bg-card p-2">
+      <div className={`${sel ? "hidden md:block" : "block"} max-h-[70vh] space-y-1 overflow-y-auto rounded-2xl border border-border bg-card p-2`}>
         {(threads ?? []).map(([uid, info]) => {
           const p = profiles?.[uid];
           return (
@@ -426,20 +427,20 @@ function Chats({ meId }: { meId: string }) {
       {sel ? (
         <Chat key={sel} threadUserId={sel} meId={meId} header={
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <PresenceLabel lastSeen={selP?.last_seen} name={selP?.username ?? ""} />
+            <div className="flex min-w-0 items-center gap-2"><button className="rounded-lg border border-border px-2 py-1 text-xs md:hidden" onClick={() => setSel(null)}>←</button><PresenceLabel lastSeen={selP?.last_seen} name={selP?.username ?? ""} /></div>
             <div className="font-mono text-xs text-muted-foreground">
               {selP?.tg_username && <a className="text-primary" href={`https://t.me/${selP.tg_username}`} target="_blank" rel="noreferrer">@{selP.tg_username}</a>} · {Number(selP?.balance_rub ?? 0)}₽ / {Number(selP?.balance_tmt ?? 0)} TMT
             </div>
           </div>
         } footer={<UserTools userId={sel} />} />
-      ) : <div className="rounded-2xl border border-dashed border-border p-10 text-center text-muted-foreground">Bir sohbet seçin</div>}
+      ) : <div className="hidden rounded-2xl border border-dashed border-border p-10 text-center text-muted-foreground md:block">Bir sohbet seçin</div>}
     </div>
   );
 }
 
 function useAdminRefresh() {
   const qc = useQueryClient();
-  return () => ["adminTopups", "allProfiles", "userTopups", "adminSubs"].forEach((k) => qc.invalidateQueries({ queryKey: [k] }));
+  return () => ["adminTopups", "allProfiles", "userTopups", "adminSubs", "adminUserSubscriptions"].forEach((k) => qc.invalidateQueries({ queryKey: [k] }));
 }
 
 function ManualBalance({ userId }: { userId: string }) {
@@ -457,10 +458,10 @@ function ManualBalance({ userId }: { userId: string }) {
     onError: (e) => toast.error(e.message),
   });
   return (
-    <form className="flex flex-wrap items-center gap-2" onSubmit={(e) => { e.preventDefault(); m.mutate(); }}>
+    <form className="grid grid-cols-[76px_minmax(0,1fr)] gap-2 sm:flex sm:flex-wrap sm:items-center" onSubmit={(e) => { e.preventDefault(); m.mutate(); }}>
       <select aria-label="Para birimi" className={input} value={cur} onChange={(e) => setCur(e.target.value as "rub" | "tmt")}><option value="rub">₽</option><option value="tmt">TMT</option></select>
-      <input aria-label="Manuel tutar" type="number" step="any" className={`${input} w-28`} value={amt} onChange={(e) => setAmt(e.target.value)} placeholder="+100 / -50" />
-      <button disabled={m.isPending} className={btn}>Bakiye yükle</button>
+      <input aria-label="Manuel tutar" type="number" step="any" className={`${input} min-w-0 sm:w-32`} value={amt} onChange={(e) => setAmt(e.target.value)} placeholder="+100 / -50" />
+      <button disabled={m.isPending} className={`${btn} col-span-2 py-2.5 sm:col-span-1 sm:py-1.5`}>Bakiye yükle</button>
     </form>
   );
 }
@@ -489,19 +490,19 @@ function GiftVpn({ userId }: { userId: string }) {
     onError: (e) => toast.error(e.message),
   });
   return (
-    <form className="flex flex-wrap items-center gap-2" onSubmit={(e) => { e.preventDefault(); m.mutate(); }}>
-      <select aria-label="Hediye tarife" className={`${input} max-w-44`} value={selected} onChange={(e) => setPlanId(e.target.value)}>
+    <form className="grid gap-2 sm:flex sm:flex-wrap sm:items-center" onSubmit={(e) => { e.preventDefault(); m.mutate(); }}>
+      <select aria-label="Hediye tarife" className={`${input} w-full min-w-0 sm:max-w-52`} value={selected} onChange={(e) => setPlanId(e.target.value)}>
         {(plans ?? []).map((p) => <option key={p.id} value={p.id}>{p.title} · {p.duration_days} gün{p.active ? "" : " (gizli)"}</option>)}
       </select>
       <select aria-label="VPN paneli" className={input} value={currency} onChange={(e) => setCurrency(e.target.value as "rub" | "tmt")}>
         <option value="rub">🇷🇺 RU panel</option><option value="tmt">🇹🇲 TM panel</option>
       </select>
-      <button disabled={m.isPending || !selected} className={btn}>{m.isPending ? "Açılıyor…" : "VPN hediye et"}</button>
+      <button disabled={m.isPending || !selected} className={`${btn} py-2.5 sm:py-1.5`}>{m.isPending ? "Açılıyor…" : "VPN hediye et"}</button>
     </form>
   );
 }
 
-function UserTools({ userId }: { userId: string }) {
+function UserTools({ userId, accountTools = true }: { userId: string; accountTools?: boolean }) {
   const refresh = useAdminRefresh();
   const { data: pending } = useQuery({
     queryKey: ["userTopups", userId],
@@ -518,8 +519,9 @@ function UserTools({ userId }: { userId: string }) {
     onSuccess: () => { toast.success("Reddedildi"); refresh(); },
     onError: (e) => toast.error(e.message),
   });
+  if (!accountTools && !(pending ?? []).length) return null;
   return (
-    <div className="space-y-2 border-b border-border bg-secondary/40 px-4 py-3">
+    <div className={accountTools ? "space-y-2 border-b border-border bg-secondary/40 px-4 py-3" : "space-y-2"}>
       {(pending ?? []).map((x) => (
         <div key={x.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-primary/50 bg-card px-3 py-2 text-sm">
           <span>Ödeme talebi: <b>{Number(x.amount)} {x.method === "tmt" ? "TMT" : "₽"}</b></span>
@@ -529,10 +531,10 @@ function UserTools({ userId }: { userId: string }) {
           </span>
         </div>
       ))}
-      <div className="flex flex-col gap-2">
+      {accountTools && <div className="flex flex-col gap-2">
         <ManualBalance userId={userId} />
         <GiftVpn userId={userId} />
-      </div>
+      </div>}
     </div>
   );
 }
@@ -540,23 +542,96 @@ function UserTools({ userId }: { userId: string }) {
 function Users() {
   const { data: profiles } = useProfilesMap();
   const [q, setQ] = useState("");
-  const list = Object.values(profiles ?? {}).filter((p) => p.username.toLowerCase().includes(q.toLowerCase()) || (p.tg_username ?? "").toLowerCase().includes(q.toLowerCase()));
-  return (
-    <div className="space-y-3">
-      <input className={`${input} w-full max-w-sm`} placeholder="Kullanıcı ara…" value={q} onChange={(e) => setQ(e.target.value)} />
-      <div className="divide-y divide-border rounded-2xl border border-border bg-card">
-        {list.map((p) => (
-          <div key={p.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
-            <div className="min-w-0">
-              <div className="font-semibold">{p.username}{p.tg_username ? <span className="ml-2 text-xs text-muted-foreground">@{p.tg_username}</span> : null}</div>
-              <div className="font-mono text-xs text-muted-foreground">{Number(p.balance_rub)}₽ · {Number(p.balance_tmt)} TMT</div>
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const { data: subscriptions = [] } = useQuery({
+    queryKey: ["adminUserSubscriptions"],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("subscriptions").select("id, user_id, plan_title, expires_at, is_gift, config").order("created_at", { ascending: false }).limit(1000);
+      if (error) throw error;
+      return data;
+    },
+  });
+  const query = q.trim().toLowerCase();
+  const list = Object.values(profiles ?? {})
+    .filter((p) => p.username.toLowerCase().includes(query) || (p.tg_username ?? "").toLowerCase().includes(query))
+    .sort((a, b) => a.username.localeCompare(b.username));
+  const selected = selectedId ? profiles?.[selectedId] : undefined;
+  const selectedSubs = subscriptions.filter((s) => s.user_id === selectedId);
+  const activeSubs = (userId: string) => subscriptions.filter((s) => s.user_id === userId && new Date(s.expires_at).getTime() > Date.now()).length;
+
+  if (selectedId) {
+    if (!selected) return <button className="text-sm text-primary" onClick={() => setSelectedId(null)}>← Kullanıcı listesine dön</button>;
+    return (
+      <div className="space-y-4">
+        <button className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground" onClick={() => setSelectedId(null)}>← Tüm kullanıcılar</button>
+        <section className="glass-card overflow-hidden rounded-[26px]">
+          <div className="border-b border-border p-5 sm:p-6">
+            <div className="flex items-start justify-between gap-4">
+              <div className="min-w-0">
+                <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-primary">Giriş adı</div>
+                <h2 className="mt-1 break-words font-display text-3xl font-bold tracking-tight">{selected.username}</h2>
+                <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
+                  <span className="inline-flex items-center gap-2"><span className={`h-2 w-2 rounded-full ${isOnline(selected.last_seen) ? "bg-signal" : "bg-muted-foreground/40"}`} />{isOnline(selected.last_seen) ? "Çevrimiçi" : "Çevrimdışı"}</span>
+                  {selected.tg_username && <a className="text-primary" href={`https://t.me/${selected.tg_username}`} target="_blank" rel="noreferrer">@{selected.tg_username}</a>}
+                </div>
+              </div>
+              <button aria-label="Kullanıcı detayını kapat" className="rounded-xl border border-border p-2 text-muted-foreground hover:text-foreground" onClick={() => setSelectedId(null)}><X className="h-4 w-4" /></button>
             </div>
-            <div className="flex flex-col gap-2">
-              <ManualBalance userId={p.id} />
-              <GiftVpn userId={p.id} />
+            <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+              <div className="rounded-2xl border border-border bg-secondary/30 p-3"><div className="text-xs text-muted-foreground">Ruble bakiyesi</div><div className="mt-1 font-display text-xl font-semibold">{Number(selected.balance_rub)} ₽</div></div>
+              <div className="rounded-2xl border border-border bg-secondary/30 p-3"><div className="text-xs text-muted-foreground">Manat bakiyesi</div><div className="mt-1 font-display text-xl font-semibold">{Number(selected.balance_tmt)} TMT</div></div>
+              <div className="rounded-2xl border border-border bg-secondary/30 p-3"><div className="text-xs text-muted-foreground">Kayıt tarihi</div><div className="mt-1 text-sm font-medium">{new Date(selected.created_at).toLocaleDateString("tr-TR")}</div></div>
+              <div className="rounded-2xl border border-border bg-secondary/30 p-3"><div className="text-xs text-muted-foreground">Son görülme</div><div className="mt-1 text-sm font-medium">{new Date(selected.last_seen).toLocaleString("tr-TR", { dateStyle: "short", timeStyle: "short" })}</div></div>
+            </div>
+            <div className="mt-3 text-xs text-muted-foreground">Deneme tarifesi: {selected.trial_used ? "kullanıldı" : "kullanılmadı"} · Aktif abonelik: {activeSubs(selected.id)}</div>
+          </div>
+          <div className="border-b border-border p-5 sm:p-6">
+            <h3 className="font-display text-lg font-semibold">Abonelikler</h3>
+            <div className="mt-3 space-y-2">
+              {selectedSubs.length ? selectedSubs.map((s) => (
+                <div key={s.id} className="flex flex-col gap-1 rounded-xl border border-border bg-secondary/25 px-3 py-2.5 text-sm sm:flex-row sm:items-center sm:justify-between">
+                  <span className="font-medium">{s.plan_title}{s.is_gift ? " · Hediye" : ""}</span>
+                  <span className="text-xs text-muted-foreground">Bitiş {new Date(s.expires_at).toLocaleDateString("tr-TR")} · {s.config ? "Anahtar hazır" : "Anahtar bekliyor"}</span>
+                </div>
+              )) : <p className="text-sm text-muted-foreground">Henüz abonelik yok.</p>}
             </div>
           </div>
+          <div className="p-5 sm:p-6">
+            <h3 className="mb-4 font-display text-lg font-semibold">Kullanıcı işlemleri</h3>
+            <div className="space-y-4">
+              <div><div className="mb-2 text-xs font-medium text-muted-foreground">Manuel bakiye ekle / düş</div><ManualBalance userId={selected.id} /></div>
+              <div><div className="mb-2 text-xs font-medium text-muted-foreground">VPN hediyesi</div><GiftVpn userId={selected.id} /></div>
+              <UserTools userId={selected.id} accountTools={false} />
+            </div>
+          </div>
+        </section>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <label className="relative block w-full sm:max-w-sm">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <input aria-label="Kullanıcı ara" className={`${input} w-full py-2.5 pl-10`} placeholder="Giriş adı veya Telegram ara…" value={q} onChange={(e) => setQ(e.target.value)} />
+        </label>
+        <div className="text-xs text-muted-foreground">{list.length} kullanıcı · yönetmek için kullanıcıya dokunun</div>
+      </div>
+      <div className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card">
+        {list.map((p) => (
+          <button key={p.id} className="flex w-full items-center gap-3 px-4 py-4 text-left transition-colors hover:bg-secondary/40" onClick={() => setSelectedId(p.id)}>
+            <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${isOnline(p.last_seen) ? "bg-signal" : "bg-muted-foreground/30"}`} />
+            <span className="min-w-0 flex-1">
+              <span className="block truncate font-semibold">{p.username}{p.tg_username ? <span className="ml-2 text-xs font-normal text-muted-foreground">@{p.tg_username}</span> : null}</span>
+              <span className="mt-1 block font-mono text-xs text-muted-foreground">{Number(p.balance_rub)}₽ · {Number(p.balance_tmt)} TMT · {activeSubs(p.id)} aktif</span>
+              <span className="mt-1 block text-[11px] text-muted-foreground">{isOnline(p.last_seen) ? "Çevrimiçi" : `Son görülme ${new Date(p.last_seen).toLocaleString("tr-TR", { dateStyle: "short", timeStyle: "short" })}`}</span>
+            </span>
+            <span className="hidden rounded-full border border-border px-3 py-1 text-xs sm:block">Yönet</span>
+            <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+          </button>
         ))}
+        {!list.length && <p className="p-8 text-center text-sm text-muted-foreground">Bu aramayla eşleşen kullanıcı yok.</p>}
       </div>
     </div>
   );

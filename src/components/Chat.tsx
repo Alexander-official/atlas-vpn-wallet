@@ -80,7 +80,7 @@ export function Chat({ threadUserId, meId, header, footer }: { threadUserId: str
   });
 
   return (
-    <div className="glass-card flex h-[70vh] flex-col overflow-hidden rounded-[28px]">
+    <div className="glass-card flex h-[65dvh] min-h-[420px] flex-col overflow-hidden rounded-[24px] sm:h-[70vh] sm:rounded-[28px]">
       <div className="border-b border-border px-4 py-3">{header}</div>
       {footer}
       <div className="flex-1 space-y-2 overflow-y-auto p-4">
@@ -88,7 +88,7 @@ export function Chat({ threadUserId, meId, header, footer }: { threadUserId: str
           const mine = threadUserId === meId ? m.sender_id === meId : m.sender_id !== threadUserId;
           return (
             <div key={m.id} className={`flex ${mine ? "justify-end" : "justify-start"}`}>
-              <div className={`max-w-[80%] space-y-1 rounded-2xl px-3 py-2 ${mine ? "bg-primary text-primary-foreground" : "bg-secondary"}`}>
+              <div className={`max-w-[88%] space-y-1 rounded-2xl px-3 py-2 sm:max-w-[80%] ${mine ? "bg-primary text-primary-foreground" : "bg-secondary"}`}>
                 {m.image_path && <ChatImage path={m.image_path} />}
                 {m.body && <div className="whitespace-pre-wrap break-words">{m.body}</div>}
                 <div className="text-right font-mono text-[10px] opacity-60">{new Date(m.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</div>
@@ -110,9 +110,9 @@ export function Chat({ threadUserId, meId, header, footer }: { threadUserId: str
           if (f) send.mutate({ file: f });
           e.target.value = "";
         }} />
-        <button type="button" aria-label="Photo" onClick={() => fileRef.current?.click()} className="rounded-full p-2 text-muted-foreground hover:text-foreground"><ImagePlus className="h-5 w-5" /></button>
-        <input value={text} onChange={(e) => setText(e.target.value)} placeholder={t("typeMessage")} className="flex-1 rounded-full border border-input bg-background px-4 py-2 outline-hidden focus:border-primary" />
-        <button disabled={send.isPending} aria-label={t("send")} className="rounded-full bg-primary p-2.5 text-primary-foreground disabled:opacity-50"><Send className="h-4 w-4" /></button>
+        <button type="button" aria-label="Photo" onClick={() => fileRef.current?.click()} className="shrink-0 rounded-full p-2 text-muted-foreground hover:text-foreground"><ImagePlus className="h-5 w-5" /></button>
+        <input value={text} onChange={(e) => setText(e.target.value)} placeholder={t("typeMessage")} className="min-w-0 flex-1 rounded-full border border-input bg-background px-4 py-2 outline-hidden focus:border-primary" />
+        <button disabled={send.isPending} aria-label={t("send")} className="shrink-0 rounded-full bg-primary p-2.5 text-primary-foreground disabled:opacity-50"><Send className="h-4 w-4" /></button>
       </form>
     </div>
   );

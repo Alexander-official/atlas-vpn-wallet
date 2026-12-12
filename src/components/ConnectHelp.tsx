@@ -15,7 +15,7 @@ export function ConnectHelp() {
       <ol className="mt-3 space-y-1.5 text-sm text-muted-foreground">
         {(["step1", "step2", "step3"] as const).map((k, i) => <li key={k}><span className="font-mono text-primary">0{i + 1}</span> {t(k)}</li>)}
       </ol>
-      <div className="my-3 grid gap-2 sm:grid-cols-4">
+      <div className="my-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
         {APPS.map((a) => (
           <a key={a.os} href={a.url} target="_blank" rel="noreferrer" className="rounded-lg border border-border px-3 py-2 text-sm hover:border-primary">
             <div className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">{a.os}</div>

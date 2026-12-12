@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Moon, ShieldCheck, Sun, UserRound } from "lucide-react";
+import { LogOut, Moon, ShieldCheck, Sun, UserRound } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { LANG_FLAGS, LANGS, useT } from "@/lib/i18n";
@@ -18,10 +18,10 @@ export function Header() {
     await supabase.auth.signOut();
     navigate({ to: "/auth", replace: true });
   };
-  const link = "rounded-xl px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground";
+  const link = "rounded-xl px-2 py-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground sm:px-3 sm:text-sm";
   return (
     <header className="sticky top-0 z-30 border-b border-border/70 bg-background/80 backdrop-blur-xl">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-2 gap-y-3 px-4 py-3.5 sm:gap-x-4">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-2 gap-y-2 px-3 py-3 sm:gap-x-4 sm:px-4 sm:py-3.5">
         <Link to="/" className="flex items-center gap-2.5 font-display text-lg font-bold tracking-tight sm:text-xl">
           <span className="primary-button grid h-9 w-9 place-items-center rounded-xl"><ShieldCheck className="h-5 w-5" /></span>
           <span>shop<span className="text-primary">zara</span></span>
@@ -50,7 +50,7 @@ export function Header() {
           <Sun className="hidden h-4 w-4 dark:block" /><Moon className="h-4 w-4 dark:hidden" />
         </button>
         {session ? (
-          <button onClick={logout} className={link}>{t("logout")}</button>
+          <button onClick={logout} aria-label={t("logout")} className={link}><LogOut className="h-4 w-4 sm:hidden" /><span className="hidden sm:inline">{t("logout")}</span></button>
         ) : (
           <Link to="/auth" aria-label={t("login")} className="primary-button rounded-xl p-2.5 text-sm font-semibold sm:px-4 sm:py-2.5"><UserRound className="h-4 w-4 sm:hidden" /><span className="hidden sm:inline">{t("login")}</span></Link>
         )}

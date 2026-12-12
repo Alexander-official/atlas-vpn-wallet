@@ -13,3 +13,6 @@
 - [x] Ülke seçiminden sonra giriş yerine tarifelere yönlendirme
 - [x] Giriş sayfası ışıltısını ve yeni yıl süslerini sadeleştirme
 - [x] Yeni yıl temasını çam dalları ve şampanya tonlu metal süslerle zenginleştirme
+- [x] Rusya'da whitelist, yalnız Türkmenistan'da ek lossless satırı gösterme
+- [x] Telefon görünümünü tarifeler, hesap ve destek ekranlarında iyileştirme
+- [x] Yönetici kullanıcı listesini login, durum ve abonelik bilgileriyle düzenleme

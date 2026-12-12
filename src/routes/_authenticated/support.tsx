@@ -20,7 +20,7 @@ function SupportPage() {
     queryFn: async () => (await supabase.rpc("support_last_seen")).data ?? null,
   });
   return (
-    <main className="mx-auto max-w-3xl px-4 py-10">
+    <main className="mx-auto max-w-3xl px-3 py-6 sm:px-4 sm:py-10">
       <div className="mb-2 font-mono text-[10px] uppercase tracking-[0.18em] text-primary">ShopZara / DM</div>
       <h1 className="mb-6 font-display text-4xl font-bold tracking-tight">{t("support")}</h1>
       <Chat threadUserId={userId} meId={userId} header={

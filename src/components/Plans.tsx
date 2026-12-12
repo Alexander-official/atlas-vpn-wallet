@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useT, type Lang } from "@/lib/i18n";
 import type { Tables } from "@/integrations/supabase/types";
-import { currencyForRegion, PLANS_FOCUS_KEY, priceForRegion, useRegion } from "@/lib/region";
+import { currencyForRegion, PLANS_FOCUS_KEY, priceForRegion, useRegion, type Region } from "@/lib/region";
 
 export type Plan = Tables<"plans">;
 
@@ -30,6 +30,14 @@ export function planTr(p: Plan): PlanTr {
 /** Text for the visitor's language, falling back to the plan's default field. */
 export function planText(p: Plan, lang: Lang, f: TrField): string {
   return planTr(p)[lang]?.[f]?.trim() || p[f];
+}
+
+/** Lossless is a Turkmenistan feature; Russia keeps the separate whitelist line. */
+export function featuresForRegion(features: string, region: Region): string[] {
+  return features
+    .split("\n")
+    .map((feature) => feature.trim())
+    .filter((feature) => feature && (region === "TM" || !/lossless/i.test(feature)));
 }
 
 export function localizedPlanTitle(p: Plan, lang: Lang, trialLabel: string, monthLabel: string) {
@@ -73,12 +81,12 @@ export function PlansGrid({ renderAction, trialUsed }: { renderAction: (p: Plan)
     return () => cancelAnimationFrame(frame);
   }, [plans, selectedRegion]);
   return (
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
       {list.map((p, i) => {
         const accent = p.color || "var(--primary)";
         const badge = planText(p, lang, "badge");
         const desc = planText(p, lang, "description");
-        const feats = planText(p, lang, "features").split("\n").map((f) => f.trim()).filter(Boolean);
+        const feats = featuresForRegion(planText(p, lang, "features"), selectedRegion);
         const countries = planText(p, lang, "countries").split(",").map((c) => c.trim()).filter(Boolean);
         return (
           <div key={p.id} style={{ animationDelay: `${i * 90}ms`, ["--accent-c" as string]: accent }} className="plan-card glass-card rise group relative flex flex-col rounded-[28px] p-5 transition-transform duration-300 hover:-translate-y-1.5 sm:p-6">

@@ -77,10 +77,10 @@ function Dashboard() {
   });
 
   const status = (s: string) => (s === "approved" ? t("approved") : s === "rejected" ? t("rejected") : t("pending"));
-  const card = "glass-card rounded-[28px] p-6";
+  const card = "glass-card rounded-[24px] p-5 sm:rounded-[28px] sm:p-6";
 
   return (
-    <main className="hero-aurora mx-auto max-w-6xl space-y-10 px-4 py-10 sm:py-12">
+    <main className="hero-aurora mx-auto max-w-6xl space-y-8 px-3 py-6 sm:space-y-10 sm:px-4 sm:py-12">
       <div className="grid gap-4 md:grid-cols-[1fr_1.25fr]">
         <div className={`${card} relative overflow-hidden`}>
           <div className="card-sheen" aria-hidden />
@@ -100,8 +100,8 @@ function Dashboard() {
             </span>
             <span className="rounded-xl border border-dashed border-border px-4 py-2 text-sm text-muted-foreground">{t("binanceSoon")}</span>
           </div>
-          <form onSubmit={(e) => { e.preventDefault(); topup.mutate(); }} className="mt-4 flex gap-2">
-            <input type="number" min="1" step="1" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder={t("amount")} aria-label={t("amount")} className="w-full rounded-2xl border border-input bg-background/60 px-4 py-3 outline-hidden focus:border-primary/60" />
+          <form onSubmit={(e) => { e.preventDefault(); topup.mutate(); }} className="mt-4 flex flex-col gap-2 sm:flex-row">
+            <input type="number" min="1" step="1" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder={t("amount")} aria-label={t("amount")} className="min-w-0 flex-1 rounded-2xl border border-input bg-background/60 px-4 py-3 outline-hidden focus:border-primary/60" />
             <button disabled={topup.isPending} className="primary-button shrink-0 rounded-2xl px-5 py-3 text-sm font-semibold disabled:opacity-50">{t("sendRequest")}</button>
           </form>
           <p className="mt-3 text-xs leading-5 text-muted-foreground">{t("topupHint")}</p>
@@ -125,7 +125,7 @@ function Dashboard() {
           <div className="space-y-3">
             {subs.map((s) => (
               <div key={s.id} className={card}>
-                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-baseline sm:justify-between">
                   <div className="font-display text-xl font-bold">{s.plan_title} {s.is_gift && <span className="mr-2 rounded-full bg-primary/10 px-2.5 py-1 align-middle font-mono text-[10px] uppercase text-primary">{t("gift")}</span>}<span className="font-normal text-muted-foreground">· {s.traffic_gb_month} {t("gbMonth")}</span></div>
                   <div className="rounded-full bg-signal/10 px-3 py-1 font-mono text-xs text-signal">{t("until")} {new Date(s.expires_at).toLocaleDateString()}</div>
                 </div>

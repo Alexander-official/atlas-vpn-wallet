@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { localizedPlanTitle, planText, type Plan } from "@/components/Plans";
+import { featuresForRegion, localizedPlanTitle, planText, type Plan } from "@/components/Plans";
 
 const plan = {
   id: "00000000-0000-0000-0000-000000000001",
@@ -15,22 +15,22 @@ const plan = {
   color: "",
   description: "",
   badge: "Популярный",
-  features: "Работает на всех операторах\nБелый список / lossless TM",
+  features: "Работает на всех операторах\nБелый список\nLossless TM",
   countries: "🇷🇺 Россия",
   translations: {
-    ru: { features: "Работает на всех операторах\nБелый список / lossless TM", countries: "🇷🇺 Россия" },
-    tr: { features: "Tüm operatörlerde çalışır\nBeyaz liste / lossless TM", countries: "🇷🇺 Rusya" },
-    en: { features: "Works on all carriers\nWhitelist / lossless TM", countries: "🇷🇺 Russia" },
-    tk: { features: "Ähli operatorlarda işleýär\nAk sanaw / lossless TM", countries: "🇷🇺 Russiýa" },
+    ru: { features: "Работает на всех операторах\nБелый список\nLossless TM", countries: "🇷🇺 Россия" },
+    tr: { features: "Tüm operatörlerde çalışır\nBeyaz liste\nLossless TM", countries: "🇷🇺 Rusya" },
+    en: { features: "Works on all carriers\nWhitelist\nLossless TM", countries: "🇷🇺 Russia" },
+    tk: { features: "Ähli operatorlarda işleýär\nAk sanaw\nLossless TM", countries: "🇷🇺 Russiýa" },
   },
 } as Plan;
 
 describe("plan translations", () => {
   it("shows each feature line in the selected language only", () => {
-    expect(planText(plan, "ru", "features")).toBe("Работает на всех операторах\nБелый список / lossless TM");
-    expect(planText(plan, "tr", "features")).toBe("Tüm operatörlerde çalışır\nBeyaz liste / lossless TM");
-    expect(planText(plan, "en", "features")).toBe("Works on all carriers\nWhitelist / lossless TM");
-    expect(planText(plan, "tk", "features")).toBe("Ähli operatorlarda işleýär\nAk sanaw / lossless TM");
+    expect(planText(plan, "ru", "features")).toBe("Работает на всех операторах\nБелый список\nLossless TM");
+    expect(planText(plan, "tr", "features")).toBe("Tüm operatörlerde çalışır\nBeyaz liste\nLossless TM");
+    expect(planText(plan, "en", "features")).toBe("Works on all carriers\nWhitelist\nLossless TM");
+    expect(planText(plan, "tk", "features")).toBe("Ähli operatorlarda işleýär\nAk sanaw\nLossless TM");
   });
 
   it("adds the translated month unit to numeric plan titles", () => {
@@ -41,5 +41,22 @@ describe("plan translations", () => {
   it("keeps country flags and translates the country name", () => {
     expect(planText(plan, "tr", "countries")).toBe("🇷🇺 Rusya");
     expect(planText(plan, "tk", "countries")).toBe("🇷🇺 Russiýa");
+  });
+});
+
+describe("region-specific plan features", () => {
+  it("shows whitelist without lossless for Russia", () => {
+    expect(featuresForRegion("Работает на всех операторах\nБелый список\nLossless TM", "RU")).toEqual([
+      "Работает на всех операторах",
+      "Белый список",
+    ]);
+  });
+
+  it("keeps the separate lossless line for Turkmenistan", () => {
+    expect(featuresForRegion("Tüm operatörlerde çalışır\nBeyaz liste\nLossless TM", "TM")).toEqual([
+      "Tüm operatörlerde çalışır",
+      "Beyaz liste",
+      "Lossless TM",
+    ]);
   });
 });
