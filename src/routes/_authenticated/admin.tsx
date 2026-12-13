@@ -13,7 +13,8 @@ import type { Lang } from "@/lib/i18n";
 import type { PlanTr, TrField } from "@/components/Plans";
 import { NEW_YEAR_QUERY_KEY, useNewYearSetting } from "@/components/NewYear";
 import { parseCountries, serializeCountries, editorText, type CountryRow } from "@/lib/plan-editor";
-import { testTelegramNotification } from "@/lib/notify.functions";
+import { BinanceAdmin } from "@/components/BinanceAdmin";
+import { activateTelegramBot, testTelegramNotification } from "@/lib/notify.functions";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   beforeLoad: ({ context }) => { if (!context.isAdmin) throw redirect({ to: "/dashboard" }); },
@@ -166,7 +167,7 @@ function PlansAdmin() {
   const upsert = useMutation({
     mutationFn: async (d: Draft) => {
       const { id, ...rest } = d;
-      const { error } = id ? await supabase.from("plans").update(rest).eq("id", id) : await supabase.from("plans").insert(rest);
+      const { error } = id ? await supabase.from("plans").update(rest).eq("id", id).select("id").single() : await supabase.from("plans").insert(rest).select("id").single();
       if (error) throw error;
     },
     onSuccess: () => { refresh(); toast.success("Kaydedildi"); setEditing(null); },
@@ -275,7 +276,7 @@ function PlanEditor({ initial, saving, onSave, onCancel }: { initial: Draft; sav
           <div className="flex flex-wrap gap-2">
             {LANG_TABS.map((l) => {
               const filled = Object.values(tr[l.id] ?? {}).some((v) => v?.trim());
-              return <button key={l.id} onClick={() => setLang(l.id)} className={`rounded-full border px-3 py-1 text-sm ${lang === l.id ? "border-primary bg-primary text-primary-foreground" : "border-border"}`}>{l.label}{filled ? " ●" : ""}</button>;
+              return <button key={l.id} aria-label={l.label} aria-pressed={lang === l.id} onClick={() => setLang(l.id)} className={`rounded-full border px-3 py-1 text-sm ${lang === l.id ? "border-primary bg-primary text-primary-foreground" : "border-border"}`}>{l.label}<span aria-hidden>{filled ? " ●" : ""}</span></button>;
             })}
           </div>
           <p className="text-xs text-muted-foreground">Şu anda {LANG_TABS.find((l) => l.id === lang)?.label} metinlerini düzenliyorsunuz. Diğer diller ayrı saklanır; boş alanlar önizlemede başka dilden doldurulmaz.</p>
@@ -347,6 +348,8 @@ function PlanEditor({ initial, saving, onSave, onCancel }: { initial: Draft; sav
 function SiteSettings() {
   const qc = useQueryClient();
   const { data: enabled = false, isLoading } = useNewYearSetting();
+  const activateBot = useServerFn(activateTelegramBot);
+  const botActivation = useMutation({ mutationFn: async () => { const r = await activateBot(); if (!r.ok) throw new Error(r.error); }, onSuccess: () => toast.success("Telegram yönetim botu etkinleştirildi. /start gönderin."), onError: (e) => toast.error(e.message) });
   const sendTestNotification = useServerFn(testTelegramNotification);
   const testNotification = useMutation({
     mutationFn: async () => {
@@ -400,7 +403,10 @@ function SiteSettings() {
         <button disabled={testNotification.isPending} onClick={() => testNotification.mutate()} className="primary-button mt-4 rounded-xl px-4 py-2.5 text-sm font-semibold disabled:opacity-50">
           {testNotification.isPending ? "Gönderiliyor…" : "Test bildirimi gönder"}
         </button>
+        <button disabled={botActivation.isPending} onClick={() => botActivation.mutate()} className="mt-3 rounded-xl border border-border px-4 py-2.5 text-sm disabled:opacity-50">Yönetim botunu etkinleştir</button>
+        <p className="mt-3 text-xs leading-5 text-muted-foreground">Botta /start: ödeme onayı, kullanıcı bakiyesi, destek yanıtı, VPN hediyesi ve tarife komutları. Yalnız kayıtlı yönetici Telegram hesabı işlem yapabilir.</p>
       </div>
+      <BinanceAdmin />
     </section>
   );
 }

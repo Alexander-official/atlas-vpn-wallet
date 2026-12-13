@@ -27,9 +27,11 @@ export function planTr(p: Plan): PlanTr {
   return v && typeof v === "object" && !Array.isArray(v) ? (v as PlanTr) : {};
 }
 
-/** Text for the visitor's language, falling back to the plan's default field. */
+/** Explicitly blank translations stay blank; never borrow another language's copy. */
 export function planText(p: Plan, lang: Lang, f: TrField): string {
-  return planTr(p)[lang]?.[f]?.trim() || p[f];
+  const own = planTr(p)[lang]?.[f];
+  if (typeof own === "string") return own.trim();
+  return lang === "ru" || (f === "title" && /^\d+$/.test(p.title)) ? p[f] : "";
 }
 
 /** Lossless is a Turkmenistan feature; Russia keeps the separate whitelist line. */
@@ -43,7 +45,7 @@ export function featuresForRegion(features: string, region: Region): string[] {
 export function localizedPlanTitle(p: Plan, lang: Lang, trialLabel: string, monthLabel: string) {
   const own = planTr(p)[lang]?.title?.trim();
   if (p.is_trial) return own || trialLabel;
-  const value = own || p.title;
+  const value = own || (lang === "ru" || /^\d+$/.test(p.title) ? p.title : `${Math.max(1, Math.round(p.duration_days / 30))}`);
   return /^\d+$/.test(value) ? `${value} ${monthLabel}` : value;
 }
 

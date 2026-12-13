@@ -14,6 +14,79 @@ export type Database = {
   }
   public: {
     Tables: {
+      binance_payments: {
+        Row: {
+          created_at: string
+          currency: string
+          expected_usdt: number
+          expires_at: string
+          id: string
+          local_amount: number
+          receiver_id: string
+          status: string
+          transaction_id: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          currency: string
+          expected_usdt: number
+          expires_at?: string
+          id?: string
+          local_amount: number
+          receiver_id: string
+          status?: string
+          transaction_id?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          currency?: string
+          expected_usdt?: number
+          expires_at?: string
+          id?: string
+          local_amount?: number
+          receiver_id?: string
+          status?: string
+          transaction_id?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "binance_payments_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      binance_settings: {
+        Row: {
+          enabled: boolean
+          key: string
+          receiver_id: string
+          rub_per_usdt: number | null
+          tmt_per_usdt: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          enabled?: boolean
+          key?: string
+          receiver_id: string
+          rub_per_usdt?: number | null
+          tmt_per_usdt?: number | null
+        }
+        Update: {
+          enabled?: boolean
+          key?: string
+          receiver_id?: string
+          rub_per_usdt?: number | null
+          tmt_per_usdt?: number | null
+        }
+        Relationships: []
+      }
       messages: {
         Row: {
           body: string | null
@@ -324,6 +397,37 @@ export type Database = {
         Args: { p_currency: string; p_plan: string }
         Returns: string
       }
+      complete_binance_payment: {
+        Args: {
+          p_id: string
+          p_receiver: string
+          p_time: string
+          p_transaction: string
+          p_usdt: number
+        }
+        Returns: undefined
+      }
+      create_binance_payment: {
+        Args: { p_amount: number; p_currency: string }
+        Returns: {
+          created_at: string
+          currency: string
+          expected_usdt: number
+          expires_at: string
+          id: string
+          local_amount: number
+          receiver_id: string
+          status: string
+          transaction_id: string | null
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "binance_payments"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -339,6 +443,10 @@ export type Database = {
           p_data: Json
           p_update: number
         }
+        Returns: Json
+      }
+      telegram_plan_action: {
+        Args: { p_admin: string; p_data: Json; p_id: string; p_update: number }
         Returns: Json
       }
     }

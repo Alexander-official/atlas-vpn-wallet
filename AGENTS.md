@@ -37,6 +37,10 @@ use the editor.
 - VPN keys are provisioned on purchase via the Xray panel API (src/lib/vpn.server.ts, secrets PANEL_RU_* for ruble purchases, PANEL_TM_* for manat purchases); panel username is `web_<site username>`; on failure the purchase stays and admin fills the key manually.
 - Admin Telegram notifications go through the user's own bot (TELEGRAM_BOT_TOKEN, TELEGRAM_ADMIN_CHAT_ID) from server code; message text is built server-side from DB rows.
 - Admin accounts never see customer pages: `_authenticated` beforeLoad puts `isAdmin` in context; dashboard/support redirect admins to /admin and vice versa. Why: admin answers support as a DM inbox, not as a customer.
-- Plan texts per language live in `plans.translations` jsonb ({lang:{title,description,badge,features,countries}}), read via `planText`; base columns are the fallback. Why: no mixed languages on the site.
+- Plan texts per language live in `plans.translations` jsonb and are read via `planText`; explicit blanks stay blank, and only Russian or numeric titles may use base fields. Why: deleting a localized line must not restore Russian copy.
 - No separate connect-guide page; setup help is the collapsible ConnectHelp inside each subscription card. Why: owner rejected the /guide page.
 - Seasonal decoration stays in NewYearDecorations with semantic CSS tokens, pointer-events disabled and reduced-motion support; preserve the existing site setting so visual changes never alter admin controls.
+
+- Plan editor keeps unfinished country/feature rows in per-language state and serializes on save; never serialize blank rows on each keystroke, because adding/editing a row would discard it.
+- Telegram admin commands verify both sender and private chat against the configured admin ID, and all writes use service-only idempotent RPCs; never trust a callback or username alone.
+- Binance ID transfers use expiring, uniquely-valued USDT intents and exact receiver/amount/time matching; only the service-only completion RPC credits a verified transfer, and Binance Pay is deferred.

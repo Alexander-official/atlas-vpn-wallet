@@ -64,6 +64,20 @@
       "when": 1797164861354,
       "tag": "0008_telegram_admin_commands",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797168170571,
+      "tag": "0009_binance_id_transfers_and_bot_plans",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797168336921,
+      "tag": "0010_harden_payment_and_bot_guards",
+      "breakpoints": true
     }
   ]
 }

@@ -26,6 +26,11 @@ const plan = {
 } as Plan;
 
 describe("plan translations", () => {
+  it("keeps deleted translated lines empty instead of restoring the default language", () => {
+    expect(planText({ ...plan, translations: { tr: { features: "" } } }, "tr", "features")).toBe("");
+    expect(planText({ ...plan, translations: {} }, "tr", "badge")).toBe("");
+    expect(localizedPlanTitle({ ...plan, title: "Русский заголовок", translations: {} }, "en", "Trial", "mo")).toBe("3 mo");
+  });
   it("shows each feature line in the selected language only", () => {
     expect(planText(plan, "ru", "features")).toBe("Работает на всех операторах\nБелый список\nLossless TM");
     expect(planText(plan, "tr", "features")).toBe("Tüm operatörlerde çalışır\nBeyaz liste\nLossless TM");

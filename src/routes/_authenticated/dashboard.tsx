@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Copy, Plus, WalletCards } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { BinanceTopup } from "@/components/BinanceTopup";
 import { PlansGrid } from "@/components/Plans";
 import { errKey, useT } from "@/lib/i18n";
 import { useProfile } from "@/lib/auth";
@@ -98,13 +99,14 @@ function Dashboard() {
             <span className="rounded-xl border border-primary/40 bg-primary/10 px-4 py-2 text-sm font-medium text-primary">
               {method === "rub" ? "🇷🇺 ₽ T-Bank" : "🇹🇲 TMT"}
             </span>
-            <span className="rounded-xl border border-dashed border-border px-4 py-2 text-sm text-muted-foreground">{t("binanceSoon")}</span>
+
           </div>
           <form onSubmit={(e) => { e.preventDefault(); topup.mutate(); }} className="mt-4 flex flex-col gap-2 sm:flex-row">
             <input type="number" min="1" step="1" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder={t("amount")} aria-label={t("amount")} className="min-w-0 flex-1 rounded-2xl border border-input bg-background/60 px-4 py-3 outline-hidden focus:border-primary/60" />
             <button disabled={topup.isPending} className="primary-button shrink-0 rounded-2xl px-5 py-3 text-sm font-semibold disabled:opacity-50">{t("sendRequest")}</button>
           </form>
           <p className="mt-3 text-xs leading-5 text-muted-foreground">{t("topupHint")}</p>
+          <BinanceTopup key={currency} currency={currency} userId={userId} />
         </div>
       </div>
 

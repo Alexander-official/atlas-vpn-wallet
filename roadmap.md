@@ -1,4 +1,3 @@
-- [ ] Binance otomatik ödeme (Binance Pay anahtarları bekleniyor)
 - [x] RU/TKM panellerine otomatik VPN açma
 - [x] Tasarımı daha özgün hale getirme
 - [x] Milan Brand görsel dilini ShopZara'ya uygulama (koyu cam kartlar, turuncu geçişler)
@@ -18,6 +17,9 @@
 - [x] Telefon görünümünü tarifeler, hesap ve destek ekranlarında iyileştirme
 - [x] Yönetici kullanıcı listesini login, durum ve abonelik bilgileriyle düzenleme
 
-- [ ] Tarife düzenleyicide ülke/satır düğmeleri ve dil ayrımı
-- [ ] Telegram botunda ödeme, destek, kullanıcı ve tarife yönetimi
-- [ ] Binance ID transferi ve Binance Pay (hesap bağlantısı ve kur bilgisi bekleniyor)
+- [x] Tarife düzenleyicide ülke/satır düğmeleri ve dil ayrımı
+- [x] Telegram ödeme, destek, kullanıcı ve tarife komutları; test hesabında onay/bakiye/yanıt/tarife geçti
+- [ ] Telegram botunu dışarıdan etkinleştir (güncel sürümün yayını bekleniyor; Ayarlar düğmesi hazır)
+- [x] Binance ID transferi: 1 USDT = 80 ₽; bağlantı test edildi, gerçek transfer bekleniyor
+- [ ] Binance TMT kuru (sahibinin kur bilgisi bekleniyor)
+- [ ] Binance Pay (sahibi isteğiyle ertelendi)

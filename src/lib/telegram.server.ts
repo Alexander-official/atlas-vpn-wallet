@@ -6,14 +6,14 @@ export type TelegramCredentials = {
 export type TelegramNotifyResult = { ok: true } | { ok: false; error: string };
 
 // Sends admin notifications through the user's own Telegram bot.
-export async function notifyAdmin(text: string, credentials: TelegramCredentials): Promise<TelegramNotifyResult> {
+export async function notifyAdmin(text: string, credentials: TelegramCredentials, replyMarkup?: unknown): Promise<TelegramNotifyResult> {
   const { token, chatId } = credentials;
   if (!token || !chatId) return { ok: false, error: "Telegram bot ayarları eksik." };
   try {
     const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ chat_id: chatId, text, parse_mode: "HTML", disable_web_page_preview: true }),
+      body: JSON.stringify({ chat_id: chatId, text, parse_mode: "HTML", disable_web_page_preview: true, ...(replyMarkup ? { reply_markup: replyMarkup } : {}) }),
     });
     if (!res.ok) {
       const detail = await res.text();
@@ -28,7 +28,7 @@ export async function notifyAdmin(text: string, credentials: TelegramCredentials
     }
     return { ok: true };
   } catch (e) {
-    console.error("Telegram notify error", e);
+    console.error("Telegram notify connection failed");
     return { ok: false, error: "Telegram servisine ulaşılamadı." };
   }
 }

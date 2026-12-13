@@ -5,6 +5,18 @@ export const LANGS: Lang[] = ["ru", "tr", "en", "tk"];
 export const LANG_FLAGS: Record<Lang, string> = { ru: "🇷🇺", tr: "🇹🇷", en: "🇬🇧", tk: "🇹🇲" };
 
 const dict = {
+  binanceReceiver: { ru: "Получатель Binance ID", tr: "Alıcı Binance ID", en: "Receiving Binance ID", tk: "Alyjy Binance ID" },
+  binanceAmount: { ru: "Сумма пополнения", tr: "Yüklenecek bakiye", en: "Balance to add", tk: "Dolduryljak balans" },
+  binanceCreate: { ru: "Получить сумму USDT", tr: "USDT tutarı oluştur", en: "Get USDT amount", tk: "USDT mukdaryny al" },
+  binanceExact: { ru: "Отправьте точную сумму", tr: "Gönderilecek tam tutar", en: "Send the exact amount", tk: "Takyk mukdary iberiň" },
+  binanceInstructions: { ru: "Отправьте указанную сумму USDT на Binance ID. Не округляйте: дробная часть связывает платёж с вашим аккаунтом. Введите ID операции до окончания срока.", tr: "Belirtilen USDT tutarını Binance ID’ye gönder. Yuvarlama: küsurat ödemeyi hesabınla eşleştirir. Süre dolmadan işlem ID’sini gir.", en: "Send the shown USDT amount to the Binance ID. Do not round: the fractional amount links the payment to your account. Enter the transaction ID before expiry.", tk: "Görkezilen USDT mukdaryny Binance ID-e iberiň. Tegeleklemäň: bölek mukdar tölegi hasabyňyz bilen baglanyşdyrýar. Wagt gutarmanka amal ID-ni giriziň." },
+  binanceTransaction: { ru: "ID операции Binance", tr: "Binance işlem ID’si", en: "Binance transaction ID", tk: "Binance amal ID-si" },
+  binanceCheck: { ru: "Проверить платёж", tr: "Ödemeyi kontrol et", en: "Verify payment", tk: "Tölegi barla" },
+  binanceUnavailable: { ru: "Binance пока недоступен. Используйте другой способ оплаты или напишите в поддержку.", tr: "Binance henüz hazır değil. Diğer ödeme yöntemini kullan veya desteğe yaz.", en: "Binance is not ready yet. Use the other payment method or contact support.", tk: "Binance entek taýýar däl. Başga töleg usulyny ulanyň ýa-da goldawa ýazyň." },
+  binanceMismatch: { ru: "Платёж не найден или данные не совпадают. Проверьте ID, точную сумму USDT и получателя.", tr: "Ödeme bulunamadı veya bilgiler eşleşmiyor. İşlem ID’sini, tam USDT tutarını ve alıcıyı kontrol et.", en: "Payment not found or details do not match. Check the transaction ID, exact USDT amount and recipient.", tk: "Töleg tapylmady ýa-da maglumatlar gabat gelenok. Amal ID-ni, takyk USDT mukdaryny we alyjyny barlaň." },
+  binanceExpired: { ru: "Срок платежа истёк. Напишите в поддержку, если уже отправили деньги.", tr: "Ödeme süresi doldu. Parayı gönderdiysen desteğe yaz.", en: "Payment expired. Contact support if you already sent funds.", tk: "Tölegiň wagty gutardy. Pul iberen bolsaňyz goldawa ýazyň." },
+  binancePaid: { ru: "Платёж подтверждён, баланс пополнен", tr: "Ödeme doğrulandı, bakiye yüklendi", en: "Payment verified, balance credited", tk: "Töleg tassyklandy, balans dolduryldy" },
+
   heroTag: { ru: "Быстрый и приватный VPN", tr: "Hızlı ve gizli VPN", en: "Fast, private VPN", tk: "Çalt we gizlin VPN" },
   heroTitle: { ru: "Интернет без границ.", tr: "Sınırsız internet.", en: "Internet without borders.", tk: "Serhetsiz internet." },
   heroSub: { ru: "80 ГБ в месяц, стабильные серверы и поддержка в Telegram. Оплата в рублях, манатах или криптовалюте.", tr: "Aylık 80 GB, stabil sunucular ve Telegram desteği. Ruble, manat veya kripto ile ödeme.", en: "80 GB per month, stable servers and Telegram support. Pay in rubles, manats or crypto.", tk: "Aýda 80 GB, durnukly serwerler we Telegram goldawy. Rubl, manat ýa-da kripto bilen töleg." },
