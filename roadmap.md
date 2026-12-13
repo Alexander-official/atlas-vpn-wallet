@@ -33,3 +33,6 @@
 - [x] RU/TM panel girişi, 80 GB aylık anahtar oluşturma, 30 gün uzatma ve abonelik bağlantısı gerçek testleri; geçici panel hesapları silindi
 
 - [x] 1/3/6 aylık tarifeleri verilen fiyatlar, 80/240/480 GB toplam kota ve beş konumla ekleme; dört dil/telefon kontrolü ve RU/TM no_reset panel testi geçti
+
+- [x] Satın alma karşılaması, abonelik kartı ve kart içi kurulum yardımını birlikte yenileme
+- [x] Satın alma sonrası deneyimi dört dilde ve telefonda kontrol etme (geçici müşteri, kontrollü ödeme yanıtı; gerçek ödeme yapılmadı)

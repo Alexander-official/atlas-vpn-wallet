@@ -1,7 +1,7 @@
 import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Copy, Plus, WalletCards } from "lucide-react";
+import { ArrowDown, Check, Hourglass, Plus, WalletCards, X } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { BinanceTopup } from "@/components/BinanceTopup";
@@ -10,7 +10,7 @@ import { errKey, useT } from "@/lib/i18n";
 import { useProfile } from "@/lib/auth";
 import { useServerFn } from "@tanstack/react-start";
 import { purchasePlan } from "@/lib/vpn.functions";
-import { ConnectHelp } from "@/components/ConnectHelp";
+import { SubscriptionCard } from "@/components/SubscriptionCard";
 import { notifyEvent } from "@/lib/notify.functions";
 import { currencyForRegion, priceForRegion, useRegion } from "@/lib/region";
 
@@ -30,6 +30,8 @@ function Dashboard() {
   const { data: profile } = useProfile(userId);
   const method = currency;
   const [amount, setAmount] = useState("");
+  const [welcome, setWelcome] = useState<boolean | null>(null);
+  const subscriptionsRef = useRef<HTMLElement>(null);
 
   const { data: subs } = useQuery({
     queryKey: ["subs", userId],
@@ -48,9 +50,11 @@ function Dashboard() {
     mutationFn: async ({ plan, currency }: { plan: string; currency: "rub" | "tmt" }) => {
       const r = await purchase({ data: { planId: plan, currency } });
       if (!r.ok) throw new Error(r.error);
+      return r.provisioned;
     },
-    onSuccess: () => {
-      toast.success(t("bought"));
+    onSuccess: (provisioned) => {
+      setWelcome(provisioned);
+      subscriptionsRef.current?.scrollIntoView({ block: "start" });
       qc.invalidateQueries({ queryKey: ["profile"] });
       qc.invalidateQueries({ queryKey: ["subs"] });
     },
@@ -110,6 +114,26 @@ function Dashboard() {
         </div>
       </div>
 
+      <section id="subscriptions" ref={subscriptionsRef} className="scroll-mt-24">
+        {welcome !== null && (
+          <div role="status" className="relative mb-6 overflow-hidden rounded-[28px] border border-primary/30 bg-primary/10 p-6 sm:p-8">
+            <button type="button" aria-label={t("dismiss")} onClick={() => setWelcome(null)} className="absolute right-3 top-3 rounded-xl p-2 text-muted-foreground hover:bg-secondary"><X className="h-4 w-4" /></button>
+            <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
+              <span className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl border border-primary/25 bg-background/50 text-primary">{welcome ? <Check className="h-8 w-8" /> : <Hourglass className="h-8 w-8" />}</span>
+              <div className="min-w-0 flex-1 pr-5"><p className="font-mono text-[10px] uppercase tracking-[0.18em] text-primary">ShopZara</p><h2 className="mt-2 font-display text-2xl font-bold tracking-tight sm:text-3xl">{t(welcome ? "vpnReady" : "vpnPreparing")}</h2><p className="mt-3 max-w-2xl text-sm leading-6 text-muted-foreground">{t(welcome ? "vpnWelcome" : "vpnPreparingHint")}</p></div>
+            </div>
+            <a href="#subscription-cards" className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-xl bg-background/60 px-4 text-sm font-semibold text-primary hover:bg-background">{t(welcome ? "vpnSetup" : "mySubs")}<ArrowDown className="h-4 w-4" /></a>
+          </div>
+        )}
+        <div className="mb-2 font-mono text-[10px] uppercase tracking-[0.18em] text-primary">ShopZara / VPN</div>
+        <h2 className="mb-6 font-display text-3xl font-bold tracking-tight">{t("mySubs")}</h2>
+        {subs?.length ? (
+          <div id="subscription-cards" className="scroll-mt-24 space-y-5">
+            {subs.map((s, i) => <SubscriptionCard key={s.id} subscription={s} featured={i === 0} />)}
+          </div>
+        ) : <p className="rounded-2xl border border-dashed border-border p-6 text-sm text-muted-foreground">{t("noSubs")}</p>}
+      </section>
+
       <section>
         <div className="mb-2 font-mono text-[10px] uppercase tracking-[0.18em] text-primary">ShopZara / VPN</div>
         <h2 className="mb-6 font-display text-3xl font-bold tracking-tight">{t("plans")}</h2>
@@ -118,32 +142,6 @@ function Dashboard() {
             {t("buy")} · {priceForRegion(p, region ?? "RU")} {currency === "rub" ? "₽" : "TMT"}
           </button>
         )} />
-      </section>
-
-      <section>
-        <div className="mb-2 font-mono text-[10px] uppercase tracking-[0.18em] text-primary">ShopZara / VPN</div>
-        <h2 className="mb-6 font-display text-3xl font-bold tracking-tight">{t("mySubs")}</h2>
-        {subs?.length ? (
-          <div className="space-y-3">
-            {subs.map((s) => (
-              <div key={s.id} className={card}>
-                <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-baseline sm:justify-between">
-                  <div className="font-display text-xl font-bold">{s.plan_title} {s.is_gift && <span className="mr-2 rounded-full bg-primary/10 px-2.5 py-1 align-middle font-mono text-[10px] uppercase text-primary">{t("gift")}</span>}<span className="font-normal text-muted-foreground">· {s.traffic_gb_month} {t("gbTotal")}</span></div>
-                  <div className="rounded-full bg-signal/10 px-3 py-1 font-mono text-xs text-signal">{t("until")} {new Date(s.expires_at).toLocaleDateString()}</div>
-                </div>
-                {s.config ? (
-                  <div className="mt-4 flex gap-2">
-                    <code className="min-w-0 flex-1 truncate rounded-xl border border-border bg-background/50 px-3 py-2.5 font-mono text-xs text-muted-foreground">{s.config}</code>
-                    <button aria-label={t("copy")} onClick={() => { navigator.clipboard.writeText(s.config ?? ""); toast.success(t("copied")); }} className="rounded-xl border border-border bg-secondary/45 px-3 text-sm transition-colors hover:border-primary/40 hover:text-primary"><Copy className="h-4 w-4" /></button>
-                  </div>
-                ) : (
-                  <div className="mt-3 text-sm text-muted-foreground">{t("configPending")}</div>
-                )}
-                {s.config && <ConnectHelp />}
-              </div>
-            ))}
-          </div>
-        ) : <p className="rounded-2xl border border-dashed border-border p-6 text-sm text-muted-foreground">{t("noSubs")}</p>}
       </section>
 
       {!!topups?.length && (

@@ -54,3 +54,5 @@ use the editor.
 - Telegram notifications fan out to deduplicated configured recipients, while command replies go only to the verified caller; never broadcast command responses.
 
 - The legacy traffic_gb_month columns hold full-subscription GB quotas; pass them as trafficGbTotal and provision with no_reset for purchases and both gift paths. Why: quotas are for the entire term, not renewed monthly; retaining column names keeps deployed RPCs compatible.
+
+- SubscriptionCard owns post-purchase display and inline ConnectHelp; subscription-display computes expiry labels only, never live connectivity or remaining traffic. Why: keep presentation consistent without changing provisioning or billing.

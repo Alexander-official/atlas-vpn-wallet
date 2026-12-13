@@ -1,3 +1,5 @@
+import { useState } from "react";
+import { ArrowUpRight, ChevronDown, Download, Layers, Power } from "lucide-react";
 import { useT } from "@/lib/i18n";
 
 const APPS = [
@@ -7,21 +9,38 @@ const APPS = [
   { os: "macOS", name: "Hiddify", url: "https://github.com/hiddify/hiddify-app/releases" },
 ];
 
-export function ConnectHelp() {
+export function ConnectHelp({ defaultOpen = false }: { defaultOpen?: boolean }) {
   const { t } = useT();
+  const [device, setDevice] = useState("Android");
+  const app = APPS.find((a) => a.os === device) ?? APPS[0]!;
   return (
-    <details className="group mt-4 rounded-2xl border border-border bg-secondary/30 px-4 py-3">
-      <summary className="cursor-pointer list-none text-sm font-medium text-primary">{t("guide")} <span className="inline-block transition-transform group-open:rotate-90">›</span></summary>
-      <ol className="mt-3 space-y-1.5 text-sm text-muted-foreground">
-        {(["step1", "step2", "step3"] as const).map((k, i) => <li key={k}><span className="font-mono text-primary">0{i + 1}</span> {t(k)}</li>)}
-      </ol>
-      <div className="my-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+    <details open={defaultOpen} className="group mt-6 border-t border-border pt-5">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-xl py-2 font-semibold focus-visible:outline-2 focus-visible:outline-ring">
+        <span>{t("guide")}</span><ChevronDown className="h-5 w-5 shrink-0 text-primary transition-transform group-open:rotate-180 motion-reduce:transition-none" />
+      </summary>
+      <div className="mt-4">
+        <p className="mb-3 text-xs font-medium text-muted-foreground">{t("vpnChooseDevice")}</p>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" role="group" aria-label={t("vpnChooseDevice")}>
         {APPS.map((a) => (
-          <a key={a.os} href={a.url} target="_blank" rel="noreferrer" className="rounded-lg border border-border px-3 py-2 text-sm hover:border-primary">
-            <div className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">{a.os}</div>
-            <div className="font-medium">{a.name}</div>
-          </a>
+          <button key={a.os} type="button" aria-pressed={device === a.os} onClick={() => setDevice(a.os)} className={`rounded-xl border px-3 py-3 text-left text-sm transition-colors ${device === a.os ? "border-primary/60 bg-primary/10 text-primary" : "border-border bg-secondary/30 text-muted-foreground hover:border-primary/40"}`}>
+            <span className="block font-semibold">{a.os}</span><span className="mt-1 block text-xs">{a.name}</span>
+          </button>
         ))}
+        </div>
+        <ol className="mt-5 grid gap-3 lg:grid-cols-3">
+          {([
+            { icon: Download, title: "vpnInstall", hint: "vpnInstallHint" },
+            { icon: Layers, title: "vpnImport", hint: "vpnImportHint" },
+            { icon: Power, title: "vpnConnect", hint: "vpnConnectHint" },
+          ] as const).map((step, i) => (
+            <li key={step.title} className="rounded-2xl border border-border bg-background/35 p-4">
+              <div className="mb-4 flex items-center justify-between"><step.icon className="h-5 w-5 text-primary" /><span className="font-mono text-xs text-muted-foreground">0{i + 1}</span></div>
+              <h4 className="text-sm font-semibold">{t(step.title)}</h4>
+              <p className="mt-2 text-xs leading-6 text-muted-foreground">{t(step.hint)}</p>
+              {i === 0 && <a href={app.url} target="_blank" rel="noreferrer" className="mt-4 inline-flex min-h-10 items-center gap-2 text-sm font-semibold text-primary hover:underline">{t("vpnInstall")} · {app.name}<ArrowUpRight className="h-4 w-4" /></a>}
+            </li>
+          ))}
+        </ol>
       </div>
     </details>
   );
