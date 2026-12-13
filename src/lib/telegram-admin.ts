@@ -1,7 +1,11 @@
 import { z } from "zod";
 
-export function isAdminTelegramSender(chat: number | undefined, sender: number | undefined, adminId: string | undefined): boolean {
-  return !!adminId && String(chat) === adminId && String(sender) === adminId;
+export function telegramIds(value: string | undefined): string[] {
+  return [...new Set((value ?? "").split(/[\s,;]+/).filter((id) => /^[1-9]\d*$/.test(id)))];
+}
+export function isAdminTelegramSender(chat: number | undefined, sender: number | undefined, adminId: string | undefined, additionalIds?: string): boolean {
+  const allowed = telegramIds([adminId, additionalIds].filter(Boolean).join(","));
+  return chat !== undefined && sender !== undefined && chat === sender && allowed.includes(String(sender));
 }
 const text = z.string().max(2000);
 const translation = z.object({ title: text.optional(), description: text.optional(), badge: text.optional(), countries: text.optional(), features: text.optional() }).strict();

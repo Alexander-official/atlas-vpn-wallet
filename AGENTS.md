@@ -42,7 +42,7 @@ use the editor.
 - Seasonal decoration stays in NewYearDecorations with semantic CSS tokens, pointer-events disabled and reduced-motion support; preserve the existing site setting so visual changes never alter admin controls.
 
 - Plan editor keeps unfinished country/feature rows in per-language state and serializes on save; never serialize blank rows on each keystroke, because adding/editing a row would discard it.
-- Telegram admin commands verify both sender and private chat against the configured admin ID, and all writes use service-only idempotent RPCs; never trust a callback or username alone.
+- Telegram admin commands verify identical sender/private-chat IDs against configured primary/additional admin IDs, and all writes use service-only idempotent RPCs; never trust a callback or username alone.
 - Binance ID transfers use expiring, uniquely-valued USDT intents and exact receiver/amount/time matching; only the service-only completion RPC credits a verified transfer, and Binance Pay is deferred.
 
 - User directory filtering and subscription status calculations live in src/lib/admin-users.ts and are tested; directory queries fetch ordered batches so accounts and subscriptions are not silently truncated.
@@ -50,3 +50,5 @@ use the editor.
 - Admin password changes use authenticated self-service Auth updateUser only after re-verifying the same account with its current password; never use a privileged account reset.
 
 - VPN provisioning only creates after a 404 lookup and requires usable inbounds, successful reset and nonempty subscription; persist errors cannot be reported as provisioning success.
+
+- Telegram notifications fan out to deduplicated configured recipients, while command replies go only to the verified caller; never broadcast command responses.

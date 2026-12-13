@@ -20,9 +20,9 @@ export const checkBinanceTransfer = createServerFn({ method: "POST" }).middlewar
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
       const { error: creditError } = await supabaseAdmin.rpc("complete_binance_payment", { p_id: intent.id, p_transaction: trade.data.transactionId, p_usdt: Number(trade.data.amount), p_receiver: trade.data.receiverInfo.binanceId, p_time: new Date(trade.data.transactionTime).toISOString() });
       if (creditError) return { ok: false as const, reason: "used_or_invalid" };
-      const { notifyAdmin, esc } = await import("./telegram.server");
+      const { notifyAdmin, esc, telegramCredentials } = await import("./telegram.server");
       const { data: p } = await context.supabase.from("profiles").select("username").eq("id", context.userId).single();
-      await notifyAdmin(`✅ <b>Binance ID ödemesi</b>\n${esc(p?.username ?? "?")} · ${intent.local_amount} ${intent.currency === "rub" ? "₽" : "TMT"}\n${intent.expected_usdt} USDT · ${esc(trade.data.transactionId)}`, { token: process.env["TELEGRAM_BOT_TOKEN"], chatId: process.env["TELEGRAM_ADMIN_CHAT_ID"] });
+      await notifyAdmin(`✅ <b>Binance ID ödemesi</b>\n${esc(p?.username ?? "?")} · ${intent.local_amount} ${intent.currency === "rub" ? "₽" : "TMT"}\n${intent.expected_usdt} USDT · ${esc(trade.data.transactionId)}`, telegramCredentials());
       return { ok: true as const };
     } catch { return { ok: false as const, reason: "unavailable" }; }
   });

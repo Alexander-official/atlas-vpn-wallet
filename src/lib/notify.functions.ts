@@ -8,8 +8,8 @@ export const notifyEvent = createServerFn({ method: "POST" })
   .inputValidator((d) => z.object({ kind: z.enum(["topup", "message"]), id: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
-    const { notifyAdmin, esc } = await import("./telegram.server");
-    const telegram = { token: process.env["TELEGRAM_BOT_TOKEN"], chatId: process.env["TELEGRAM_ADMIN_CHAT_ID"] };
+    const { notifyAdmin, esc, telegramCredentials } = await import("./telegram.server");
+    const telegram = telegramCredentials();
     const { data: me } = await supabase.from("profiles").select("username, tg_username").eq("id", userId).single();
     const who = `${esc(me?.username ?? "?")}${me?.tg_username ? ` (@${esc(me.tg_username)})` : ""}`;
     if (data.kind === "topup") {
@@ -29,11 +29,8 @@ export const testTelegramNotification = createServerFn({ method: "POST" })
   .handler(async ({ context }) => {
     const { data: isAdmin, error } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
     if (error || !isAdmin) return { ok: false as const, error: "Bu işlem için yönetici yetkisi gerekli." };
-    const { notifyAdmin } = await import("./telegram.server");
-    return notifyAdmin("✅ <b>ShopZara test bildirimi</b>\nBot bağlantısı çalışıyor.", {
-      token: process.env["TELEGRAM_BOT_TOKEN"],
-      chatId: process.env["TELEGRAM_ADMIN_CHAT_ID"],
-    });
+    const { notifyAdmin, telegramCredentials } = await import("./telegram.server");
+    return notifyAdmin("✅ <b>ShopZara test bildirimi</b>\nBot bağlantısı çalışıyor.", telegramCredentials());
   });
 
 export const activateTelegramBot = createServerFn({ method: "POST" })

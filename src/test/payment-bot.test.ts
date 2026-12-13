@@ -1,12 +1,19 @@
 import { describe, it, expect } from "vitest";
 import { matchesBinanceTransfer } from "@/lib/binance";
-import { botPlanSchema, isAdminTelegramSender } from "@/lib/telegram-admin";
+import { botPlanSchema, isAdminTelegramSender, telegramIds } from "@/lib/telegram-admin";
 describe("Telegram admin access", () => {
   it("accepts only the configured admin in their private chat", () => {
     expect(isAdminTelegramSender(123, 123, "123")).toBe(true);
     expect(isAdminTelegramSender(123, 456, "123")).toBe(false);
     expect(isAdminTelegramSender(-123, 123, "123")).toBe(false);
     expect(isAdminTelegramSender(123, 123, undefined)).toBe(false);
+  });
+  it("allows the additional admin only in their own private chat", () => {
+    expect(isAdminTelegramSender(9274558294, 9274558294, "7230388099", "9274558294")).toBe(true);
+    expect(isAdminTelegramSender(7230388099, 7230388099, "7230388099", "9274558294")).toBe(true);
+    expect(isAdminTelegramSender(9274558294, 7230388099, "7230388099", "9274558294")).toBe(false);
+    expect(isAdminTelegramSender(-9274558294, 9274558294, "7230388099", "9274558294")).toBe(false);
+    expect(telegramIds("7230388099,9274558294,9274558294,bad")).toEqual(["7230388099", "9274558294"]);
   });
   it("rejects fields outside editable plan content", () => {
     expect(botPlanSchema.partial().safeParse({ id: "fake", price_rub: 10 }).success).toBe(false);

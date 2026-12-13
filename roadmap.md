@@ -29,5 +29,5 @@
 - [x] Ayarlar’da mevcut parola doğrulamalı yönetici parola formu; birim ve kontrollü tarayıcı testleri
 - [ ] Gerçek yönetici parola değişimini doğrulama (test hesabı güncellemesi 500 ile reddedildi; gerçek hesapta mevcut parola sahibinde)
 
-- [ ] Bot için 9274558294 ID’sini ekleme (bildirim/yönetici yetkisi yanıtı bekleniyor)
-- [ ] RU/TM panel girişini, anahtar oluşturma/uzatmayı ve abonelik bağlantısını gerçek testle kontrol etme
+- [x] Bot için 9274558294 ID’sini tam yönetici olarak ekleme; iki alıcıya gerçek bildirim ve yerel /start testi
+- [x] RU/TM panel girişi, 80 GB aylık anahtar oluşturma, 30 gün uzatma ve abonelik bağlantısı gerçek testleri; geçici panel hesapları silindi

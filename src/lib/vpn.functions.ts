@@ -15,8 +15,8 @@ export const purchasePlan = createServerFn({ method: "POST" })
       supabase.from("profiles").select("username").eq("id", userId).single(),
     ]);
     if (!plan || !profile) return { ok: true as const, provisioned: false };
-    const { notifyAdmin, esc } = await import("./telegram.server");
-    const telegram = { token: process.env["TELEGRAM_BOT_TOKEN"], chatId: process.env["TELEGRAM_ADMIN_CHAT_ID"] };
+    const { notifyAdmin, esc, telegramCredentials } = await import("./telegram.server");
+    const telegram = telegramCredentials();
     try {
       const { provisionVpn } = await import("./vpn.server");
       const config = await provisionVpn({
@@ -58,8 +58,8 @@ export const giftPlan = createServerFn({ method: "POST" })
       supabase.from("profiles").select("username").eq("id", data.userId).single(),
     ]);
     if (!plan || !profile) return { ok: true as const, provisioned: false };
-    const { notifyAdmin, esc } = await import("./telegram.server");
-    const telegram = { token: process.env["TELEGRAM_BOT_TOKEN"], chatId: process.env["TELEGRAM_ADMIN_CHAT_ID"] };
+    const { notifyAdmin, esc, telegramCredentials } = await import("./telegram.server");
+    const telegram = telegramCredentials();
     const panel = data.currency === "tmt" ? "TM" : "RU";
     try {
       const { provisionVpn } = await import("./vpn.server");

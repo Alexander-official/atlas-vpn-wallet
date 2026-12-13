@@ -30,12 +30,12 @@ export async function handleTelegramUpdate(update: z.infer<typeof telegramUpdate
   const callback = update.callback_query;
   const chat = callback?.message?.chat.id ?? update.message?.chat.id;
   const sender = callback?.from.id ?? update.message?.from?.id;
-  if (!isAdminTelegramSender(chat, sender, credentials.chatId)) return;
+  if (!isAdminTelegramSender(chat, sender, credentials.chatId, credentials.additionalAdminIds)) return;
   if (callback && credentials.token) await telegramApi(credentials.token, "answerCallbackQuery", { callback_query_id: callback.id });
   const raw = callback?.data ?? update.message?.text ?? "/help";
   const [first = "", ...args] = raw.trim().split(/\s+/);
   const command = first.split("@")[0] ?? "";
-  const send = (text: string, markup: unknown = keyboard) => notifyAdmin(text.slice(0, 3900), credentials, markup);
+  const send = (text: string, markup: unknown = keyboard) => notifyAdmin(text.slice(0, 3900), { token: credentials.token, chatId: String(chat) }, markup);
   const { data: roles, error: roleError } = await supabaseAdmin.from("user_roles").select("user_id").eq("role", "admin").order("id").limit(1);
   const adminId = roles?.[0]?.user_id;
   if (roleError || !adminId) { await send("Yönetici hesabı bulunamadı."); return; }
