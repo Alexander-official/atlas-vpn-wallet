@@ -262,7 +262,7 @@ function PlanEditor({ initial, saving, onSave, onCancel }: { initial: Draft; sav
           <div className="font-mono text-xs uppercase tracking-widest text-muted-foreground">Genel</div>
           <label className={field}>Varsayılan başlık (sadece sayı yazarsanız "1 ay" gibi gösterilir)<input className={`${input} mt-1 w-full`} value={d.title} onChange={(e) => set("title", e.target.value)} /></label>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {numIn("duration_days", "Süre (gün)")}{numIn("price_rub", "Fiyat ₽")}{numIn("price_tmt", "Fiyat TMT")}{numIn("traffic_gb_month", "GB / ay")}
+            {numIn("duration_days", "Süre (gün)")}{numIn("price_rub", "Fiyat ₽")}{numIn("price_tmt", "Fiyat TMT")}{numIn("traffic_gb_month", "Toplam trafik (GB)")}
           </div>
           <div className="flex flex-wrap gap-5 text-sm">
             <label className="flex items-center gap-2"><input type="checkbox" checked={d.active} onChange={(e) => set("active", e.target.checked)} /> Sitede göster</label>

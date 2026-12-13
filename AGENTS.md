@@ -52,3 +52,5 @@ use the editor.
 - VPN provisioning only creates after a 404 lookup and requires usable inbounds, successful reset and nonempty subscription; persist errors cannot be reported as provisioning success.
 
 - Telegram notifications fan out to deduplicated configured recipients, while command replies go only to the verified caller; never broadcast command responses.
+
+- The legacy traffic_gb_month columns hold full-subscription GB quotas; pass them as trafficGbTotal and provision with no_reset for purchases and both gift paths. Why: quotas are for the entire term, not renewed monthly; retaining column names keeps deployed RPCs compatible.

@@ -23,7 +23,7 @@ export const purchasePlan = createServerFn({ method: "POST" })
         panel: data.currency === "tmt" ? "TM" : "RU",
         panelUsername: `web_${profile.username}`,
         days: plan.duration_days,
-        trafficGbMonth: plan.traffic_gb_month,
+        trafficGbTotal: plan.traffic_gb_month,
         note: `site user ${userId}`,
       });
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -67,7 +67,7 @@ export const giftPlan = createServerFn({ method: "POST" })
         panel,
         panelUsername: `web_${profile.username}`,
         days: plan.duration_days,
-        trafficGbMonth: plan.traffic_gb_month,
+        trafficGbTotal: plan.traffic_gb_month,
         note: `site gift for ${data.userId}`,
       });
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");

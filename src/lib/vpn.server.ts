@@ -25,11 +25,11 @@ async function token(panel: PanelId) {
 }
 
 /** Creates or extends the panel user; returns the subscription link. */
-export async function provisionVpn(opts: { panel: PanelId; panelUsername: string; days: number; trafficGbMonth: number; note: string }) {
+export async function provisionVpn(opts: { panel: PanelId; panelUsername: string; days: number; trafficGbTotal: number; note: string }) {
   const { url, headers } = await token(opts.panel);
   const now = Math.floor(Date.now() / 1000);
   const addSec = opts.days * 86400;
-  const dataLimit = opts.trafficGbMonth * 1024 ** 3;
+  const dataLimit = opts.trafficGbTotal * 1024 ** 3;
   const name = encodeURIComponent(opts.panelUsername);
 
   const existing = await fetch(`${url}/api/user/${name}`, { headers });
@@ -40,7 +40,7 @@ export async function provisionVpn(opts: { panel: PanelId; panelUsername: string
     const res = await fetch(`${url}/api/user/${name}`, {
       method: "PUT",
       headers,
-      body: JSON.stringify({ expire: base + addSec, data_limit: dataLimit, data_limit_reset_strategy: "month", status: "active" }),
+      body: JSON.stringify({ expire: base + addSec, data_limit: dataLimit, data_limit_reset_strategy: "no_reset", status: "active" }),
     });
     if (!res.ok) throw new Error(`Panel modify failed [${res.status}]: ${await res.text()}`);
     user = (await res.json()) as PanelUser;
@@ -61,7 +61,7 @@ export async function provisionVpn(opts: { panel: PanelId; panelUsername: string
         proxies,
         expire: now + addSec,
         data_limit: dataLimit,
-        data_limit_reset_strategy: "month",
+        data_limit_reset_strategy: "no_reset",
         status: "active",
         note: opts.note,
       }),

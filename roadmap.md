@@ -32,4 +32,4 @@
 - [x] Bot için 9274558294 ID’sini tam yönetici olarak ekleme; iki alıcıya gerçek bildirim ve yerel /start testi
 - [x] RU/TM panel girişi, 80 GB aylık anahtar oluşturma, 30 gün uzatma ve abonelik bağlantısı gerçek testleri; geçici panel hesapları silindi
 
-- [ ] 1/3/6 aylık tarifeleri belirtilen fiyatlar ve DE/NL/FR/Los Angeles/TR konumlarıyla ekleme; 80/240/480 GB kota türü sahibinin cevabını bekliyor
+- [x] 1/3/6 aylık tarifeleri verilen fiyatlar, 80/240/480 GB toplam kota ve beş konumla ekleme; dört dil/telefon kontrolü ve RU/TM no_reset panel testi geçti

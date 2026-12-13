@@ -128,7 +128,7 @@ function Dashboard() {
             {subs.map((s) => (
               <div key={s.id} className={card}>
                 <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-baseline sm:justify-between">
-                  <div className="font-display text-xl font-bold">{s.plan_title} {s.is_gift && <span className="mr-2 rounded-full bg-primary/10 px-2.5 py-1 align-middle font-mono text-[10px] uppercase text-primary">{t("gift")}</span>}<span className="font-normal text-muted-foreground">· {s.traffic_gb_month} {t("gbMonth")}</span></div>
+                  <div className="font-display text-xl font-bold">{s.plan_title} {s.is_gift && <span className="mr-2 rounded-full bg-primary/10 px-2.5 py-1 align-middle font-mono text-[10px] uppercase text-primary">{t("gift")}</span>}<span className="font-normal text-muted-foreground">· {s.traffic_gb_month} {t("gbTotal")}</span></div>
                   <div className="rounded-full bg-signal/10 px-3 py-1 font-mono text-xs text-signal">{t("until")} {new Date(s.expires_at).toLocaleDateString()}</div>
                 </div>
                 {s.config ? (

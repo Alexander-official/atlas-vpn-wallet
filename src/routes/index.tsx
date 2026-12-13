@@ -9,9 +9,9 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "ShopZara — fast, private VPN" },
-      { name: "description", content: "VPN plans from 199₽ / 150 TMT a month. 80 GB monthly, Telegram support." },
+      { name: "description", content: "VPN plans from 199₽ / 150 TMT a month. 80 / 240 / 480 GB total traffic for 1 / 3 / 6 months, with no monthly reset. Telegram support." },
       { property: "og:title", content: "ShopZara — fast, private VPN" },
-      { property: "og:description", content: "VPN plans from 199₽ / 150 TMT a month. 80 GB monthly, Telegram support." },
+      { property: "og:description", content: "VPN plans from 199₽ / 150 TMT a month. 80 / 240 / 480 GB total traffic for 1 / 3 / 6 months, with no monthly reset. Telegram support." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

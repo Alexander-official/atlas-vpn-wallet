@@ -106,7 +106,7 @@ export function PlansGrid({ renderAction, trialUsed }: { renderAction: (p: Plan)
               </div>
             </div>
             <ul className="relative mt-6 space-y-2.5 border-t border-border pt-5 text-sm">
-              <li className="flex items-center gap-2.5"><span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-primary/10" style={{ color: accent }}><Check className="h-3 w-3" /></span>{p.traffic_gb_month} {t("gbMonth")}</li>
+              <li className="flex items-center gap-2.5"><span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-primary/10" style={{ color: accent }}><Check className="h-3 w-3" /></span>{p.traffic_gb_month} {t("gbTotal")}</li>
               {feats.map((f) => <li key={f} className="flex items-center gap-2.5"><span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-primary/10" style={{ color: accent }}><Check className="h-3 w-3" /></span><span className="min-w-0">{f}</span></li>)}
             </ul>
             {countries.length > 0 && (

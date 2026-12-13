@@ -120,7 +120,7 @@ export async function handleTelegramUpdate(update: z.infer<typeof telegramUpdate
         if (p && plan) {
           try {
             const { provisionVpn } = await import("./vpn.server");
-            const config = await provisionVpn({ panel: sub.currency === "tmt" ? "TM" : "RU", panelUsername: `web_${p.username}`, days: plan.duration_days, trafficGbMonth: plan.traffic_gb_month, note: `Telegram gift ${sid}` });
+            const config = await provisionVpn({ panel: sub.currency === "tmt" ? "TM" : "RU", panelUsername: `web_${p.username}`, days: plan.duration_days, trafficGbTotal: plan.traffic_gb_month, note: `Telegram gift ${sid}` });
             const { error: saveError } = await supabaseAdmin.from("subscriptions").update({ config }).eq("id", sid);
             if (saveError) throw saveError;
           } catch { await send("Hediye kaydedildi; panel anahtarı oluşturulamadı. Sitedeki aboneliğe anahtarı elle ekleyin."); return; }
