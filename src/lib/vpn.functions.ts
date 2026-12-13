@@ -27,7 +27,8 @@ export const purchasePlan = createServerFn({ method: "POST" })
         note: `site user ${userId}`,
       });
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-      await supabaseAdmin.from("subscriptions").update({ config }).eq("id", subId);
+      const { error: updateError } = await supabaseAdmin.from("subscriptions").update({ config }).eq("id", subId);
+      if (updateError) throw updateError;
       await notifyAdmin(`🛒 <b>Satış</b> — ${esc(profile.username)}\n${plan.duration_days} gün · ${data.currency === "tmt" ? "TMT" : "₽"}\n✅ VPN otomatik açıldı`, telegram);
       return { ok: true as const, provisioned: true };
     } catch (e) {

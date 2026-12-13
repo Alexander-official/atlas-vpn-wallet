@@ -48,3 +48,5 @@ use the editor.
 - User directory filtering and subscription status calculations live in src/lib/admin-users.ts and are tested; directory queries fetch ordered batches so accounts and subscriptions are not silently truncated.
 
 - Admin password changes use authenticated self-service Auth updateUser only after re-verifying the same account with its current password; never use a privileged account reset.
+
+- VPN provisioning only creates after a 404 lookup and requires usable inbounds, successful reset and nonempty subscription; persist errors cannot be reported as provisioning success.

@@ -28,3 +28,6 @@
 - [x] Kullanıcı detayında manuel/Binance ödeme geçmişi ve doğrudan destek sohbeti
 - [x] Ayarlar’da mevcut parola doğrulamalı yönetici parola formu; birim ve kontrollü tarayıcı testleri
 - [ ] Gerçek yönetici parola değişimini doğrulama (test hesabı güncellemesi 500 ile reddedildi; gerçek hesapta mevcut parola sahibinde)
+
+- [ ] Bot için 9274558294 ID’sini ekleme (bildirim/yönetici yetkisi yanıtı bekleniyor)
+- [ ] RU/TM panel girişini, anahtar oluşturma/uzatmayı ve abonelik bağlantısını gerçek testle kontrol etme

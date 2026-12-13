@@ -20,6 +20,7 @@ async function token(panel: PanelId) {
   });
   if (!res.ok) throw new Error(`Panel login failed [${res.status}]: ${await res.text()}`);
   const j = (await res.json()) as { access_token: string };
+  if (!j.access_token) throw new Error("Panel login returned no token");
   return { url: c.url, headers: { Authorization: `Bearer ${j.access_token}`, "Content-Type": "application/json" } };
 }
 
@@ -43,11 +44,15 @@ export async function provisionVpn(opts: { panel: PanelId; panelUsername: string
     });
     if (!res.ok) throw new Error(`Panel modify failed [${res.status}]: ${await res.text()}`);
     user = (await res.json()) as PanelUser;
-    await fetch(`${url}/api/user/${name}/reset`, { method: "POST", headers });
+    const reset = await fetch(`${url}/api/user/${name}/reset`, { method: "POST", headers });
+    if (!reset.ok) throw new Error(`Panel reset failed [${reset.status}]`);
   } else {
+    if (existing.status !== 404) throw new Error(`Panel user lookup failed [${existing.status}]`);
     const ib = await fetch(`${url}/api/inbounds`, { headers });
-    const inbounds = ib.ok ? ((await ib.json()) as Record<string, unknown>) : { vless: [] };
-    const proxies = Object.fromEntries(Object.keys(inbounds).map((p) => [p, {}]));
+    if (!ib.ok) throw new Error(`Panel inbounds failed [${ib.status}]`);
+    const inbounds = (await ib.json()) as Record<string, unknown>;
+    const proxies = Object.fromEntries(Object.entries(inbounds).filter(([, rows]) => Array.isArray(rows) && rows.length > 0).map(([p]) => [p, {}]));
+    if (!Object.keys(proxies).length) throw new Error("Panel has no usable inbounds");
     const res = await fetch(`${url}/api/user`, {
       method: "POST",
       headers,
@@ -65,6 +70,7 @@ export async function provisionVpn(opts: { panel: PanelId; panelUsername: string
     user = (await res.json()) as PanelUser;
   }
   let sub = user.subscription_url || user.links?.[0] || "";
+  if (!sub) throw new Error("Panel returned no subscription link");
   if (sub.startsWith("/")) sub = `${url}${sub}`;
   return sub;
 }
