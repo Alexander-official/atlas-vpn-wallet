@@ -80,17 +80,17 @@ export function Chat({ threadUserId, meId, header, footer }: { threadUserId: str
   });
 
   return (
-    <div className="glass-card flex h-[65dvh] min-h-[420px] flex-col overflow-hidden rounded-[24px] sm:h-[70vh] sm:rounded-[28px]">
-      <div className="border-b border-border px-4 py-3">{header}</div>
+    <div className="glass-card flex h-[68dvh] min-h-[400px] flex-col overflow-hidden rounded-[24px] sm:h-[70vh] sm:rounded-[28px]">
+      <div className="shrink-0 border-b border-border px-3 py-3 sm:px-4">{header}</div>
       {footer}
-      <div className="flex-1 space-y-2 overflow-y-auto p-4">
+      <div className="min-h-0 flex-1 space-y-2 overflow-y-auto overscroll-contain p-3 sm:p-4">
         {(msgs ?? []).map((m) => {
           const mine = threadUserId === meId ? m.sender_id === meId : m.sender_id !== threadUserId;
           return (
             <div key={m.id} className={`flex ${mine ? "justify-end" : "justify-start"}`}>
-              <div className={`max-w-[88%] space-y-1 rounded-2xl px-3 py-2 sm:max-w-[80%] ${mine ? "bg-primary text-primary-foreground" : "bg-secondary"}`}>
+              <div className={`max-w-[86%] space-y-1 rounded-2xl px-3.5 py-2.5 text-sm leading-6 sm:max-w-[80%] sm:text-base ${mine ? "bg-primary text-primary-foreground" : "bg-secondary"}`}>
                 {m.image_path && <ChatImage path={m.image_path} />}
-                {m.body && <div className="whitespace-pre-wrap break-words">{m.body}</div>}
+                {m.body && <div className="whitespace-pre-wrap break-words [overflow-wrap:anywhere]">{m.body}</div>}
                 <div className="text-right font-mono text-[10px] opacity-60">{new Date(m.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</div>
               </div>
             </div>
@@ -103,16 +103,16 @@ export function Chat({ threadUserId, meId, header, footer }: { threadUserId: str
           e.preventDefault();
           if (text.trim()) send.mutate({ body: text.trim() });
         }}
-        className="flex items-center gap-2 border-t border-border p-3"
+        className="flex shrink-0 items-center gap-2 border-t border-border bg-card/70 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-xl"
       >
         <input ref={fileRef} type="file" accept="image/*" hidden onChange={(e) => {
           const f = e.target.files?.[0];
           if (f) send.mutate({ file: f });
           e.target.value = "";
         }} />
-        <button type="button" aria-label="Photo" onClick={() => fileRef.current?.click()} className="shrink-0 rounded-full p-2 text-muted-foreground hover:text-foreground"><ImagePlus className="h-5 w-5" /></button>
-        <input value={text} onChange={(e) => setText(e.target.value)} placeholder={t("typeMessage")} className="min-w-0 flex-1 rounded-full border border-input bg-background px-4 py-2 outline-hidden focus:border-primary" />
-        <button disabled={send.isPending} aria-label={t("send")} className="shrink-0 rounded-full bg-primary p-2.5 text-primary-foreground disabled:opacity-50"><Send className="h-4 w-4" /></button>
+        <button type="button" aria-label="Photo" onClick={() => fileRef.current?.click()} className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"><ImagePlus className="h-5 w-5" /></button>
+        <input value={text} onChange={(e) => setText(e.target.value)} placeholder={t("typeMessage")} enterKeyHint="send" className="min-h-11 min-w-0 flex-1 rounded-full border border-input bg-background px-4 py-2 text-base outline-hidden focus:border-primary sm:text-sm" />
+        <button type="submit" disabled={send.isPending} aria-label={t("send")} className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground disabled:opacity-50"><Send className="h-4 w-4" /></button>
       </form>
     </div>
   );

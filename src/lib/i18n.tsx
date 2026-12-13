@@ -40,6 +40,7 @@ const dict = {
   badLogin: { ru: "Неверное имя или пароль", tr: "Kullanıcı adı veya şifre hatalı", en: "Wrong username or password", tk: "Ady ýa-da açar sözi nädogry" },
   taken: { ru: "Имя занято", tr: "Bu kullanıcı adı alınmış", en: "Username taken", tk: "Bu at eýýäm bar" },
   dashboard: { ru: "Кабинет", tr: "Panel", en: "Dashboard", tk: "Kabinet" },
+  backToDashboard: { ru: "Назад в кабинет", tr: "Panele geri dön", en: "Back to dashboard", tk: "Kabinete yza dolan" },
   support: { ru: "Поддержка", tr: "Destek", en: "Support", tk: "Goldaw" },
   admin: { ru: "Админ", tr: "Admin", en: "Admin", tk: "Admin" },
   balance: { ru: "Баланс", tr: "Bakiye", en: "Balance", tk: "Balans" },

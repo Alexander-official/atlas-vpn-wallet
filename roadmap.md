@@ -36,3 +36,4 @@
 
 - [x] Satın alma karşılaması, abonelik kartı ve kart içi kurulum yardımını birlikte yenileme
 - [x] Satın alma sonrası deneyimi dört dilde ve telefonda kontrol etme (geçici müşteri, kontrollü ödeme yanıtı; gerçek ödeme yapılmadı)
+- [x] Destek sohbetine belirgin geri düğmesi ve daha rahat telefon düzeni ekleme; 390/320 px gerçek müşteri oturumu testi geçti

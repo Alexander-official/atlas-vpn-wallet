@@ -1,5 +1,6 @@
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
+import { ArrowLeft } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Chat, PresenceLabel } from "@/components/Chat";
 import { useT } from "@/lib/i18n";
@@ -20,11 +21,19 @@ function SupportPage() {
     queryFn: async () => (await supabase.rpc("support_last_seen")).data ?? null,
   });
   return (
-    <main className="mx-auto max-w-3xl px-3 py-6 sm:px-4 sm:py-10">
-      <div className="mb-2 font-mono text-[10px] uppercase tracking-[0.18em] text-primary">ShopZara / DM</div>
-      <h1 className="mb-6 font-display text-4xl font-bold tracking-tight">{t("support")}</h1>
+    <main className="mx-auto max-w-3xl px-3 py-4 sm:px-4 sm:py-10">
+      <div className="mb-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-primary">ShopZara / DM</div>
+      <h1 className="mb-4 font-display text-3xl font-bold tracking-tight sm:mb-6 sm:text-4xl">{t("support")}</h1>
       <Chat threadUserId={userId} meId={userId} header={
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2.5">
+          <Link
+            to="/dashboard"
+            aria-label={t("backToDashboard")}
+            title={t("backToDashboard")}
+            className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-border bg-secondary/60 text-muted-foreground transition-colors hover:border-primary/40 hover:bg-primary/10 hover:text-primary"
+          >
+            <ArrowLeft className="h-5 w-5" />
+          </Link>
           <PresenceLabel lastSeen={lastSeen} name="ShopZara · Support" />
         </div>
       } />
