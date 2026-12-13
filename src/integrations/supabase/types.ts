@@ -229,6 +229,25 @@ export type Database = {
           },
         ]
       }
+      telegram_admin_updates: {
+        Row: {
+          created_at: string
+          result: NonNullable<Json>
+          update_id: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          result: NonNullable<Json>
+          update_id: number
+        }
+        Update: {
+          created_at?: string
+          result?: NonNullable<Json>
+          update_id?: number
+        }
+        Relationships: []
+      }
       topups: {
         Row: {
           admin_note: string | null
@@ -313,6 +332,15 @@ export type Database = {
         Returns: boolean
       }
       support_last_seen: { Args: Record<PropertyKey, never>; Returns: string }
+      telegram_admin_action: {
+        Args: {
+          p_action: string
+          p_admin: string
+          p_data: Json
+          p_update: number
+        }
+        Returns: Json
+      }
     }
     Enums: {
       app_role: "admin" | "user"

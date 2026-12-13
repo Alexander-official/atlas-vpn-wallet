@@ -17,3 +17,7 @@
 - [x] Rusya'da whitelist, yalnız Türkmenistan'da ek lossless satırı gösterme
 - [x] Telefon görünümünü tarifeler, hesap ve destek ekranlarında iyileştirme
 - [x] Yönetici kullanıcı listesini login, durum ve abonelik bilgileriyle düzenleme
+
+- [ ] Tarife düzenleyicide ülke/satır düğmeleri ve dil ayrımı
+- [ ] Telegram botunda ödeme, destek, kullanıcı ve tarife yönetimi
+- [ ] Binance ID transferi ve Binance Pay (hesap bağlantısı ve kur bilgisi bekleniyor)

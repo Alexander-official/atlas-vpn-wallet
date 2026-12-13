@@ -12,6 +12,7 @@ import type { Tables } from "@/integrations/supabase/types";
 import type { Lang } from "@/lib/i18n";
 import type { PlanTr, TrField } from "@/components/Plans";
 import { NEW_YEAR_QUERY_KEY, useNewYearSetting } from "@/components/NewYear";
+import { parseCountries, serializeCountries, editorText, type CountryRow } from "@/lib/plan-editor";
 import { testTelegramNotification } from "@/lib/notify.functions";
 
 export const Route = createFileRoute("/_authenticated/admin")({
@@ -153,25 +154,12 @@ const emptyPlan: Draft = { title: "", duration_days: 30, price_rub: 0, price_tmt
 const COLORS = ["", "#e8592a", "#16a34a", "#2563eb", "#9333ea", "#db2777", "#ca8a04", "#0f172a"];
 const LANG_TABS: { id: Lang; label: string }[] = [{ id: "ru", label: "🇷🇺 Rusça" }, { id: "tr", label: "🇹🇷 Türkçe" }, { id: "en", label: "🇬🇧 İngilizce" }, { id: "tk", label: "🇹🇲 Türkmence" }];
 const FLAG_OPTIONS = ["🌐", "🇷🇺", "🇹🇲", "🇹🇷", "🇬🇧", "🇺🇸", "🇩🇪", "🇳🇱", "🇫🇷", "🇮🇹", "🇪🇸", "🇰🇿", "🇺🇿", "🇺🇦", "🇦🇪", "🇨🇳"];
-type CountryRow = { flag: string; name: string };
-
-function parseCountries(value: string): CountryRow[] {
-  return value.split(",").map((x) => x.trim()).filter(Boolean).map((x) => {
-    const match = x.match(/^(\S+)\s+(.+)$/);
-    return match ? { flag: match[1] ?? "🌐", name: match[2] ?? "" } : { flag: "🌐", name: x };
-  });
-}
-
-function serializeCountries(rows: CountryRow[]) {
-  return rows.map((r) => `${r.flag} ${r.name.trim()}`.trim()).filter((x) => x !== "🌐").join(", ");
-}
-
 function PlansAdmin() {
   const qc = useQueryClient();
   const [editing, setEditing] = useState<Draft | null>(null);
   const { data } = useQuery({
     queryKey: ["adminPlans"],
-    queryFn: async () => (await supabase.from("plans").select("*").order("sort")).data ?? [],
+    queryFn: async () => { const { data, error } = await supabase.from("plans").select("*").order("sort"); if (error) throw error; return data ?? []; },
   });
   const list = data ?? [];
   const refresh = () => { qc.invalidateQueries({ queryKey: ["adminPlans"] }); qc.invalidateQueries({ queryKey: ["plans"] }); };
@@ -213,11 +201,11 @@ function PlansAdmin() {
             <button className="flex min-w-0 flex-1 items-center gap-3 text-left" onClick={() => setEditing(p)}>
               <span className="h-8 w-1.5 shrink-0 rounded-full" style={{ background: p.color || "var(--primary)" }} />
               <span className="min-w-0">
-                <span className="block truncate font-semibold">{p.title || "—"} {p.is_trial && <span className="ml-1 rounded-full bg-secondary px-2 text-xs">deneme</span>} {p.badge && <span className="ml-1 rounded-full border border-border px-2 text-xs">{p.badge}</span>}</span>
+                <span className="block truncate font-semibold">{editorText(p, "tr", "title") || `${p.duration_days} gün`} {p.is_trial && <span className="ml-1 rounded-full bg-secondary px-2 text-xs">deneme</span>} {editorText(p, "tr", "badge") && <span className="ml-1 rounded-full border border-border px-2 text-xs">{editorText(p, "tr", "badge")}</span>}</span>
                 <span className="block font-mono text-xs text-muted-foreground">{p.duration_days} gün · {Number(p.price_rub)}₽ / {Number(p.price_tmt)} TMT · {p.traffic_gb_month} GB</span>
               </span>
             </button>
-            <div className="flex shrink-0 items-center gap-1">
+            <div className="col-span-2 flex flex-wrap shrink-0 items-center gap-2 sm:col-span-1">
               <label className="mr-2 flex items-center gap-1 text-xs"><input type="checkbox" checked={p.active} onChange={(e) => patch.mutate({ id: p.id, values: { active: e.target.checked } })} /> Aktif</label>
               <button aria-label="Yukarı" disabled={i === 0} className="rounded-full border border-border px-2 py-1 text-xs disabled:opacity-30" onClick={() => move(i, -1)}>↑</button>
               <button aria-label="Aşağı" disabled={i === list.length - 1} className="rounded-full border border-border px-2 py-1 text-xs disabled:opacity-30" onClick={() => move(i, 1)}>↓</button>
@@ -234,9 +222,15 @@ function PlansAdmin() {
 
 function PlanEditor({ initial, saving, onSave, onCancel }: { initial: Draft; saving: boolean; onSave: (d: Draft) => void; onCancel: () => void }) {
   const [d, setD] = useState<Draft>(initial);
-  const [lang, setLang] = useState<Lang>("ru");
+  const [lang, setLang] = useState<Lang>("tr");
   const tr = (d.translations && typeof d.translations === "object" && !Array.isArray(d.translations) ? d.translations : {}) as PlanTr;
   const cur = tr[lang] ?? {};
+  const [countriesByLang, setCountriesByLang] = useState<Partial<Record<Lang, CountryRow[]>>>(() => Object.fromEntries(LANG_TABS.map(({ id }) => [id, parseCountries(editorText(initial, id, "countries"))])));
+  const [featuresByLang, setFeaturesByLang] = useState<Partial<Record<Lang, string[]>>>(() => Object.fromEntries(LANG_TABS.map(({ id }) => [id, editorText(initial, id, "features").split("\n").filter(Boolean)])));
+  const saveDraft = () => {
+    const translations = Object.fromEntries(LANG_TABS.map(({ id }) => [id, { ...tr[id], countries: serializeCountries(countriesByLang[id] ?? []), features: (featuresByLang[id] ?? []).map((x) => x.trim()).filter(Boolean).join("\n") }]));
+    onSave({ ...d, translations });
+  };
   const setTr = (f: TrField, v: string) => setD({ ...d, translations: { ...tr, [lang]: { ...cur, [f]: v } } });
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => setD({ ...d, [k]: v });
   const field = "block text-xs font-medium text-muted-foreground";
@@ -244,11 +238,11 @@ function PlanEditor({ initial, saving, onSave, onCancel }: { initial: Draft; sav
     <label className={field}>{label}<input type="number" min={0} className={`${input} mt-1 w-full`} value={String(d[k])} onChange={(e) => set(k, Number(e.target.value))} /></label>
   );
   const accent = d.color || "var(--primary)";
-  const pv = (f: TrField) => cur[f]?.trim() || d[f];
-  const featureRows = (cur.features ?? "").split("\n");
-  const countryRows = parseCountries(cur.countries ?? "");
-  const setFeatures = (rows: string[]) => setTr("features", rows.join("\n"));
-  const setCountries = (rows: CountryRow[]) => setTr("countries", serializeCountries(rows));
+  const featureRows = featuresByLang[lang] ?? [];
+  const countryRows = countriesByLang[lang] ?? [];
+  const pv = (f: TrField) => f === "countries" ? serializeCountries(countryRows) : f === "features" ? featureRows.join("\n") : editorText(d, lang, f);
+  const setFeatures = (rows: string[]) => setFeaturesByLang((prev) => ({ ...prev, [lang]: rows }));
+  const setCountries = (rows: CountryRow[]) => setCountriesByLang((prev) => ({ ...prev, [lang]: rows }));
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
       <div className="space-y-6">
@@ -284,11 +278,11 @@ function PlanEditor({ initial, saving, onSave, onCancel }: { initial: Draft; sav
               return <button key={l.id} onClick={() => setLang(l.id)} className={`rounded-full border px-3 py-1 text-sm ${lang === l.id ? "border-primary bg-primary text-primary-foreground" : "border-border"}`}>{l.label}{filled ? " ●" : ""}</button>;
             })}
           </div>
-          <p className="text-xs text-muted-foreground">Boş bırakılan alanlarda varsayılan metin gösterilir: {d.title || "—"}</p>
-          <label className={field}>Başlık<input className={`${input} mt-1 w-full`} value={cur.title ?? ""} onChange={(e) => setTr("title", e.target.value)} placeholder={d.title} /></label>
+          <p className="text-xs text-muted-foreground">Şu anda {LANG_TABS.find((l) => l.id === lang)?.label} metinlerini düzenliyorsunuz. Diğer diller ayrı saklanır; boş alanlar önizlemede başka dilden doldurulmaz.</p>
+          <label className={field}>Başlık<input className={`${input} mt-1 w-full`} value={editorText(d, lang, "title")} onChange={(e) => setTr("title", e.target.value)} placeholder="Bu dilde tarife başlığı" /></label>
           <div className="grid gap-3 sm:grid-cols-[1fr_180px]">
-            <label className={field}>Kısa açıklama<input className={`${input} mt-1 w-full`} value={cur.description ?? ""} onChange={(e) => setTr("description", e.target.value)} placeholder={d.description} /></label>
-            <label className={field}>Rozet<input className={`${input} mt-1 w-full`} value={cur.badge ?? ""} onChange={(e) => setTr("badge", e.target.value)} placeholder={d.badge || "Popüler"} /></label>
+            <label className={field}>Kısa açıklama<input className={`${input} mt-1 w-full`} value={editorText(d, lang, "description")} onChange={(e) => setTr("description", e.target.value)} placeholder="Bu dilde kısa açıklama" /></label>
+            <label className={field}>Rozet<input className={`${input} mt-1 w-full`} value={editorText(d, lang, "badge")} onChange={(e) => setTr("badge", e.target.value)} placeholder="Bu dilde rozet" /></label>
           </div>
           <div>
             <div className="mb-2 flex items-center justify-between gap-3">
@@ -327,7 +321,7 @@ function PlanEditor({ initial, saving, onSave, onCancel }: { initial: Draft; sav
           </div>
         </section>
         <div className="flex gap-2">
-          <button disabled={saving || !d.title.trim()} className={btn} onClick={() => onSave(d)}>{d.id ? "Kaydet" : "Tarifeyi ekle"}</button>
+          <button disabled={saving || !d.title.trim()} className={btn} onClick={saveDraft}>{d.id ? "Kaydet" : "Tarifeyi ekle"}</button>
           <button className="rounded-full border border-border px-4 py-1.5 text-sm" onClick={onCancel}>Vazgeç</button>
         </div>
       </div>
@@ -490,7 +484,7 @@ function GiftVpn({ userId }: { userId: string }) {
   const [currency, setCurrency] = useState<"rub" | "tmt">("rub");
   const { data: plans } = useQuery({
     queryKey: ["adminPlans"],
-    queryFn: async () => (await supabase.from("plans").select("*").order("sort")).data ?? [],
+    queryFn: async () => { const { data, error } = await supabase.from("plans").select("*").order("sort"); if (error) throw error; return data ?? []; },
   });
   const selected = planId || plans?.[0]?.id || "";
   const m = useMutation({
