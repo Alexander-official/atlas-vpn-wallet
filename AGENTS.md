@@ -46,3 +46,5 @@ use the editor.
 - Binance ID transfers use expiring, uniquely-valued USDT intents and exact receiver/amount/time matching; only the service-only completion RPC credits a verified transfer, and Binance Pay is deferred.
 
 - User directory filtering and subscription status calculations live in src/lib/admin-users.ts and are tested; directory queries fetch ordered batches so accounts and subscriptions are not silently truncated.
+
+- Admin password changes use authenticated self-service Auth updateUser only after re-verifying the same account with its current password; never use a privileged account reset.

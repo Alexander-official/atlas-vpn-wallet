@@ -15,6 +15,7 @@ import type { Lang } from "@/lib/i18n";
 import type { PlanTr, TrField } from "@/components/Plans";
 import { NEW_YEAR_QUERY_KEY, useNewYearSetting } from "@/components/NewYear";
 import { parseCountries, serializeCountries, editorText, type CountryRow } from "@/lib/plan-editor";
+import { AdminPassword } from "@/components/AdminPassword";
 import { BinanceAdmin } from "@/components/BinanceAdmin";
 import { activateTelegramBot, testTelegramNotification } from "@/lib/notify.functions";
 
@@ -412,6 +413,7 @@ function SiteSettings() {
         <button disabled={botActivation.isPending} onClick={() => botActivation.mutate()} className="mt-3 rounded-xl border border-border px-4 py-2.5 text-sm disabled:opacity-50">Yönetim botunu etkinleştir</button>
         <p className="mt-3 text-xs leading-5 text-muted-foreground">Botta /start: ödeme onayı, kullanıcı bakiyesi, destek yanıtı, VPN hediyesi ve tarife komutları. Yalnız kayıtlı yönetici Telegram hesabı işlem yapabilir.</p>
       </div>
+      <AdminPassword />
       <BinanceAdmin />
     </section>
   );

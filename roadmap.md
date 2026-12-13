@@ -26,3 +26,5 @@
 
 - [x] Kullanıcı listesinde özetler, durum filtreleri, sıralama ve sayfalama; masaüstü/telefon kontrolü
 - [x] Kullanıcı detayında manuel/Binance ödeme geçmişi ve doğrudan destek sohbeti
+- [x] Ayarlar’da mevcut parola doğrulamalı yönetici parola formu; birim ve kontrollü tarayıcı testleri
+- [ ] Gerçek yönetici parola değişimini doğrulama (test hesabı güncellemesi 500 ile reddedildi; gerçek hesapta mevcut parola sahibinde)
