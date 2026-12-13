@@ -11,6 +11,20 @@ function cfg(panel: PanelId) {
   return { url, username, password };
 }
 
+/** Every inbound tag per protocol, so the user gets all hosts the panel offers. */
+async function allInbounds(url: string, headers: Record<string, string>) {
+  const ib = await fetch(`${url}/api/inbounds`, { headers });
+  if (!ib.ok) throw new Error(`Panel inbounds failed [${ib.status}]`);
+  const raw = (await ib.json()) as Record<string, unknown>;
+  const inbounds: Record<string, string[]> = {};
+  for (const [p, rows] of Object.entries(raw)) {
+    const tags = Array.isArray(rows) ? rows.map((r) => (r as { tag?: string })?.tag).filter((t): t is string => !!t) : [];
+    if (tags.length) inbounds[p] = tags;
+  }
+  if (!Object.keys(inbounds).length) throw new Error("Panel has no usable inbounds");
+  return inbounds;
+}
+
 async function token(panel: PanelId) {
   const c = cfg(panel);
   const res = await fetch(`${c.url}/api/admin/token`, {
@@ -35,12 +49,14 @@ export async function provisionVpn(opts: { panel: PanelId; panelUsername: string
   const existing = await fetch(`${url}/api/user/${name}`, { headers });
   let user: PanelUser;
   if (existing.ok) {
-    const cur = (await existing.json()) as PanelUser;
+    const cur = (await existing.json()) as PanelUser & { proxies?: Record<string, unknown> };
+    const inbounds = await allInbounds(url, headers);
+    const proxies = Object.fromEntries(Object.keys(inbounds).map((p) => [p, cur.proxies?.[p] ?? {}]));
     const base = cur.expire && cur.expire > now ? cur.expire : now;
     const res = await fetch(`${url}/api/user/${name}`, {
       method: "PUT",
       headers,
-      body: JSON.stringify({ expire: base + addSec, data_limit: dataLimit, data_limit_reset_strategy: "no_reset", status: "active" }),
+      body: JSON.stringify({ proxies, inbounds, expire: base + addSec, data_limit: dataLimit, data_limit_reset_strategy: "no_reset", status: "active" }),
     });
     if (!res.ok) throw new Error(`Panel modify failed [${res.status}]: ${await res.text()}`);
     user = (await res.json()) as PanelUser;
@@ -48,17 +64,15 @@ export async function provisionVpn(opts: { panel: PanelId; panelUsername: string
     if (!reset.ok) throw new Error(`Panel reset failed [${reset.status}]`);
   } else {
     if (existing.status !== 404) throw new Error(`Panel user lookup failed [${existing.status}]`);
-    const ib = await fetch(`${url}/api/inbounds`, { headers });
-    if (!ib.ok) throw new Error(`Panel inbounds failed [${ib.status}]`);
-    const inbounds = (await ib.json()) as Record<string, unknown>;
-    const proxies = Object.fromEntries(Object.entries(inbounds).filter(([, rows]) => Array.isArray(rows) && rows.length > 0).map(([p]) => [p, {}]));
-    if (!Object.keys(proxies).length) throw new Error("Panel has no usable inbounds");
+    const inbounds = await allInbounds(url, headers);
+    const proxies = Object.fromEntries(Object.keys(inbounds).map((p) => [p, {}]));
     const res = await fetch(`${url}/api/user`, {
       method: "POST",
       headers,
       body: JSON.stringify({
         username: opts.panelUsername,
         proxies,
+        inbounds,
         expire: now + addSec,
         data_limit: dataLimit,
         data_limit_reset_strategy: "no_reset",

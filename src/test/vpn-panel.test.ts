@@ -20,21 +20,22 @@ describe("VPN panel safeguards", () => {
   const fetch = setup().mockResolvedValueOnce(json({ access_token: "test" })).mockResolvedValueOnce(json({}, 404)).mockResolvedValueOnce(json({ vless: [{ tag: "vless" }] })).mockResolvedValueOnce(json({ subscription_url: "/sub/test" }));
   expect(await provisionVpn({ ...opts, days, trafficGbTotal: gb })).toBe("https://panel.test/sub/test");
   const request = JSON.parse(fetch.mock.calls[3]?.[1].body);
-  expect(request.data_limit).toBe(gb * 1024 ** 3); expect(request.data_limit_reset_strategy).toBe("no_reset");
+  expect(request.data_limit).toBe(gb * 1024 ** 3); expect(request.data_limit_reset_strategy).toBe("no_reset"); expect(request.inbounds).toEqual({ vless: ["vless"] });
  });
  it.each([80, 240, 480])("applies %i GB total without a monthly reset when extending an existing user", async (gb) => {
-  const fetch = setup().mockResolvedValueOnce(json({ access_token: "test" })).mockResolvedValueOnce(json({ expire: 0 })).mockResolvedValueOnce(json({ subscription_url: "/sub/test" })).mockResolvedValueOnce(json({}));
+  const fetch = setup().mockResolvedValueOnce(json({ access_token: "test" })).mockResolvedValueOnce(json({ expire: 0 })).mockResolvedValueOnce(json({ vless: [{ tag: "a" }, { tag: "b" }] })).mockResolvedValueOnce(json({ subscription_url: "/sub/test" })).mockResolvedValueOnce(json({}));
   await provisionVpn({ ...opts, trafficGbTotal: gb });
-  const request = JSON.parse(fetch.mock.calls[2]?.[1].body);
+  const request = JSON.parse(fetch.mock.calls[3]?.[1].body);
   expect(request.data_limit).toBe(gb * 1024 ** 3);
   expect(request.data_limit_reset_strategy).toBe("no_reset");
+  expect(request.inbounds).toEqual({ vless: ["a", "b"] });
  });
  it("rejects missing subscription links", async () => {
-  setup().mockResolvedValueOnce(json({ access_token: "test" })).mockResolvedValueOnce(json({}, 404)).mockResolvedValueOnce(json({ vless: [{}] })).mockResolvedValueOnce(json({}));
+  setup().mockResolvedValueOnce(json({ access_token: "test" })).mockResolvedValueOnce(json({}, 404)).mockResolvedValueOnce(json({ vless: [{ tag: "v" }] })).mockResolvedValueOnce(json({}));
   await expect(provisionVpn(opts)).rejects.toThrow("subscription");
  });
  it("does not report success when traffic reset fails", async () => {
-  setup().mockResolvedValueOnce(json({ access_token: "test" })).mockResolvedValueOnce(json({ expire: 0 })).mockResolvedValueOnce(json({ subscription_url: "/sub/test" })).mockResolvedValueOnce(json({}, 500));
+  setup().mockResolvedValueOnce(json({ access_token: "test" })).mockResolvedValueOnce(json({ expire: 0 })).mockResolvedValueOnce(json({ vless: [{ tag: "a" }, { tag: "b" }] })).mockResolvedValueOnce(json({ subscription_url: "/sub/test" })).mockResolvedValueOnce(json({}, 500));
   await expect(provisionVpn(opts)).rejects.toThrow("reset");
  });
 });

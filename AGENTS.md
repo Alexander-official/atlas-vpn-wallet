@@ -49,7 +49,7 @@ use the editor.
 
 - Admin password changes use authenticated self-service Auth updateUser only after re-verifying the same account with its current password; never use a privileged account reset.
 
-- VPN provisioning only creates after a 404 lookup and requires usable inbounds, successful reset and nonempty subscription; persist errors cannot be reported as provisioning success.
+- VPN provisioning only creates after a 404 lookup and requires usable inbounds, successful reset and nonempty subscription; persist errors cannot be reported as provisioning success. Every create/extend sends all panel inbound tags so keys include every host (empty inbound lists gave keys with no servers).
 
 - Telegram notifications fan out to deduplicated configured recipients, while command replies go only to the verified caller; never broadcast command responses.
 
