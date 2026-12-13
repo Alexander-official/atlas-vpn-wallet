@@ -23,3 +23,6 @@
 - [x] Binance ID transferi: 1 USDT = 80 ₽; bağlantı test edildi, gerçek transfer bekleniyor
 - [ ] Binance TMT kuru (sahibinin kur bilgisi bekleniyor)
 - [ ] Binance Pay (sahibi isteğiyle ertelendi)
+
+- [x] Kullanıcı listesinde özetler, durum filtreleri, sıralama ve sayfalama; masaüstü/telefon kontrolü
+- [x] Kullanıcı detayında manuel/Binance ödeme geçmişi ve doğrudan destek sohbeti

@@ -1,5 +1,7 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { useState } from "react";
+import { z } from "zod";
+import { filterUsers, USER_FILTERS, type UserProfile, type UserSubscription } from "@/lib/admin-users";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
@@ -17,6 +19,7 @@ import { BinanceAdmin } from "@/components/BinanceAdmin";
 import { activateTelegramBot, testTelegramNotification } from "@/lib/notify.functions";
 
 export const Route = createFileRoute("/_authenticated/admin")({
+  validateSearch: z.object({ userQ: z.string().optional(), userFilter: z.string().optional(), userSort: z.string().optional(), userPage: z.number().optional(), userId: z.string().optional(), tab: z.string().optional(), chatUser: z.string().optional(), historyPage: z.number().optional() }),
   beforeLoad: ({ context }) => { if (!context.isAdmin) throw redirect({ to: "/dashboard" }); },
   head: () => ({ meta: [{ title: "Panel — ShopZara" }, { name: "description", content: "ShopZara." }, { name: "robots", content: "noindex" }, { property: "og:title", content: "ShopZara" }, { property: "og:description", content: "ShopZara." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   component: AdminPage,
@@ -40,7 +43,10 @@ function useProfilesMap() {
 function AdminPage() {
   const { userId } = Route.useRouteContext();
   const { data: isAdmin, isLoading } = useIsAdmin(userId);
-  const [tab, setTab] = useState<(typeof TABS)[number]>("Mesajlar");
+  const search = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const tab = TABS.find((t) => t === search.tab) ?? "Mesajlar";
+  const setTab = (next: (typeof TABS)[number]) => navigate({ to: ".", search: (prev) => ({ ...prev, tab: next }) });
   if (isLoading) return null;
   if (!isAdmin) return <main className="mx-auto max-w-6xl px-4 py-20 text-muted-foreground">403</main>;
   return (
@@ -413,7 +419,10 @@ function SiteSettings() {
 
 function Chats({ meId }: { meId: string }) {
   const { data: profiles } = useProfilesMap();
-  const [sel, setSel] = useState<string | null>(null);
+  const search = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const sel = search.chatUser ?? null;
+  const setSel = (id: string | null) => navigate({ to: ".", search: (prev) => ({ ...prev, chatUser: id ?? undefined }) });
   const { data: threads } = useQuery({
     queryKey: ["threads"],
     refetchInterval: 5000,
@@ -457,7 +466,7 @@ function Chats({ meId }: { meId: string }) {
 
 function useAdminRefresh() {
   const qc = useQueryClient();
-  return () => ["adminTopups", "allProfiles", "userTopups", "adminSubs", "adminUserSubscriptions"].forEach((k) => qc.invalidateQueries({ queryKey: [k] }));
+  return () => ["adminTopups", "allProfiles", "userTopups", "adminSubs", "adminUserSubscriptions", "userPaymentHistory"].forEach((k) => qc.invalidateQueries({ queryKey: [k] }));
 }
 
 function ManualBalance({ userId }: { userId: string }) {
@@ -557,24 +566,53 @@ function UserTools({ userId, accountTools = true }: { userId: string; accountToo
 }
 
 function Users() {
-  const { data: profiles } = useProfilesMap();
-  const [q, setQ] = useState("");
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  const { data: subscriptions = [] } = useQuery({
-    queryKey: ["adminUserSubscriptions"],
+  const search = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const updateSearch = (patch: Partial<typeof search>) => navigate({ to: ".", replace: true, search: (prev) => ({ ...prev, ...patch }) });
+  const q = search.userQ ?? "";
+  const filter = search.userFilter ?? "all";
+  const sort = search.userSort ?? "newest";
+  const selectedId = search.userId ?? null;
+  const setSelectedId = (id: string | null) => updateSearch({ userId: id ?? undefined, historyPage: undefined });
+  const profilesQuery = useQuery({
+    queryKey: ["allProfiles", "userDirectory"], refetchInterval: 30000,
     queryFn: async () => {
-      const { data, error } = await supabase.from("subscriptions").select("id, user_id, plan_title, expires_at, is_gift, config").order("created_at", { ascending: false }).limit(1000);
-      if (error) throw error;
-      return data;
+      const rows: UserProfile[] = [];
+      for (let offset = 0; ; offset += 500) {
+        const { data, error } = await supabase.from("profiles").select("id, username, tg_username, last_seen, balance_rub, balance_tmt, created_at, trial_used").order("id").range(offset, offset + 499);
+        if (error) throw error;
+        rows.push(...data);
+        if (data.length < 500) break;
+      }
+      return Object.fromEntries(rows.map((p) => [p.id, p]));
     },
   });
-  const query = q.trim().toLowerCase();
-  const list = Object.values(profiles ?? {})
-    .filter((p) => p.username.toLowerCase().includes(query) || (p.tg_username ?? "").toLowerCase().includes(query))
-    .sort((a, b) => a.username.localeCompare(b.username));
+  const profiles = profilesQuery.data;
+  const subscriptionsQuery = useQuery({
+    queryKey: ["adminUserSubscriptions"], refetchInterval: 30000,
+    queryFn: async () => {
+      const rows: UserSubscription[] = [];
+      for (let offset = 0; ; offset += 500) {
+        const { data, error } = await supabase.from("subscriptions").select("id, user_id, plan_title, expires_at, is_gift, config").order("created_at", { ascending: false }).order("id").range(offset, offset + 499);
+        if (error) throw error;
+        rows.push(...data);
+        if (data.length < 500) break;
+      }
+      return rows;
+    },
+  });
+  const subscriptions = subscriptionsQuery.data ?? [];
+  const now = Date.now();
+  const all = filterUsers(Object.values(profiles ?? {}), subscriptions, "", "all", "name", now);
+  const list = filterUsers(Object.values(profiles ?? {}), subscriptions, q, filter, sort, now);
+  const pageCount = Math.max(1, Math.ceil(list.length / 20));
+  const page = Math.min(pageCount, Math.max(1, Math.floor(search.userPage || 1)));
+  const visible = list.slice((page - 1) * 20, page * 20);
   const selected = selectedId ? profiles?.[selectedId] : undefined;
   const selectedSubs = subscriptions.filter((s) => s.user_id === selectedId);
-  const activeSubs = (userId: string) => subscriptions.filter((s) => s.user_id === userId && new Date(s.expires_at).getTime() > Date.now()).length;
+  const activeSubs = (userId: string) => all.find((p) => p.id === userId)?.active ?? 0;
+  if (profilesQuery.isPending || subscriptionsQuery.isPending) return <p className="p-8 text-center text-muted-foreground">Kullanıcılar yükleniyor…</p>;
+  if (profilesQuery.isError || subscriptionsQuery.isError) return <div role="alert" className="rounded-2xl border border-border p-6"><p>Kullanıcı bilgileri yüklenemedi. Tekrar deneyin.</p><button className={`${btn} mt-3`} onClick={() => { profilesQuery.refetch(); subscriptionsQuery.refetch(); }}>Tekrar dene</button></div>;
 
   if (selectedId) {
     if (!selected) return <button className="text-sm text-primary" onClick={() => setSelectedId(null)}>← Kullanıcı listesine dön</button>;
@@ -600,6 +638,7 @@ function Users() {
               <div className="rounded-2xl border border-border bg-secondary/30 p-3"><div className="text-xs text-muted-foreground">Kayıt tarihi</div><div className="mt-1 text-sm font-medium">{new Date(selected.created_at).toLocaleDateString("tr-TR")}</div></div>
               <div className="rounded-2xl border border-border bg-secondary/30 p-3"><div className="text-xs text-muted-foreground">Son görülme</div><div className="mt-1 text-sm font-medium">{new Date(selected.last_seen).toLocaleString("tr-TR", { dateStyle: "short", timeStyle: "short" })}</div></div>
             </div>
+            <div className="mt-4 flex flex-wrap gap-2"><button className={btn} onClick={() => navigate({ to: ".", search: (prev) => ({ ...prev, tab: "Mesajlar", chatUser: selected.id }) })}>Destek sohbetini aç</button><span className="w-full break-all font-mono text-[11px] text-muted-foreground">Hesap ID: {selected.id}</span></div>
             <div className="mt-3 text-xs text-muted-foreground">Deneme tarifesi: {selected.trial_used ? "kullanıldı" : "kullanılmadı"} · Aktif abonelik: {activeSubs(selected.id)}</div>
           </div>
           <div className="border-b border-border p-5 sm:p-6">
@@ -608,11 +647,12 @@ function Users() {
               {selectedSubs.length ? selectedSubs.map((s) => (
                 <div key={s.id} className="flex flex-col gap-1 rounded-xl border border-border bg-secondary/25 px-3 py-2.5 text-sm sm:flex-row sm:items-center sm:justify-between">
                   <span className="font-medium">{s.plan_title}{s.is_gift ? " · Hediye" : ""}</span>
-                  <span className="text-xs text-muted-foreground">Bitiş {new Date(s.expires_at).toLocaleDateString("tr-TR")} · {s.config ? "Anahtar hazır" : "Anahtar bekliyor"}</span>
+                  <span className="text-xs text-muted-foreground">{Date.parse(s.expires_at) > now ? `${Math.ceil((Date.parse(s.expires_at) - now) / 86400000)} gün kaldı` : "Süresi dolmuş"} · Bitiş {new Date(s.expires_at).toLocaleDateString("tr-TR")} · {s.config ? "Anahtar hazır" : "Anahtar bekliyor"}</span>
                 </div>
               )) : <p className="text-sm text-muted-foreground">Henüz abonelik yok.</p>}
             </div>
           </div>
+          <UserPaymentHistory userId={selected.id} />
           <div className="p-5 sm:p-6">
             <h3 className="mb-4 font-display text-lg font-semibold">Kullanıcı işlemleri</h3>
             <div className="space-y-4">
@@ -628,28 +668,87 @@ function Users() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <label className="relative block w-full sm:max-w-sm">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <input aria-label="Kullanıcı ara" className={`${input} w-full py-2.5 pl-10`} placeholder="Giriş adı veya Telegram ara…" value={q} onChange={(e) => setQ(e.target.value)} />
-        </label>
-        <div className="text-xs text-muted-foreground">{list.length} kullanıcı · yönetmek için kullanıcıya dokunun</div>
+      <div className="flex items-center justify-between gap-3">
+        <div><h2 className="font-display text-2xl font-bold">Kullanıcılar</h2><p className="mt-1 text-sm text-muted-foreground">Hesapları, bakiyeleri ve VPN durumunu tek yerden takip edin.</p></div>
+        <button className="shrink-0 rounded-xl border border-border px-3 py-2 text-sm disabled:opacity-50" disabled={profilesQuery.isFetching || subscriptionsQuery.isFetching} onClick={() => { profilesQuery.refetch(); subscriptionsQuery.refetch(); }}>{profilesQuery.isFetching || subscriptionsQuery.isFetching ? "Yenileniyor…" : "Yenile"}</button>
       </div>
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {[{ label: "Toplam kullanıcı", value: all.length, filter: "all" }, { label: "Çevrimiçi", value: all.filter((p) => p.online).length, filter: "online" }, { label: "Aktif VPN", value: all.filter((p) => p.active > 0).length, filter: "active" }, { label: "7 gün içinde bitiyor", value: all.filter((p) => p.expiring).length, filter: "expiring" }].map((stat) => <button key={stat.label} onClick={() => updateSearch({ userFilter: stat.filter, userPage: 1 })} className="glass-card rounded-2xl p-4 text-left"><span className="block text-xs text-muted-foreground">{stat.label}</span><span className="mt-2 block font-display text-3xl font-semibold">{stat.value}</span></button>)}
+      </div>
+      <div className="rounded-2xl border border-border bg-card p-3 sm:p-4">
+        <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_220px]">
+          <label className="relative block min-w-0">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <input aria-label="Kullanıcı ara" className={`${input} w-full py-2.5 pl-10`} placeholder="Giriş adı, Telegram veya hesap ID…" value={q} onChange={(e) => updateSearch({ userQ: e.target.value || undefined, userPage: 1 })} />
+          </label>
+          <select aria-label="Kullanıcı sıralaması" value={sort} className={`${input} min-w-0`} onChange={(e) => updateSearch({ userSort: e.target.value, userPage: 1 })}><option value="newest">En yeni kayıt</option><option value="name">Giriş adı A–Z</option><option value="seen">Son görülme</option><option value="rub">Ruble bakiyesi ↓</option><option value="tmt">Manat bakiyesi ↓</option></select>
+        </div>
+        <div className="mt-3 flex flex-wrap gap-2">{USER_FILTERS.map((item) => <button key={item.value} aria-pressed={filter === item.value} onClick={() => updateSearch({ userFilter: item.value, userPage: 1 })} className={`rounded-full border px-3 py-2 text-xs ${filter === item.value ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground"}`}>{item.label}</button>)}</div>
+      </div>
+      <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground"><span>{list.length} sonuç · {list.length ? (page - 1) * 20 + 1 : 0}–{Math.min(page * 20, list.length)} gösteriliyor</span>{(q || filter !== "all") && <button className="text-primary" onClick={() => updateSearch({ userQ: undefined, userFilter: undefined, userPage: 1 })}>Filtreleri temizle</button>}</div>
       <div className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card">
-        {list.map((p) => (
+        {visible.map((p) => (
           <button key={p.id} className="flex w-full items-center gap-3 px-4 py-4 text-left transition-colors hover:bg-secondary/40" onClick={() => setSelectedId(p.id)}>
             <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${isOnline(p.last_seen) ? "bg-signal" : "bg-muted-foreground/30"}`} />
             <span className="min-w-0 flex-1">
               <span className="block truncate font-semibold">{p.username}{p.tg_username ? <span className="ml-2 text-xs font-normal text-muted-foreground">@{p.tg_username}</span> : null}</span>
-              <span className="mt-1 block font-mono text-xs text-muted-foreground">{Number(p.balance_rub)}₽ · {Number(p.balance_tmt)} TMT · {activeSubs(p.id)} aktif</span>
+              <span className="mt-1 block font-mono text-xs text-muted-foreground">{Number(p.balance_rub)}₽ · {Number(p.balance_tmt)} TMT · {p.active} aktif</span>
+              <span className="mt-2 flex flex-wrap gap-1.5 text-[11px]">{p.expiring && <span className="rounded-md bg-primary/10 px-2 py-1 text-primary">7 gün içinde bitiyor</span>}{p.expired && <span className="rounded-md bg-secondary px-2 py-1 text-muted-foreground">Süresi dolmuş</span>}{!p.total && <span className="rounded-md bg-secondary px-2 py-1 text-muted-foreground">VPN almamış</span>}{p.pendingKeys > 0 && <span className="rounded-md bg-primary/10 px-2 py-1 text-primary">{p.pendingKeys} anahtar bekliyor</span>}</span>
               <span className="mt-1 block text-[11px] text-muted-foreground">{isOnline(p.last_seen) ? "Çevrimiçi" : `Son görülme ${new Date(p.last_seen).toLocaleString("tr-TR", { dateStyle: "short", timeStyle: "short" })}`}</span>
             </span>
-            <span className="hidden rounded-full border border-border px-3 py-1 text-xs sm:block">Yönet</span>
+            <span className="hidden text-right sm:block"><span className="block rounded-full border border-border px-3 py-1 text-xs">Yönet</span><span className="mt-2 block text-[11px] text-muted-foreground">{new Date(p.created_at).toLocaleDateString("tr-TR")}</span></span>
             <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
           </button>
         ))}
-        {!list.length && <p className="p-8 text-center text-sm text-muted-foreground">Bu aramayla eşleşen kullanıcı yok.</p>}
+        {!list.length && <p className="p-8 text-center text-sm text-muted-foreground">Bu filtrelerle eşleşen kullanıcı yok.</p>}
       </div>
+      <nav aria-label="Kullanıcı sayfaları" className="flex items-center justify-between gap-3"><button className="rounded-xl border border-border px-4 py-2 text-sm disabled:opacity-40" disabled={page === 1} onClick={() => updateSearch({ userPage: page - 1 })}>Önceki</button><span className="text-xs text-muted-foreground">Sayfa {page} / {pageCount}</span><button className="rounded-xl border border-border px-4 py-2 text-sm disabled:opacity-40" disabled={page === pageCount} onClick={() => updateSearch({ userPage: page + 1 })}>Sonraki</button></nav>
     </div>
   );
+}
+
+
+function UserPaymentHistory({ userId }: { userId: string }) {
+  const search = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const page = Math.max(1, Math.floor(search.historyPage || 1));
+  const history = useQuery({
+    queryKey: ["userPaymentHistory", userId], refetchInterval: 10000,
+    queryFn: async () => {
+      const manual: Tables<"topups">[] = [];
+      const binance: Tables<"binance_payments">[] = [];
+      for (let offset = 0; ; offset += 500) {
+        const { data, error } = await supabase.from("topups").select("*").eq("user_id", userId).order("created_at", { ascending: false }).order("id").range(offset, offset + 499);
+        if (error) throw error;
+        manual.push(...data); if (data.length < 500) break;
+      }
+      for (let offset = 0; ; offset += 500) {
+        const { data, error } = await supabase.from("binance_payments").select("*").eq("user_id", userId).order("created_at", { ascending: false }).order("id").range(offset, offset + 499);
+        if (error) throw error;
+        binance.push(...data); if (data.length < 500) break;
+      }
+      return [...manual.map((r) => ({ id: r.id, date: r.created_at, amount: r.amount, currency: r.method === "tmt" ? "TMT" : "₽", method: r.method === "tmt" ? "Manat" : "T-Bank", status: r.status, note: r.admin_note, transaction: null as string | null, expires: null as string | null })), ...binance.map((r) => ({ id: r.id, date: r.created_at, amount: r.local_amount, currency: r.currency === "tmt" ? "TMT" : "₽", method: "Binance ID", status: r.status, note: `${r.expected_usdt} USDT`, transaction: r.transaction_id, expires: r.expires_at }))].sort((a, b) => Date.parse(b.date) - Date.parse(a.date) || a.id.localeCompare(b.id));
+    },
+  });
+  const rows = history.data ?? [];
+  const pageCount = Math.max(1, Math.ceil(rows.length / 10));
+  const safePage = Math.min(page, pageCount);
+  const statusText: Record<string, string> = { pending: "Bekliyor", approved: "Onaylandı", completed: "Tamamlandı", rejected: "Reddedildi", expired: "Süresi doldu", cancelled: "İptal edildi" };
+  return <section className="border-b border-border p-5 sm:p-6">
+    <h3 className="font-display text-lg font-semibold">Ödeme geçmişi</h3>
+    <p className="mt-1 text-xs text-muted-foreground">Manuel yükleme talepleri ve Binance ID işlemleri. Manuel bakiye düzeltmeleri bu listeye dahil değildir.</p>
+    {history.isPending ? <p className="mt-4 text-sm text-muted-foreground">Ödemeler yükleniyor…</p> : history.isError ? <div role="alert" className="mt-4 text-sm">Ödeme geçmişi yüklenemedi. <button className="text-primary" onClick={() => history.refetch()}>Yeniden dene</button></div> : <div className="mt-4 space-y-2">
+      {rows.slice((safePage - 1) * 10, safePage * 10).map((row) => {
+        const status = row.status === "pending" && row.expires && Date.parse(row.expires) <= Date.now() ? "expired" : row.status;
+        return <div key={row.id} className="rounded-xl border border-border bg-secondary/25 p-3 text-sm">
+          <div className="flex flex-wrap items-center justify-between gap-2"><span className="font-semibold">{row.amount} {row.currency} <span className="font-normal text-muted-foreground">· {row.method}</span></span><span className={`rounded-full px-2 py-1 text-xs ${status === "pending" ? "bg-primary/10 text-primary" : "bg-secondary text-muted-foreground"}`}>{statusText[status] ?? status}</span></div>
+          <div className="mt-2 text-xs text-muted-foreground">{new Date(row.date).toLocaleString("tr-TR", { dateStyle: "short", timeStyle: "short" })}</div>
+          {row.note && <p className="mt-1 break-words text-xs text-muted-foreground">{row.note}</p>}
+          {row.transaction && <p className="mt-1 break-all font-mono text-[11px] text-muted-foreground">İşlem ID: {row.transaction}</p>}
+        </div>;
+      })}
+      {!rows.length && <p className="text-sm text-muted-foreground">Henüz ödeme kaydı yok.</p>}
+      {pageCount > 1 && <nav aria-label="Ödeme geçmişi sayfaları" className="flex items-center justify-between gap-2 pt-2"><button disabled={safePage === 1} className="text-xs text-primary disabled:opacity-40" onClick={() => navigate({ to: ".", search: (prev) => ({ ...prev, historyPage: safePage - 1 }) })}>Önceki ödemeler</button><span className="text-xs text-muted-foreground">{safePage} / {pageCount}</span><button disabled={safePage === pageCount} className="text-xs text-primary disabled:opacity-40" onClick={() => navigate({ to: ".", search: (prev) => ({ ...prev, historyPage: safePage + 1 }) })}>Sonraki ödemeler</button></nav>}
+    </div>}
+  </section>;
 }
