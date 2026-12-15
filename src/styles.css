@@ -197,9 +197,9 @@
 @utility card-sheen {
   pointer-events: none;
   position: absolute;
-  inset: -50% -20%;
-  background: linear-gradient(115deg, transparent 40%, color-mix(in oklab, var(--foreground) 5%, transparent) 50%, transparent 60%);
-  transform: rotate(8deg);
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(ellipse 75% 65% at 100% 0%, color-mix(in oklab, var(--primary) 10%, transparent), transparent 72%);
 }
 
 @utility plan-card {

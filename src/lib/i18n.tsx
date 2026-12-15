@@ -42,6 +42,7 @@ const dict = {
   dashboard: { ru: "Кабинет", tr: "Panel", en: "Dashboard", tk: "Kabinet" },
   backToDashboard: { ru: "Назад в кабинет", tr: "Panele geri dön", en: "Back to dashboard", tk: "Kabinete yza dolan" },
   support: { ru: "Поддержка", tr: "Destek", en: "Support", tk: "Goldaw" },
+  writeAdmin: { ru: "Написать администратору", tr: "Yöneticiye yaz", en: "Message admin", tk: "Administratora ýaz" },
   admin: { ru: "Админ", tr: "Admin", en: "Admin", tk: "Admin" },
   balance: { ru: "Баланс", tr: "Bakiye", en: "Balance", tk: "Balans" },
   topup: { ru: "Пополнить", tr: "Bakiye yükle", en: "Top up", tk: "Doldur" },

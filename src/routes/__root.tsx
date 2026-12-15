@@ -16,6 +16,7 @@ import { ContactLinks } from "@/components/ContactLinks";
 import { supabase } from "@/integrations/supabase/client";
 import { RegionProvider } from "@/lib/region";
 import { NewYearDecorations } from "@/components/NewYear";
+import { SupportShortcut } from "@/components/SupportShortcut";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -156,7 +157,8 @@ function RootComponent() {
           <Header />
           <NewYearDecorations />
           <Outlet />
-          <footer className="border-t border-border/70 px-4 py-8 text-center font-mono text-xs text-muted-foreground">
+          <SupportShortcut />
+          <footer className="border-t border-border/70 px-4 pb-24 pt-8 text-center font-mono text-xs text-muted-foreground sm:pb-20">
             <ContactLinks className="mb-5" />
             <div>© ShopZara</div>
           </footer>
