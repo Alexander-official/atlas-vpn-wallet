@@ -8,6 +8,9 @@ import type { Tables } from "@/integrations/supabase/types";
 import { useT, type Key } from "@/lib/i18n";
 import { currencyForRegion, useRegion } from "@/lib/region";
 import { bestDiscount, CATEGORIES, categoryOf, fromPrice, PAY_REGIONS, sellable, shopText, type Category } from "@/lib/shop";
+import { money } from "@/lib/currency";
+
+export { money } from "@/lib/currency";
 
 export type Variant = Tables<"product_variants">;
 export type Product = Tables<"products"> & { product_variants: Variant[]; image_url: string | null };
@@ -36,7 +39,6 @@ export function useProducts() {
 }
 
 export const categoryKey = (c: Category): Key => `cat_${c}`;
-export const money = (value: number, currency: "rub" | "tmt") => `${Number(value)} ${currency === "rub" ? "₽" : "TMT"}`;
 
 export function ProductImage({ url, title, color, className = "", eager = false }: { url: string | null; title: string; color: string; className?: string; eager?: boolean }) {
   return (

@@ -52,14 +52,14 @@ export async function handleTelegramUpdate(update: z.infer<typeof telegramUpdate
       if (!data?.length) { await send("Bekleyen ödeme yok."); return; }
       for (const t of data) {
         const { data: p } = await supabaseAdmin.from("profiles").select("username").eq("id", t.user_id).single();
-        await send(`<b>${esc(p?.username ?? "?")}</b> · ${t.amount} ${t.method === "tmt" ? "TMT" : "₽"}\n<code>${t.id}</code>`, { inline_keyboard: [[{ text: "Onayla", callback_data: `/approve ${t.id}` }, { text: "Reddet", callback_data: `/reject ${t.id}` }]] });
+        await send(`<b>${esc(p?.username ?? "?")}</b> · ${t.amount} ${t.method === "tmt" ? "Zcoin" : "₽"}\n<code>${t.id}</code>`, { inline_keyboard: [[{ text: "Onayla", callback_data: `/approve ${t.id}` }, { text: "Reddet", callback_data: `/reject ${t.id}` }]] });
       }
       return;
     }
     if (command === "/users") {
       const { data, error } = await supabaseAdmin.from("profiles").select("username,balance_rub,balance_tmt").order("created_at", { ascending: false }).limit(20);
       if (error) throw error;
-      await send(`<b>Son kullanıcılar</b>\n${(data ?? []).map((p) => `<code>/user ${esc(p.username)}</code> · ${p.balance_rub}₽ / ${p.balance_tmt} TMT`).join("\n")}`); return;
+      await send(`<b>Son kullanıcılar</b>\n${(data ?? []).map((p) => `<code>/user ${esc(p.username)}</code> · ${p.balance_rub}₽ / ${p.balance_tmt} Zcoin`).join("\n")}`); return;
     }
     if (command === "/user" || command === "/messages") {
       const p = await profile(args[0]);
@@ -70,14 +70,14 @@ export async function handleTelegramUpdate(update: z.infer<typeof telegramUpdate
       } else {
         const { data, error } = await supabaseAdmin.from("subscriptions").select("plan_title,expires_at,is_gift").eq("user_id", p.id).order("created_at", { ascending: false }).limit(5);
         if (error) throw error;
-        await send(`<b>${esc(p.username)}</b>\n${p.balance_rub} ₽ · ${p.balance_tmt} TMT\nTelegram: ${esc(p.tg_username ?? "—")}\n${(data ?? []).map((s) => `${esc(s.plan_title)} · ${s.expires_at.slice(0, 10)}${s.is_gift ? " · Hediye" : ""}`).join("\n")}\n\n<code>/balance ${esc(p.username)} rub 50</code>\n<code>/gift ${esc(p.username)} tmt tarifeID</code>`);
+        await send(`<b>${esc(p.username)}</b>\n${p.balance_rub} ₽ · ${p.balance_tmt} Zcoin\nTelegram: ${esc(p.tg_username ?? "—")}\n${(data ?? []).map((s) => `${esc(s.plan_title)} · ${s.expires_at.slice(0, 10)}${s.is_gift ? " · Hediye" : ""}`).join("\n")}\n\n<code>/balance ${esc(p.username)} rub 50</code>\n<code>/gift ${esc(p.username)} tmt tarifeID</code>`);
       }
       return;
     }
     if (command === "/plans") {
       const { data, error } = await supabaseAdmin.from("plans").select("id,title,price_rub,price_tmt,active").order("sort").limit(20);
       if (error) throw error;
-      for (const p of data ?? []) await send(`${esc(p.title)} · ${p.price_rub}₽ / ${p.price_tmt} TMT\n<code>${p.id}</code>`, { inline_keyboard: [[{ text: p.active ? "Gizle" : "Göster", callback_data: `${p.active ? "/hide" : "/show"} ${p.id}` }, { text: "Düzenle", url: "https://shopzara.shop/admin" }]] });
+      for (const p of data ?? []) await send(`${esc(p.title)} · ${p.price_rub}₽ / ${p.price_tmt} Zcoin\n<code>${p.id}</code>`, { inline_keyboard: [[{ text: p.active ? "Gizle" : "Göster", callback_data: `${p.active ? "/hide" : "/show"} ${p.id}` }, { text: "Düzenle", url: "https://shopzara.shop/admin" }]] });
       await send("Tarife eklemek için /planadd JSON; düzenlemek için /planedit tarifeID JSON. Alanlar ve örnek için /help."); return;
     }
     if (command === "/planadd" || command === "/planedit") {

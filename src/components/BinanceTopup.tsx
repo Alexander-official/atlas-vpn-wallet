@@ -35,11 +35,11 @@ export function BinanceTopup({ currency, userId }: { currency: "rub" | "tmt"; us
     <p className="text-sm text-muted-foreground">{t("binanceReceiver")}: <strong className="font-mono text-foreground">{settings?.receiver_id ?? "1147440391"}</strong></p>
     {!settings?.enabled || !(Number(currency === "rub" ? settings.rub_per_usdt : settings.tmt_per_usdt) > 0) ? <p className="text-xs text-muted-foreground">{t("binanceUnavailable")}</p> : active ? <>
       <p className="text-sm">{t("binanceExact")}: <strong className="font-mono text-primary">{Number(active.expected_usdt).toFixed(6)} USDT</strong></p>
-      <p className="text-xs text-muted-foreground">{t("binanceInstructions")} · {active.local_amount} {active.currency === "rub" ? "₽" : "TMT"} · {new Date(active.expires_at).toLocaleTimeString()}</p>
+      <p className="text-xs text-muted-foreground">{t("binanceInstructions")} · {active.local_amount} {active.currency === "rub" ? "₽" : "Zcoin"} · {new Date(active.expires_at).toLocaleTimeString()}</p>
       <input aria-label={t("binanceTransaction")} placeholder={t("binanceTransaction")} className={field} value={transaction} onChange={(e) => setTransaction(e.target.value)} />
       <button disabled={verify.isPending || !transaction.trim()} onClick={() => verify.mutate()} className="primary-button rounded-xl px-4 py-2.5 text-sm disabled:opacity-50">{t("binanceCheck")}</button>
     </> : <form onSubmit={(e) => { e.preventDefault(); create.mutate(); }} className="flex flex-col gap-2 sm:flex-row">
-      <input aria-label={t("binanceAmount")} placeholder={`${t("binanceAmount")} · ${currency === "rub" ? "₽" : "TMT"}`} className={field} type="number" min="1" max="100000" step="1" value={amount} onChange={(e) => setAmount(e.target.value)} />
+      <input aria-label={t("binanceAmount")} placeholder={`${t("binanceAmount")} · ${currency === "rub" ? "₽" : "Zcoin"}`} className={field} type="number" min="1" max="100000" step="1" value={amount} onChange={(e) => setAmount(e.target.value)} />
       <button disabled={create.isPending || !(Number(amount) > 0)} className="primary-button shrink-0 rounded-xl px-4 py-2.5 text-sm disabled:opacity-50">{t("binanceCreate")}</button>
     </form>}
   </div>;

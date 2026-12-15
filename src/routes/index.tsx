@@ -12,9 +12,9 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "ShopZara — VPN, subscriptions and game currency" },
-      { name: "description", content: "VPN plans from 199₽ / 150 TMT a month, subscriptions to popular services, game currency and currency exchange. Telegram support." },
+      { name: "description", content: "VPN plans from 199₽ / 150 Zcoin a month, subscriptions to popular services, game currency and currency exchange. Telegram support." },
       { property: "og:title", content: "ShopZara — VPN, subscriptions and game currency" },
-      { property: "og:description", content: "VPN plans from 199₽ / 150 TMT a month, subscriptions to popular services, game currency and currency exchange. Telegram support." },
+      { property: "og:description", content: "VPN plans from 199₽ / 150 Zcoin a month, subscriptions to popular services, game currency and currency exchange. Telegram support." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

@@ -101,11 +101,12 @@ function ProductPage() {
                     <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">{t("shopPayIn")}</span>
                     <div className="flex rounded-full border border-border bg-secondary/40 p-1" role="radiogroup" aria-label={t("shopPayIn")}>
                       {payOptions.map((r) => (
-                        <button key={r} type="button" role="radio" aria-checked={r === selectedRegion} onClick={() => setPay(r)} className={`min-h-9 rounded-full px-4 text-sm font-semibold transition-colors ${r === selectedRegion ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}>{r === "RU" ? "₽ RUB" : "TMT"}</button>
+                        <button key={r} type="button" role="radio" aria-checked={r === selectedRegion} onClick={() => setPay(r)} className={`min-h-9 rounded-full px-4 text-sm font-semibold transition-colors ${r === selectedRegion ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}>{r === "RU" ? "₽ RUB" : "Zcoin"}</button>
                       ))}
                     </div>
                   </div>
                 )}
+                <p className="mb-4 text-xs font-medium text-muted-foreground">{t("zcoinRate")}</p>
                 <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">{t("shopChoose")}</div>
                 <div className="mt-3 grid gap-2 sm:grid-cols-2" role="radiogroup" aria-label={t("shopChoose")}>
                   {variants.map((v) => {
@@ -143,7 +144,7 @@ function ProductPage() {
                     </button>
                     <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
                       <span>{t("shopBalance")}: <b className="text-foreground">{money(balance, currency)}</b></span>
-                      <Link to="/dashboard" className="font-semibold text-primary hover:underline">{t("shopTopup")}</Link>
+                      <Link to="/dashboard" hash="topup" className="font-semibold text-primary hover:underline">{t("shopTopup")}</Link>
                     </div>
                   </>
                 ) : (

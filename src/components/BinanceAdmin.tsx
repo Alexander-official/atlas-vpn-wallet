@@ -27,7 +27,7 @@ function BinanceSettingsForm({ initial }: { initial: Tables<"binance_settings"> 
     <p className="text-sm text-muted-foreground">Alıcı ID: <b>{initial.receiver_id}</b>. Binance Pay daha sonra eklenecek. Otomatik onay yalnız USDT ve tam tutar eşleşmesiyle yapılır.</p>
     <div className="grid gap-3 sm:grid-cols-2">
       <label className="text-sm">1 USDT = ₽<input aria-label="1 USDT ruble kuru" type="number" min="0.01" step="0.01" className="mt-1 w-full rounded-xl border border-input bg-background p-3" value={rub} onChange={(e) => setRub(e.target.value)} /></label>
-      <label className="text-sm">1 USDT = TMT<input aria-label="1 USDT manat kuru" type="number" min="0.01" step="0.01" className="mt-1 w-full rounded-xl border border-input bg-background p-3" value={tmt} onChange={(e) => setTmt(e.target.value)} /></label>
+      <label className="text-sm">1 USDT = Zcoin<input aria-label="1 USDT Zcoin kuru" type="number" min="0.01" step="0.01" className="mt-1 w-full rounded-xl border border-input bg-background p-3" value={tmt} onChange={(e) => setTmt(e.target.value)} /></label>
     </div>
     <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={enabled} onChange={(e) => setEnabled(e.target.checked)} /> Binance ID ödemelerini aç</label>
     <div className="flex flex-wrap gap-2">
