@@ -86,7 +86,8 @@ function Dashboard() {
   const card = "glass-card rounded-[24px] p-5 sm:rounded-[28px] sm:p-6";
 
   return (
-    <main className="hero-aurora mx-auto max-w-6xl space-y-8 px-3 py-6 sm:space-y-10 sm:px-4 sm:py-12">
+    <main className="hero-aurora">
+      <div className="mx-auto max-w-6xl space-y-8 px-3 py-6 sm:space-y-10 sm:px-4 sm:py-12">
       <div className="grid gap-4 md:grid-cols-[1fr_1.25fr]">
         <div className={`${card} relative overflow-hidden`}>
           <div className="card-sheen" aria-hidden />
@@ -163,6 +164,7 @@ function Dashboard() {
           </div>
         </section>
       )}
+      </div>
     </main>
   );
 }

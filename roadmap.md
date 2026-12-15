@@ -44,3 +44,4 @@
 - [x] Döviz: kur etiketli yönler, müşteri talebi, yönetici tamamlama/red; 1 USDT (TRC20) = 23 TMT, 1000 RUB = 200 TMT yayında
 - [ ] Hazır ürünlerin (Netflix, Spotify, Prime Video, ChatGPT Plus, Claude Pro, PUBG UC) fiyat, foto ve açıklamaları sahibinden bekleniyor; şu an gizli
 - [x] Bakiye kartındaki sert parıltıyı düzeltme ve sağ alta küçük yönetici destek düğmesi ekleme; 390/1280 px sohbet akışı test edildi
+- [x] Panel, ürün ve döviz sayfalarında içerik genişliği sınırında oluşan dikey turuncu ışık şeritlerini kaldırma; masaüstü ve telefon görüntüleriyle doğrulandı
