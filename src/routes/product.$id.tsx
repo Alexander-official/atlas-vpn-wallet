@@ -101,12 +101,11 @@ function ProductPage() {
                     <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">{t("shopPayIn")}</span>
                     <div className="flex rounded-full border border-border bg-secondary/40 p-1" role="radiogroup" aria-label={t("shopPayIn")}>
                       {payOptions.map((r) => (
-                        <button key={r} type="button" role="radio" aria-checked={r === selectedRegion} onClick={() => setPay(r)} className={`min-h-9 rounded-full px-4 text-sm font-semibold transition-colors ${r === selectedRegion ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}>{r === "RU" ? "₽ RUB" : "Zcoin"}</button>
+                        <button key={r} type="button" role="radio" aria-checked={r === selectedRegion} onClick={() => setPay(r)} className={`min-h-9 rounded-full px-4 text-sm font-semibold transition-colors ${r === selectedRegion ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}>{r === "RU" ? "₽ RUB" : "TMT"}</button>
                       ))}
                     </div>
                   </div>
                 )}
-                <p className="mb-4 text-xs font-medium text-muted-foreground">{t("zcoinRate")}</p>
                 <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">{t("shopChoose")}</div>
                 <div className="mt-3 grid gap-2 sm:grid-cols-2" role="radiogroup" aria-label={t("shopChoose")}>
                   {variants.map((v) => {

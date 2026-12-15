@@ -64,3 +64,4 @@ use the editor.
 - Shop discounts: per-option `sale_price_rub/tmt` (0 = none), valid only below the regular price; keep `salePrice` (shop.ts) in step with `buy_product`. Percent is computed, never stored.
 - Exchange is request-based: `create_exchange_request` snapshots the admin rate and payout; admins close requests by hand. Never credit balances from an exchange request.
 - Shop/exchange admin screens live in src/components/admin/*, not in admin.tsx. Why: admin.tsx is already very large.
+- Money formats stored ₽/TMT values directly; never add display-only currency conversion.

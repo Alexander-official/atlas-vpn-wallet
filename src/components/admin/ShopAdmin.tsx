@@ -251,8 +251,8 @@ function VariantRow({ variant, stock }: { variant: Variant; stock: Stock[] }) {
       </div>
       <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
         <label className="block text-xs text-muted-foreground">Fiyat ₽<input type="number" min="0" step="any" className={`${input} mt-1`} value={d.price_rub} onChange={(e) => setD({ ...d, price_rub: e.target.value })} /></label>
-        <label className="block text-xs text-muted-foreground">Fiyat Zcoin<input type="number" min="0" step="any" className={`${input} mt-1`} value={d.price_tmt} onChange={(e) => setD({ ...d, price_tmt: e.target.value })} /></label>
-        {([["sale_rub", "price_rub", "₽"], ["sale_tmt", "price_tmt", "Zcoin"]] as const).map(([sale, price, unit]) => {
+        <label className="block text-xs text-muted-foreground">Fiyat TMT<input type="number" min="0" step="any" className={`${input} mt-1`} value={d.price_tmt} onChange={(e) => setD({ ...d, price_tmt: e.target.value })} /></label>
+        {([["sale_rub", "price_rub", "₽"], ["sale_tmt", "price_tmt", "TMT"]] as const).map(([sale, price, unit]) => {
           const off = discountPercent(Number(d[price]), Number(d[sale] || 0));
           return (
             <label key={sale} className="block text-xs text-muted-foreground">İndirimli fiyat {unit}

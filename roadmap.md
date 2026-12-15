@@ -46,4 +46,4 @@
 - [x] Bakiye kartındaki sert parıltıyı düzeltme ve sağ alta küçük yönetici destek düğmesi ekleme; 390/1280 px sohbet akışı test edildi
 - [x] Panel, ürün ve döviz sayfalarında içerik genişliği sınırında oluşan dikey turuncu ışık şeritlerini kaldırma; masaüstü ve telefon görüntüleriyle doğrulandı
 
-- [x] Müşteri bakiye yükleme alanını ve tüm VPN/mağaza TMT gösterimlerini 1 Zcoin = 1 TMT kuralıyla Zcoin yapma; dövizdeki gerçek TMT ödemelerini koruma; 57 test ve 390/1143 px müşteri akışı geçti
+- [x] Zcoin gösterimini kaldırıp bakiye, VPN, mağaza, yönetim paneli ve bot bildirimlerini yeniden TMT yapma; ruble fiyatları ve bakiye yükleme korundu

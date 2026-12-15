@@ -6,7 +6,7 @@ describe("country selection", () => {
     expect(currencyForRegion("RU")).toBe("rub");
   });
 
-  it("uses the TMT-backed Zcoin currency for Turkmenistan", () => {
+  it("uses TMT for Turkmenistan", () => {
     expect(currencyForRegion("TM")).toBe("tmt");
   });
 

@@ -104,7 +104,7 @@ function Topups() {
           <div key={x.id} className="rounded-2xl border border-border bg-card p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <span className="font-display text-xl ">{Number(x.amount)} {x.method === "tmt" ? "Zcoin" : "₽"}</span>
+                <span className="font-display text-xl ">{Number(x.amount)} {x.method === "tmt" ? "TMT" : "₽"}</span>
                 <span className="ml-3 text-sm text-muted-foreground">{p?.username}{p?.tg_username ? ` · @${p.tg_username}` : ""} · {new Date(x.created_at).toLocaleString()}</span>
               </div>
               <span className="font-mono text-xs uppercase">{x.status}</span>
@@ -153,7 +153,7 @@ function Subs() {
       {(data ?? []).map((s) => (
         <div key={s.id} className={`rounded-2xl border bg-card p-4 ${s.config ? "border-border" : "border-primary"}`}>
           <div className="text-sm">
-            <b>{profiles?.[s.user_id]?.username}</b> · {s.plan_title} · {s.is_gift ? <span className="font-semibold text-primary">HEDİYE</span> : `${Number(s.price)} ${s.currency === "tmt" ? "Zcoin" : "₽"}`} · bitiş {new Date(s.expires_at).toLocaleDateString()}
+            <b>{profiles?.[s.user_id]?.username}</b> · {s.plan_title} · {s.is_gift ? <span className="font-semibold text-primary">HEDİYE</span> : `${Number(s.price)} ${s.currency === "tmt" ? "TMT" : "₽"}`} · bitiş {new Date(s.expires_at).toLocaleDateString()}
           </div>
           <NoteRow initial={s.config ?? ""} onSave={(c) => save.mutate({ id: s.id, config: c })} placeholder="VPN anahtarı / config (vless://...)" />
         </div>
@@ -216,7 +216,7 @@ function PlansAdmin() {
               <span className="h-8 w-1.5 shrink-0 rounded-full" style={{ background: p.color || "var(--primary)" }} />
               <span className="min-w-0">
                 <span className="block truncate font-semibold">{editorText(p, "tr", "title") || `${p.duration_days} gün`} {p.is_trial && <span className="ml-1 rounded-full bg-secondary px-2 text-xs">deneme</span>} {editorText(p, "tr", "badge") && <span className="ml-1 rounded-full border border-border px-2 text-xs">{editorText(p, "tr", "badge")}</span>}</span>
-                <span className="block font-mono text-xs text-muted-foreground">{p.duration_days} gün · {Number(p.price_rub)}₽ / {Number(p.price_tmt)} Zcoin · {p.traffic_gb_month} GB</span>
+                <span className="block font-mono text-xs text-muted-foreground">{p.duration_days} gün · {Number(p.price_rub)}₽ / {Number(p.price_tmt)} TMT · {p.traffic_gb_month} GB</span>
               </span>
             </button>
             <div className="col-span-2 flex flex-wrap shrink-0 items-center gap-2 sm:col-span-1">
@@ -268,7 +268,7 @@ function PlanEditor({ initial, saving, onSave, onCancel }: { initial: Draft; sav
           <div className="font-mono text-xs uppercase tracking-widest text-muted-foreground">Genel</div>
           <label className={field}>Varsayılan başlık (sadece sayı yazarsanız "1 ay" gibi gösterilir)<input className={`${input} mt-1 w-full`} value={d.title} onChange={(e) => set("title", e.target.value)} /></label>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {numIn("duration_days", "Süre (gün)")}{numIn("price_rub", "Fiyat ₽")}{numIn("price_tmt", "Fiyat Zcoin")}{numIn("traffic_gb_month", "Toplam trafik (GB)")}
+            {numIn("duration_days", "Süre (gün)")}{numIn("price_rub", "Fiyat ₽")}{numIn("price_tmt", "Fiyat TMT")}{numIn("traffic_gb_month", "Toplam trafik (GB)")}
           </div>
           <div className="flex flex-wrap gap-5 text-sm">
             <label className="flex items-center gap-2"><input type="checkbox" checked={d.active} onChange={(e) => set("active", e.target.checked)} /> Sitede göster</label>
@@ -346,7 +346,7 @@ function PlanEditor({ initial, saving, onSave, onCancel }: { initial: Draft; sav
           <div className="font-mono text-xs text-muted-foreground">{d.duration_days} gün</div>
           <div className="mt-2 font-display text-4xl">{pv("title") || "—"}</div>
           {pv("description") && <p className="mt-2 text-sm text-muted-foreground">{pv("description")}</p>}
-          <div className="mt-4 font-mono text-xl" style={{ color: d.color || undefined }}>{d.price_rub} ₽ <span className="text-sm text-muted-foreground">/ {d.price_tmt} Zcoin</span></div>
+          <div className="mt-4 font-mono text-xl" style={{ color: d.color || undefined }}>{d.price_rub} ₽ <span className="text-sm text-muted-foreground">/ {d.price_tmt} TMT</span></div>
           <ul className="mt-4 space-y-1 text-sm">
             <li><span style={{ color: accent }}>✓</span> {d.traffic_gb_month} GB</li>
             {pv("features").split("\n").filter((f) => f.trim()).map((f) => <li key={f}><span style={{ color: accent }}>✓</span> {f}</li>)}
@@ -463,7 +463,7 @@ function Chats({ meId }: { meId: string }) {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex min-w-0 items-center gap-2"><button className="rounded-lg border border-border px-2 py-1 text-xs md:hidden" onClick={() => setSel(null)}>←</button><PresenceLabel lastSeen={selP?.last_seen} name={selP?.username ?? ""} /></div>
             <div className="font-mono text-xs text-muted-foreground">
-              {selP?.tg_username && <a className="text-primary" href={`https://t.me/${selP.tg_username}`} target="_blank" rel="noreferrer">@{selP.tg_username}</a>} · {Number(selP?.balance_rub ?? 0)}₽ / {Number(selP?.balance_tmt ?? 0)} Zcoin
+              {selP?.tg_username && <a className="text-primary" href={`https://t.me/${selP.tg_username}`} target="_blank" rel="noreferrer">@{selP.tg_username}</a>} · {Number(selP?.balance_rub ?? 0)}₽ / {Number(selP?.balance_tmt ?? 0)} TMT
             </div>
           </div>
         } footer={<UserTools userId={sel} />} />
@@ -493,7 +493,7 @@ function ManualBalance({ userId }: { userId: string }) {
   });
   return (
     <form className="grid grid-cols-[76px_minmax(0,1fr)] gap-2 sm:flex sm:flex-wrap sm:items-center" onSubmit={(e) => { e.preventDefault(); m.mutate(); }}>
-      <select aria-label="Para birimi" className={input} value={cur} onChange={(e) => setCur(e.target.value as "rub" | "tmt")}><option value="rub">₽</option><option value="tmt">Zcoin</option></select>
+      <select aria-label="Para birimi" className={input} value={cur} onChange={(e) => setCur(e.target.value as "rub" | "tmt")}><option value="rub">₽</option><option value="tmt">TMT</option></select>
       <input aria-label="Manuel tutar" type="number" step="any" className={`${input} min-w-0 sm:w-32`} value={amt} onChange={(e) => setAmt(e.target.value)} placeholder="+100 / -50" />
       <button disabled={m.isPending} className={`${btn} col-span-2 py-2.5 sm:col-span-1 sm:py-1.5`}>Bakiye yükle</button>
     </form>
@@ -558,7 +558,7 @@ function UserTools({ userId, accountTools = true }: { userId: string; accountToo
     <div className={accountTools ? "space-y-2 border-b border-border bg-secondary/40 px-4 py-3" : "space-y-2"}>
       {(pending ?? []).map((x) => (
         <div key={x.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-primary/50 bg-card px-3 py-2 text-sm">
-          <span>Ödeme talebi: <b>{Number(x.amount)} {x.method === "tmt" ? "Zcoin" : "₽"}</b></span>
+          <span>Ödeme talebi: <b>{Number(x.amount)} {x.method === "tmt" ? "TMT" : "₽"}</b></span>
           <span className="flex gap-2">
             <button className={btn} onClick={() => approve.mutate(x.id)}>Ödemeyi onayla</button>
             <button className="rounded-full border border-border px-3 py-1.5 text-sm" onClick={() => reject.mutate(x.id)}>Reddet</button>
@@ -642,7 +642,7 @@ function Users() {
             </div>
             <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
               <div className="rounded-2xl border border-border bg-secondary/30 p-3"><div className="text-xs text-muted-foreground">Ruble bakiyesi</div><div className="mt-1 font-display text-xl font-semibold">{Number(selected.balance_rub)} ₽</div></div>
-              <div className="rounded-2xl border border-border bg-secondary/30 p-3"><div className="text-xs text-muted-foreground">Zcoin bakiyesi</div><div className="mt-1 font-display text-xl font-semibold">{Number(selected.balance_tmt)} Zcoin</div></div>
+              <div className="rounded-2xl border border-border bg-secondary/30 p-3"><div className="text-xs text-muted-foreground">TMT bakiyesi</div><div className="mt-1 font-display text-xl font-semibold">{Number(selected.balance_tmt)} TMT</div></div>
               <div className="rounded-2xl border border-border bg-secondary/30 p-3"><div className="text-xs text-muted-foreground">Kayıt tarihi</div><div className="mt-1 text-sm font-medium">{new Date(selected.created_at).toLocaleDateString("tr-TR")}</div></div>
               <div className="rounded-2xl border border-border bg-secondary/30 p-3"><div className="text-xs text-muted-foreground">Son görülme</div><div className="mt-1 text-sm font-medium">{new Date(selected.last_seen).toLocaleString("tr-TR", { dateStyle: "short", timeStyle: "short" })}</div></div>
             </div>
@@ -689,7 +689,7 @@ function Users() {
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <input aria-label="Kullanıcı ara" className={`${input} w-full py-2.5 pl-10`} placeholder="Giriş adı, Telegram veya hesap ID…" value={q} onChange={(e) => updateSearch({ userQ: e.target.value || undefined, userPage: 1 })} />
           </label>
-          <select aria-label="Kullanıcı sıralaması" value={sort} className={`${input} min-w-0`} onChange={(e) => updateSearch({ userSort: e.target.value, userPage: 1 })}><option value="newest">En yeni kayıt</option><option value="name">Giriş adı A–Z</option><option value="seen">Son görülme</option><option value="rub">Ruble bakiyesi ↓</option><option value="tmt">Zcoin bakiyesi ↓</option></select>
+          <select aria-label="Kullanıcı sıralaması" value={sort} className={`${input} min-w-0`} onChange={(e) => updateSearch({ userSort: e.target.value, userPage: 1 })}><option value="newest">En yeni kayıt</option><option value="name">Giriş adı A–Z</option><option value="seen">Son görülme</option><option value="rub">Ruble bakiyesi ↓</option><option value="tmt">TMT bakiyesi ↓</option></select>
         </div>
         <div className="mt-3 flex flex-wrap gap-2">{USER_FILTERS.map((item) => <button key={item.value} aria-pressed={filter === item.value} onClick={() => updateSearch({ userFilter: item.value, userPage: 1 })} className={`rounded-full border px-3 py-2 text-xs ${filter === item.value ? "border-primary bg-primary/10 text-primary" : "border-border text-muted-foreground"}`}>{item.label}</button>)}</div>
       </div>
@@ -700,7 +700,7 @@ function Users() {
             <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${isOnline(p.last_seen) ? "bg-signal" : "bg-muted-foreground/30"}`} />
             <span className="min-w-0 flex-1">
               <span className="block truncate font-semibold">{p.username}{p.tg_username ? <span className="ml-2 text-xs font-normal text-muted-foreground">@{p.tg_username}</span> : null}</span>
-              <span className="mt-1 block font-mono text-xs text-muted-foreground">{Number(p.balance_rub)}₽ · {Number(p.balance_tmt)} Zcoin · {p.active} aktif</span>
+              <span className="mt-1 block font-mono text-xs text-muted-foreground">{Number(p.balance_rub)}₽ · {Number(p.balance_tmt)} TMT · {p.active} aktif</span>
               <span className="mt-2 flex flex-wrap gap-1.5 text-[11px]">{p.expiring && <span className="rounded-md bg-primary/10 px-2 py-1 text-primary">7 gün içinde bitiyor</span>}{p.expired && <span className="rounded-md bg-secondary px-2 py-1 text-muted-foreground">Süresi dolmuş</span>}{!p.total && <span className="rounded-md bg-secondary px-2 py-1 text-muted-foreground">VPN almamış</span>}{p.pendingKeys > 0 && <span className="rounded-md bg-primary/10 px-2 py-1 text-primary">{p.pendingKeys} anahtar bekliyor</span>}</span>
               <span className="mt-1 block text-[11px] text-muted-foreground">{isOnline(p.last_seen) ? "Çevrimiçi" : `Son görülme ${new Date(p.last_seen).toLocaleString("tr-TR", { dateStyle: "short", timeStyle: "short" })}`}</span>
             </span>
@@ -735,7 +735,7 @@ function UserPaymentHistory({ userId }: { userId: string }) {
         if (error) throw error;
         binance.push(...data); if (data.length < 500) break;
       }
-      return [...manual.map((r) => ({ id: r.id, date: r.created_at, amount: r.amount, currency: r.method === "tmt" ? "Zcoin" : "₽", method: r.method === "tmt" ? "Zcoin" : "T-Bank", status: r.status, note: r.admin_note, transaction: null as string | null, expires: null as string | null })), ...binance.map((r) => ({ id: r.id, date: r.created_at, amount: r.local_amount, currency: r.currency === "tmt" ? "Zcoin" : "₽", method: "Binance ID", status: r.status, note: `${r.expected_usdt} USDT`, transaction: r.transaction_id, expires: r.expires_at }))].sort((a, b) => Date.parse(b.date) - Date.parse(a.date) || a.id.localeCompare(b.id));
+      return [...manual.map((r) => ({ id: r.id, date: r.created_at, amount: r.amount, currency: r.method === "tmt" ? "TMT" : "₽", method: r.method === "tmt" ? "TMT" : "T-Bank", status: r.status, note: r.admin_note, transaction: null as string | null, expires: null as string | null })), ...binance.map((r) => ({ id: r.id, date: r.created_at, amount: r.local_amount, currency: r.currency === "tmt" ? "TMT" : "₽", method: "Binance ID", status: r.status, note: `${r.expected_usdt} USDT`, transaction: r.transaction_id, expires: r.expires_at }))].sort((a, b) => Date.parse(b.date) - Date.parse(a.date) || a.id.localeCompare(b.id));
     },
   });
   const rows = history.data ?? [];

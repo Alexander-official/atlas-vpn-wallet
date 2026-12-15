@@ -68,7 +68,7 @@ function OrderRow({ order: o, username }: { order: Order; username: string }) {
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
         <div className="min-w-0">
           <div className="truncate font-semibold">{o.product_title} · {o.variant_label}</div>
-          <div className="mt-1 text-sm text-muted-foreground">{username} · {Number(o.price)} {o.currency === "tmt" ? "Zcoin" : "₽"} · {new Date(o.created_at).toLocaleString("tr")}</div>
+          <div className="mt-1 text-sm text-muted-foreground">{username} · {Number(o.price)} {o.currency === "tmt" ? "TMT" : "₽"} · {new Date(o.created_at).toLocaleString("tr")}</div>
           {o.customer_note && <div className="mt-2 break-all rounded-lg bg-secondary/50 px-3 py-2 font-mono text-sm">Müşteri bilgisi: {o.customer_note}</div>}
         </div>
         <span className={`shrink-0 rounded-full border px-3 py-1 text-xs ${o.status === "pending" ? "border-primary text-primary" : "border-border text-muted-foreground"}`}>{STATUS[o.status] ?? o.status}</span>
@@ -82,7 +82,7 @@ function OrderRow({ order: o, username }: { order: Order; username: string }) {
           </div>
           <div>
             <input className={input} value={reason} onChange={(e) => setReason(e.target.value)} placeholder="İptal nedeni (müşteri görür)" aria-label="İptal nedeni" />
-            <button className={`${ghost} mt-2 text-destructive`} disabled={cancel.isPending} onClick={() => { if (confirm(`Sipariş iptal edilip ${Number(o.price)} ${o.currency === "tmt" ? "Zcoin" : "₽"} iade edilsin mi?`)) cancel.mutate(); }}>İptal et ve parayı iade et</button>
+            <button className={`${ghost} mt-2 text-destructive`} disabled={cancel.isPending} onClick={() => { if (confirm(`Sipariş iptal edilip ${Number(o.price)} ${o.currency === "tmt" ? "TMT" : "₽"} iade edilsin mi?`)) cancel.mutate(); }}>İptal et ve parayı iade et</button>
           </div>
         </div>
       ) : (

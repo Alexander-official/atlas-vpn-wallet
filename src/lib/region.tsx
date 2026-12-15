@@ -2,7 +2,6 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 import { useNavigate, useRouterState } from "@tanstack/react-router";
 import { BrandMark } from "@/components/BrandMark";
 import { useT } from "@/lib/i18n";
-import { zcoinFromTmt } from "@/lib/currency";
 
 export type Region = "RU" | "TM";
 export type Currency = "rub" | "tmt";
@@ -14,7 +13,7 @@ export function currencyForRegion(region: Region): Currency {
 }
 
 export function priceForRegion(plan: { price_rub: number; price_tmt: number }, region: Region) {
-  return currencyForRegion(region) === "tmt" ? zcoinFromTmt(plan.price_tmt) : Number(plan.price_rub);
+  return currencyForRegion(region) === "tmt" ? Number(plan.price_tmt) : Number(plan.price_rub);
 }
 
 type RegionContextValue = {
@@ -78,7 +77,7 @@ function CountryGate() {
   };
   const countries: { id: Region; name: string; flag: string; currency: string }[] = [
     { id: "RU", name: t("russia"), flag: "🇷🇺", currency: "RUB · ₽" },
-    { id: "TM", name: t("turkmenistan"), flag: "🇹🇲", currency: "Zcoin · 1 TMT" },
+    { id: "TM", name: t("turkmenistan"), flag: "🇹🇲", currency: "TMT" },
   ];
 
   return (

@@ -1,6 +1,5 @@
 import type { Lang } from "@/lib/i18n";
 import type { Region } from "@/lib/region";
-import { zcoinFromTmt } from "@/lib/currency";
 
 export const CATEGORIES = ["streaming", "music", "ai", "games", "social", "cards", "other"] as const;
 export type Category = (typeof CATEGORIES)[number];
@@ -24,7 +23,7 @@ export function shopText(translations: unknown, lang: Lang, field: string, base:
 type Prices = { price_rub: number; price_tmt: number; sale_price_rub?: number; sale_price_tmt?: number };
 type Priced = Prices & { active: boolean; sort: number };
 /** Regular price, before any discount. */
-export const listPrice = (v: Prices, region: Region) => region === "TM" ? zcoinFromTmt(v.price_tmt) : Number(v.price_rub);
+export const listPrice = (v: Prices, region: Region) => Number(region === "TM" ? v.price_tmt : v.price_rub);
 /** A sale price counts only when it is a real discount; `buy_product` charges by the same rule. */
 export function salePrice(regular: number, sale: number): number {
   return sale > 0 && sale < regular ? sale : regular;

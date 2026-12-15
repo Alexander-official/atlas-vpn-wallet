@@ -19,7 +19,7 @@ const dict = {
 
   heroTag: { ru: "VPN, подписки и игровая валюта", tr: "VPN, abonelikler ve oyun parası", en: "VPN, subscriptions and game currency", tk: "VPN, abunalar we oýun puly" },
   heroTitle: { ru: "Цифровые товары без границ.", tr: "Dijital ürünler, tek adreste.", en: "Digital goods without borders.", tk: "Sanly harytlar bir ýerde." },
-  heroSub: { ru: "Быстрый VPN, подписки на сервисы, игровая валюта и обмен валют. Оплата в рублях, Zcoin или криптовалюте, поддержка в Telegram.", tr: "Hızlı VPN, servis abonelikleri, oyun parası ve döviz. Ruble, Zcoin veya kripto ile ödeme; Telegram desteği.", en: "Fast VPN, service subscriptions, game currency and currency exchange. Pay in rubles, Zcoin or crypto, with Telegram support.", tk: "Çalt VPN, hyzmat abunalary, oýun puly we walýuta alyş-çalşy. Rubl, Zcoin ýa-da kripto bilen töleg; Telegram goldawy." },
+  heroSub: { ru: "Быстрый VPN, подписки на сервисы, игровая валюта и обмен валют. Оплата в рублях, TMT или криптовалюте, поддержка в Telegram.", tr: "Hızlı VPN, servis abonelikleri, oyun parası ve döviz. Ruble, TMT veya kripto ile ödeme; Telegram desteği.", en: "Fast VPN, service subscriptions, game currency and currency exchange. Pay in rubles, TMT or crypto, with Telegram support.", tk: "Çalt VPN, hyzmat abunalary, oýun puly we walýuta alyş-çalşy. Rubl, TMT ýa-da kripto bilen töleg; Telegram goldawy." },
   plans: { ru: "Тарифы", tr: "Tarifeler", en: "Plans", tk: "Tarifler" },
   month: { ru: "мес.", tr: "ay", en: "mo", tk: "aý" },
   days: { ru: "дн.", tr: "gün", en: "days", tk: "gün" },
@@ -46,7 +46,6 @@ const dict = {
   admin: { ru: "Админ", tr: "Admin", en: "Admin", tk: "Admin" },
   balance: { ru: "Баланс", tr: "Bakiye", en: "Balance", tk: "Balans" },
   topup: { ru: "Пополнить", tr: "Bakiye yükle", en: "Top up", tk: "Doldur" },
-  zcoinRate: { ru: "1 Zcoin = 1 TMT", tr: "1 Zcoin = 1 TMT", en: "1 Zcoin = 1 TMT", tk: "1 Zcoin = 1 TMT" },
   amount: { ru: "Сумма", tr: "Tutar", en: "Amount", tk: "Mukdar" },
   topupHint: { ru: "После заявки администратор пришлёт реквизиты в чате поддержки и подтвердит оплату.", tr: "Talepten sonra yönetici destek sohbetinde ödeme bilgilerini gönderecek ve ödemeyi onaylayacak.", en: "After your request, the admin sends payment details in support chat and confirms the payment.", tk: "Haýyşdan soň administrator goldaw çatynda töleg maglumatlaryny iberer we tassyklar." },
   binanceSoon: { ru: "Binance — автоматически (скоро)", tr: "Binance — otomatik (yakında)", en: "Binance — automatic (soon)", tk: "Binance — awtomatik (ýakynda)" },

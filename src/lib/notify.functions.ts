@@ -15,12 +15,12 @@ export const notifyEvent = createServerFn({ method: "POST" })
     if (data.kind === "topup") {
       const { data: t } = await supabase.from("topups").select("amount, method, user_id").eq("id", data.id).single();
       if (!t || t.user_id !== userId) return { ok: false };
-      return await notifyAdmin(`💰 <b>Yeni bakiye talebi</b>\n${who}\n${Number(t.amount)} ${t.method === "tmt" ? "Zcoin" : "₽ (T-Bank)"}`, telegram, { inline_keyboard: [[{ text: "Onayla", callback_data: `/approve ${data.id}` }, { text: "Reddet", callback_data: `/reject ${data.id}` }]] });
+      return await notifyAdmin(`💰 <b>Yeni bakiye talebi</b>\n${who}\n${Number(t.amount)} ${t.method === "tmt" ? "TMT" : "₽ (T-Bank)"}`, telegram, { inline_keyboard: [[{ text: "Onayla", callback_data: `/approve ${data.id}` }, { text: "Reddet", callback_data: `/reject ${data.id}` }]] });
     } else if (data.kind === "order") {
       const { data: o } = await supabase.from("orders").select("user_id, product_title, variant_label, price, currency, status, customer_note").eq("id", data.id).single();
       if (!o || o.user_id !== userId) return { ok: false };
       const state = o.status === "delivered" ? "✅ Stoktan otomatik teslim edildi" : "⏳ <b>Elle teslim bekliyor</b> — panelde Siparişler";
-      return await notifyAdmin(`🛒 <b>Yeni sipariş ödendi</b>\n${who}\n${esc(o.product_title)} · ${esc(o.variant_label)} — ${Number(o.price)} ${o.currency === "tmt" ? "Zcoin" : "₽"}${o.customer_note ? `\nMüşteri notu: <code>${esc(o.customer_note)}</code>` : ""}\n${state}`, telegram);
+      return await notifyAdmin(`🛒 <b>Yeni sipariş ödendi</b>\n${who}\n${esc(o.product_title)} · ${esc(o.variant_label)} — ${Number(o.price)} ${o.currency === "tmt" ? "TMT" : "₽"}${o.customer_note ? `\nMüşteri notu: <code>${esc(o.customer_note)}</code>` : ""}\n${state}`, telegram);
     } else if (data.kind === "exchange") {
       const { data: x } = await supabase.from("exchange_requests").select("user_id, from_code, to_code, chain, amount, rate, receive_amount, details").eq("id", data.id).single();
       if (!x || x.user_id !== userId) return { ok: false };

@@ -102,7 +102,7 @@ export function PlansGrid({ renderAction, trialUsed }: { renderAction: (p: Plan)
             {desc && <p className="relative mt-2 min-h-10 text-sm leading-5 text-muted-foreground">{desc}</p>}
             <div className="relative mt-6 flex items-baseline gap-2">
               <div className="font-display text-3xl font-bold tracking-tight" style={{ color: p.color || undefined }}>
-                {priceForRegion(p, selectedRegion)} {currency === "rub" ? "₽" : "Zcoin"}
+                {priceForRegion(p, selectedRegion)} {currency === "rub" ? "₽" : "TMT"}
               </div>
             </div>
             <ul className="relative mt-6 space-y-2.5 border-t border-border pt-5 text-sm">
