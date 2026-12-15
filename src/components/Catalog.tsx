@@ -1,6 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import { ArrowUpRight } from "lucide-react";
+import { getProductImageUrls } from "@/lib/shop.functions";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 import { useT, type Key } from "@/lib/i18n";
@@ -10,14 +12,16 @@ import { CATEGORIES, categoryOf, fromPrice, shopText, type Category } from "@/li
 export type Variant = Tables<"product_variants">;
 export type Product = Tables<"products"> & { product_variants: Variant[]; image_url: string | null };
 
-/** Signed image links last an hour, so lists are refreshed well before they expire. */
+/** Admin-only: signs any product image, including hidden products. Visitors get links from getProductImageUrls. */
 export async function signProductImages(paths: string[]): Promise<Record<string, string>> {
   if (!paths.length) return {};
   const { data } = await supabase.storage.from("product-images").createSignedUrls(paths, 3600);
   return Object.fromEntries((data ?? []).flatMap((x) => (x.path && x.signedUrl ? [[x.path, x.signedUrl]] : [])));
 }
 
+/** Signed image links last an hour, so the list is refreshed well before they expire. */
 export function useProducts() {
+  const imageUrls = useServerFn(getProductImageUrls);
   return useQuery({
     queryKey: ["products"],
     staleTime: 20 * 60 * 1000,
@@ -25,7 +29,7 @@ export function useProducts() {
     queryFn: async (): Promise<Product[]> => {
       const { data, error } = await supabase.from("products").select("*, product_variants(*)").eq("active", true).order("sort").order("id");
       if (error) throw error;
-      const urls = await signProductImages(data.flatMap((p) => (p.image_path ? [p.image_path] : [])));
+      const urls = await imageUrls().catch((): Record<string, string> => ({}));
       return data.map((p) => ({ ...p, image_url: p.image_path ? (urls[p.image_path] ?? null) : null }));
     },
   });

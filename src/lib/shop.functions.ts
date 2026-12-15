@@ -1,0 +1,15 @@
+import { createServerFn } from "@tanstack/react-start";
+
+/**
+ * Short-lived image links for published products only. The bucket has no visitor read rule, so
+ * this is the single way a visitor reaches a product photo; hidden products are never signed.
+ */
+export const getProductImageUrls = createServerFn({ method: "GET" }).handler(async (): Promise<Record<string, string>> => {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data: products, error } = await supabaseAdmin.from("products").select("image_path").eq("active", true).not("image_path", "is", null);
+  if (error) return {};
+  const paths = products.flatMap((p) => (p.image_path ? [p.image_path] : []));
+  if (!paths.length) return {};
+  const { data } = await supabaseAdmin.storage.from("product-images").createSignedUrls(paths, 3600);
+  return Object.fromEntries((data ?? []).flatMap((x) => (x.path && x.signedUrl ? [[x.path, x.signedUrl]] : [])));
+});
