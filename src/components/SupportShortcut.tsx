@@ -16,7 +16,7 @@ export function SupportShortcut() {
       to="/support"
       aria-label={t("writeAdmin")}
       title={t("writeAdmin")}
-      className="glass-card fixed bottom-[max(0.875rem,env(safe-area-inset-bottom))] right-3.5 z-40 inline-flex min-h-11 max-w-[calc(100vw-1.75rem)] items-center gap-2 rounded-full px-4 text-xs font-semibold text-foreground transition-colors hover:border-primary/50 hover:text-primary sm:bottom-5 sm:right-5 sm:text-sm"
+      className="glass-card fixed bottom-[max(0.875rem,env(safe-area-inset-bottom))] right-3.5 z-40 inline-flex min-h-11 max-w-[calc(100vw-9rem)] items-center gap-2 rounded-full px-4 text-xs font-semibold text-foreground transition-colors hover:border-primary/50 hover:text-primary xl:bottom-5 xl:right-5 xl:max-w-[calc(100vw-1.75rem)] xl:text-sm"
     >
       <MessageCircle className="h-4 w-4 shrink-0 text-primary" aria-hidden />
       <span className="truncate">{t("writeAdmin")}</span>

@@ -47,3 +47,4 @@
 - [x] Panel, ürün ve döviz sayfalarında içerik genişliği sınırında oluşan dikey turuncu ışık şeritlerini kaldırma; masaüstü ve telefon görüntüleriyle doğrulandı
 
 - [x] Zcoin gösterimini kaldırıp bakiye, VPN, mağaza, yönetim paneli ve bot bildirimlerini yeniden TMT yapma; ruble fiyatları ve bakiye yükleme korundu
+- [x] Telefon öncelikli ürün kenar menüsü; 320/390 px ve dört dil, masaüstü dar/geniş şerit, ürün geçişi, kapatma ve taşma kontrolleri geçti

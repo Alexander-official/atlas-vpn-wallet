@@ -11,6 +11,26 @@
 
 @custom-variant dark (&:is(.dark *));
 
+.product-rail {
+  max-height: min(60dvh, 680px);
+  transition: width 180ms ease;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+.product-drawer {
+  animation: product-drawer-in 200ms ease-out;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+@keyframes product-drawer-in {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .product-rail { transition: none; }
+  .product-drawer { animation: none; }
+}
+
 /*
  * Design system definition.
  *
