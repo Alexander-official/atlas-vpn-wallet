@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import * as Dialog from "@radix-ui/react-dialog";
-import { ArrowUpRight, ChevronLeft, ChevronRight, LayoutGrid, X } from "lucide-react";
+import { ArrowUpRight, ChevronLeft, ChevronRight, LayoutGrid, ShieldCheck, X } from "lucide-react";
 import { categoryKey, useProducts, type Product } from "@/components/Catalog";
 import { CATEGORIES, categoryOf, sellable, shopText } from "@/lib/shop";
 import { useT } from "@/lib/i18n";
@@ -11,6 +11,16 @@ function ProductThumb({ product }: { product: Product }) {
   return <span className="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-xl border border-border/70 bg-secondary text-sm font-bold text-primary" aria-hidden>
     {product.image_url ? <img src={product.image_url} alt="" width={40} height={40} loading="lazy" className="h-full w-full object-cover" /> : product.title.charAt(0)}
   </span>;
+}
+
+function VpnMenuLink({ expanded, onNavigate }: { expanded: boolean; onNavigate?: () => void }) {
+  const { t } = useT();
+  const label = `VPN · ${t("plans")}`;
+  return <Link to="/" hash="plans" onClick={onNavigate} aria-label={label} title={label} className={`flex min-h-14 items-center gap-3 rounded-2xl p-2 text-sm font-semibold text-primary transition-colors hover:bg-primary/10 focus-visible:outline-2 focus-visible:outline-ring ${expanded ? "" : "justify-center !p-0"}`}>
+    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-primary/25 bg-primary/10" aria-hidden><ShieldCheck className="h-5 w-5" /></span>
+    <span className={expanded ? "min-w-0 flex-1 break-words" : "sr-only"}>{label}</span>
+    {expanded && <ArrowUpRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />}
+  </Link>;
 }
 
 export function ProductNavigation() {
@@ -37,6 +47,7 @@ function ProductMenu({ pathname }: { pathname: string }) {
         {expanded ? <><span className="flex-1 pl-4 text-left text-sm font-semibold">{t("shop")}</span><ChevronRight className="mr-3 h-4 w-4" /></> : <ChevronLeft className="h-5 w-5" />}
       </button>
       <nav id="desktop-product-links" aria-label={t("productMenu")} className="min-h-0 overflow-y-auto overscroll-contain p-1.5">
+        <div className="mb-1 border-b border-border pb-1"><VpnMenuLink expanded={expanded} /></div>
         {expanded && status}
         {products.map((p) => <Link key={p.id} to="/product/$id" params={{ id: p.id }} aria-label={title(p)} aria-current={selected(p) ? "page" : undefined} title={title(p)} className={`${linkStyle(p)} ${expanded ? "" : "justify-center !p-0"}`}>
           <ProductThumb product={p} /><span className={expanded ? "min-w-0 flex-1 truncate" : "sr-only"}>{title(p)}</span>
@@ -58,6 +69,7 @@ function ProductMenu({ pathname }: { pathname: string }) {
             <Dialog.Close className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-border text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring" aria-label={t("productMenuClose")}><X className="h-5 w-5" /></Dialog.Close>
           </div>
           <nav aria-label={t("productMenu")} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-3">
+            <div className="mb-3 border-b border-border pb-3"><VpnMenuLink expanded onNavigate={() => setOpen(false)} /></div>
             {status}
             {CATEGORIES.map((category) => {
               const items = products.filter((p) => categoryOf(p.category) === category);
