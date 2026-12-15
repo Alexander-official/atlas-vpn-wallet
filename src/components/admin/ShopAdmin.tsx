@@ -14,7 +14,7 @@ type Stock = Tables<"product_stock">;
 const input = "w-full rounded-lg border border-input bg-background px-3 py-2 text-sm outline-hidden focus:border-primary";
 const btn = "min-h-10 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:opacity-50";
 const ghost = "min-h-10 rounded-full border border-border px-4 text-sm";
-const CATEGORY_TR: Record<(typeof CATEGORIES)[number], string> = { streaming: "Film ve dizi", music: "Müzik", ai: "Yapay zekâ", games: "Oyunlar", other: "Diğer" };
+const CATEGORY_TR: Record<(typeof CATEGORIES)[number], string> = { streaming: "Film ve dizi", music: "Müzik", ai: "Yapay zekâ", games: "Oyunlar", social: "Sosyal ve mesajlaşma", cards: "Hediye kartları", other: "Diğer" };
 const LANG_TR: Record<Lang, string> = { ru: "🇷🇺 Rusça", tr: "🇹🇷 Türkçe", en: "🇬🇧 İngilizce", tk: "🇹🇲 Türkmence" };
 const COLORS = ["", "#e50914", "#1db954", "#00a8e1", "#10a37f", "#d97757", "#f2a900", "#9333ea"];
 const fail = (e: Error) => toast.error(e.message);

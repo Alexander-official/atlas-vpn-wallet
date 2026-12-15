@@ -7,7 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 import { useT, type Key } from "@/lib/i18n";
 import { currencyForRegion, useRegion } from "@/lib/region";
-import { CATEGORIES, categoryOf, fromPrice, shopText, type Category } from "@/lib/shop";
+import { CATEGORIES, categoryOf, fromPrice, sellable, shopText, type Category } from "@/lib/shop";
 
 export type Variant = Tables<"product_variants">;
 export type Product = Tables<"products"> & { product_variants: Variant[]; image_url: string | null };
@@ -56,7 +56,7 @@ export function CatalogGrid({ category, onCategory }: { category: string | undef
   const selectedRegion = region ?? "RU";
   const currency = currencyForRegion(selectedRegion);
   const { data: products, isLoading } = useProducts();
-  const all = products ?? [];
+  const all = sellable(products ?? [], selectedRegion);
   const present = CATEGORIES.filter((c) => all.some((p) => categoryOf(p.category) === c));
   const active = present.find((c) => c === category);
   const list = active ? all.filter((p) => categoryOf(p.category) === active) : all;

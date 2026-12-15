@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { exchangeAmountError, exchangeReceive, fromPrice, pairLabel, purchasable, shopText } from "@/lib/shop";
+import { exchangeAmountError, exchangeReceive, fromPrice, pairLabel, purchasable, sellable, shopText } from "@/lib/shop";
 
 const v = (price_rub: number, price_tmt: number, active = true, sort = 1) => ({ price_rub, price_tmt, active, sort });
 
@@ -13,6 +13,12 @@ describe("shop pricing", () => {
     expect(fromPrice([v(549, 430), v(199, 150), v(50, 40, false)], "RU")).toBe(199);
     expect(fromPrice([v(549, 430), v(199, 150)], "TM")).toBe(150);
     expect(fromPrice([v(0, 0)], "RU")).toBeNull();
+  });
+  it("leaves products priced only in manat out of the Russian catalog", () => {
+    const tmtOnly = { product_variants: [v(0, 100)] };
+    const both = { product_variants: [v(500, 100)] };
+    expect(sellable([tmtOnly, both], "RU")).toEqual([both]);
+    expect(sellable([tmtOnly, both], "TM")).toEqual([tmtOnly, both]);
   });
 });
 

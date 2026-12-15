@@ -1,7 +1,7 @@
 import type { Lang } from "@/lib/i18n";
 import type { Region } from "@/lib/region";
 
-export const CATEGORIES = ["streaming", "music", "ai", "games", "other"] as const;
+export const CATEGORIES = ["streaming", "music", "ai", "games", "social", "cards", "other"] as const;
 export type Category = (typeof CATEGORIES)[number];
 export const categoryOf = (value: string): Category => CATEGORIES.find((c) => c === value) ?? "other";
 
@@ -31,6 +31,11 @@ export function purchasable<T extends Priced>(variants: T[], region: Region): T[
 export function fromPrice(variants: Priced[], region: Region): number | null {
   const prices = purchasable(variants, region).map((v) => variantPrice(v, region));
   return prices.length ? Math.min(...prices) : null;
+}
+
+/** A product with nothing to buy in the visitor's currency is left out of their catalog. */
+export function sellable<T extends { product_variants: Priced[] }>(products: T[], region: Region): T[] {
+  return products.filter((p) => fromPrice(p.product_variants, region) !== null);
 }
 
 export const exchangeReceive = (amount: number, rate: number) => (amount > 0 && rate > 0 ? Math.round(amount * rate * 100) / 100 : 0);

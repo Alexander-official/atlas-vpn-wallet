@@ -121,6 +121,8 @@ const dict = {
   cat_music: { ru: "Музыка", tr: "Müzik", en: "Music", tk: "Aýdym-saz" },
   cat_ai: { ru: "Нейросети", tr: "Yapay zekâ", en: "AI tools", tk: "Emeli aň" },
   cat_games: { ru: "Игры", tr: "Oyunlar", en: "Games", tk: "Oýunlar" },
+  cat_social: { ru: "Соцсети и мессенджеры", tr: "Sosyal ve mesajlaşma", en: "Social & messengers", tk: "Sosial we messenjerler" },
+  cat_cards: { ru: "Подарочные карты", tr: "Hediye kartları", en: "Gift cards", tk: "Sowgat kartlary" },
   cat_other: { ru: "Другое", tr: "Diğer", en: "Other", tk: "Beýleki" },
   priceFrom: { ru: "от", tr: "başlangıç", en: "from", tk: "başlap" },
   shopUnavailable: { ru: "Недоступно в вашей валюте", tr: "Senin para biriminde satışta değil", en: "Not sold in your currency", tk: "Siziň walýutaňyzda satylmaýar" },
