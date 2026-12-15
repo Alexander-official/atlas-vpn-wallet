@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { exchangeAmountError, exchangeReceive, fromPrice, pairLabel, purchasable, sellable, shopText } from "@/lib/shop";
+import { exchangeAmountError, exchangeReceive, fromPrice, pairLabel, payRegion, purchasable, sellable, shopText } from "@/lib/shop";
 
 const v = (price_rub: number, price_tmt: number, active = true, sort = 1) => ({ price_rub, price_tmt, active, sort });
 
@@ -14,11 +14,17 @@ describe("shop pricing", () => {
     expect(fromPrice([v(549, 430), v(199, 150)], "TM")).toBe(150);
     expect(fromPrice([v(0, 0)], "RU")).toBeNull();
   });
-  it("leaves products priced only in manat out of the Russian catalog", () => {
+  it("lists a product for everyone when it has a price in any currency", () => {
     const tmtOnly = { product_variants: [v(0, 100)] };
     const both = { product_variants: [v(500, 100)] };
-    expect(sellable([tmtOnly, both], "RU")).toEqual([both]);
-    expect(sellable([tmtOnly, both], "TM")).toEqual([tmtOnly, both]);
+    const none = { product_variants: [v(0, 0), v(500, 100, false)] };
+    expect(sellable([tmtOnly, both, none])).toEqual([tmtOnly, both]);
+  });
+  it("opens a product in the visitor's currency, or the other one when it has no price there", () => {
+    expect(payRegion([v(500, 100)], "TM")).toBe("TM");
+    expect(payRegion([v(500, 100)], "RU")).toBe("RU");
+    expect(payRegion([v(0, 100)], "RU")).toBe("TM");
+    expect(payRegion([v(500, 0)], "TM")).toBe("RU");
   });
 });
 

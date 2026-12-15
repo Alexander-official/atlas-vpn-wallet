@@ -33,9 +33,15 @@ export function fromPrice(variants: Priced[], region: Region): number | null {
   return prices.length ? Math.min(...prices) : null;
 }
 
-/** A product with nothing to buy in the visitor's currency is left out of their catalog. */
-export function sellable<T extends { product_variants: Priced[] }>(products: T[], region: Region): T[] {
-  return products.filter((p) => fromPrice(p.product_variants, region) !== null);
+/** The shop is the same for every visitor: a product is listed when it can be bought in at least one currency. */
+export const PAY_REGIONS: Region[] = ["RU", "TM"];
+export function sellable<T extends { product_variants: Priced[] }>(products: T[]): T[] {
+  return products.filter((p) => PAY_REGIONS.some((r) => fromPrice(p.product_variants, r) !== null));
+}
+
+/** Currency a product page opens in: the visitor's own when the product is sold in it, else the other one. */
+export function payRegion(variants: Priced[], preferred: Region): Region {
+  return fromPrice(variants, preferred) !== null ? preferred : (PAY_REGIONS.find((r) => fromPrice(variants, r) !== null) ?? preferred);
 }
 
 export const exchangeReceive = (amount: number, rate: number) => (amount > 0 && rate > 0 ? Math.round(amount * rate * 100) / 100 : 0);

@@ -8,8 +8,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { categoryKey, money, ProductImage, useProducts } from "@/components/Catalog";
 import { errKey, useT } from "@/lib/i18n";
 import { useIsAdmin, useProfile, useSession } from "@/lib/auth";
-import { currencyForRegion, useRegion } from "@/lib/region";
-import { categoryOf, purchasable, shopText, variantPrice } from "@/lib/shop";
+import { currencyForRegion, useRegion, type Region } from "@/lib/region";
+import { categoryOf, PAY_REGIONS, payRegion, purchasable, shopText, variantPrice } from "@/lib/shop";
 import { notifyEvent } from "@/lib/notify.functions";
 
 export const Route = createFileRoute("/product/$id")({
@@ -21,8 +21,7 @@ function ProductPage() {
   const { id } = Route.useParams();
   const { t, lang } = useT();
   const { region } = useRegion();
-  const selectedRegion = region ?? "RU";
-  const currency = currencyForRegion(selectedRegion);
+  const [pay, setPay] = useState<Region | null>(null);
   const { session, ready } = useSession();
   const userId = session?.user.id;
   const { data: isAdmin } = useIsAdmin(userId);
@@ -40,6 +39,10 @@ function ProductPage() {
   const [note, setNote] = useState("");
 
   const product = products?.find((p) => p.id === id);
+  // The country choice only picks the default currency here; the buyer can pay in either one.
+  const selectedRegion = pay ?? payRegion(product?.product_variants ?? [], region ?? "RU");
+  const currency = currencyForRegion(selectedRegion);
+  const payOptions = PAY_REGIONS.filter((r) => purchasable(product?.product_variants ?? [], r).length > 0);
   const variants = product ? purchasable(product.product_variants, selectedRegion) : [];
   const variant = variants.find((v) => v.id === picked) ?? variants[0];
 
@@ -92,6 +95,16 @@ function ProductPage() {
           <div className="glass-card mt-6 rounded-[24px] p-4 sm:p-5">
             {variants.length === 0 ? <p className="text-sm text-muted-foreground">{t("shopUnavailable")}</p> : (
               <form onSubmit={(e) => { e.preventDefault(); buy.mutate(); }}>
+                {payOptions.length > 1 && (
+                  <div className="mb-4 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+                    <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">{t("shopPayIn")}</span>
+                    <div className="flex rounded-full border border-border bg-secondary/40 p-1" role="radiogroup" aria-label={t("shopPayIn")}>
+                      {payOptions.map((r) => (
+                        <button key={r} type="button" role="radio" aria-checked={r === selectedRegion} onClick={() => setPay(r)} className={`min-h-9 rounded-full px-4 text-sm font-semibold transition-colors ${r === selectedRegion ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground"}`}>{r === "RU" ? "₽ RUB" : "TMT"}</button>
+                      ))}
+                    </div>
+                  </div>
+                )}
                 <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">{t("shopChoose")}</div>
                 <div className="mt-3 grid gap-2 sm:grid-cols-2" role="radiogroup" aria-label={t("shopChoose")}>
                   {variants.map((v) => {

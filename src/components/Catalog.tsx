@@ -7,7 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 import { useT, type Key } from "@/lib/i18n";
 import { currencyForRegion, useRegion } from "@/lib/region";
-import { CATEGORIES, categoryOf, fromPrice, sellable, shopText, type Category } from "@/lib/shop";
+import { CATEGORIES, categoryOf, fromPrice, PAY_REGIONS, sellable, shopText, type Category } from "@/lib/shop";
 
 export type Variant = Tables<"product_variants">;
 export type Product = Tables<"products"> & { product_variants: Variant[]; image_url: string | null };
@@ -54,9 +54,8 @@ export function CatalogGrid({ category, onCategory }: { category: string | undef
   const { t, lang } = useT();
   const { region } = useRegion();
   const selectedRegion = region ?? "RU";
-  const currency = currencyForRegion(selectedRegion);
   const { data: products, isLoading } = useProducts();
-  const all = sellable(products ?? [], selectedRegion);
+  const all = sellable(products ?? []);
   const present = CATEGORIES.filter((c) => all.some((p) => categoryOf(p.category) === c));
   const active = present.find((c) => c === category);
   const list = active ? all.filter((p) => categoryOf(p.category) === active) : all;
@@ -77,7 +76,7 @@ export function CatalogGrid({ category, onCategory }: { category: string | undef
           const title = shopText(p.translations, lang, "title", p.title, true);
           const desc = shopText(p.translations, lang, "description", p.description);
           const badge = shopText(p.translations, lang, "badge", p.badge);
-          const price = fromPrice(p.product_variants, selectedRegion);
+          const prices = [selectedRegion, ...PAY_REGIONS.filter((r) => r !== selectedRegion)].flatMap((r) => { const v = fromPrice(p.product_variants, r); return v === null ? [] : [money(v, currencyForRegion(r))]; });
           return (
             <Link key={p.id} to="/product/$id" params={{ id: p.id }} className="glass-card group flex flex-col overflow-hidden rounded-[28px] transition-transform duration-300 hover:-translate-y-1">
               <div className="relative">
@@ -89,9 +88,10 @@ export function CatalogGrid({ category, onCategory }: { category: string | undef
                 <h3 className="mt-2 font-display text-xl font-bold tracking-tight">{title}</h3>
                 {desc && <p className="mt-2 line-clamp-2 text-sm leading-5 text-muted-foreground">{desc}</p>}
                 <div className="mt-5 flex flex-1 items-end justify-between gap-3">
-                  {price === null ? <span className="text-xs text-muted-foreground">{t("shopUnavailable")}</span> : (
-                    <span className="font-display text-xl font-bold tracking-tight"><span className="mr-1.5 text-xs font-medium text-muted-foreground">{t("priceFrom")}</span>{money(price, currency)}</span>
-                  )}
+                  <span className="min-w-0">
+                    <span className="block font-display text-xl font-bold tracking-tight"><span className="mr-1.5 text-xs font-medium text-muted-foreground">{t("priceFrom")}</span>{prices[0]}</span>
+                    {prices[1] && <span className="block text-xs font-medium text-muted-foreground">{prices[1]}</span>}
+                  </span>
                   <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground"><ArrowUpRight className="h-4 w-4" /></span>
                 </div>
               </div>
