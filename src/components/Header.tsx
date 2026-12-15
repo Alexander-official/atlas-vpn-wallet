@@ -30,6 +30,7 @@ export function Header() {
     <nav className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto" aria-label={t("dashboard")}>
       {session && !isAdmin && <Link to="/dashboard" className={link}>{t("dashboard")}</Link>}
       {session && !isAdmin && <Link to="/support" className={link}>{t("support")}</Link>}
+      {session && !isAdmin && <Link to="/history" className={link}>{t("history")}</Link>}
       {!isAdmin && <Link to="/" hash="shop" className={link}>{t("shop")}</Link>}
       {!isAdmin && <Link to="/exchange" className={link}>{t("exchange")}</Link>}
       {isAdmin && (

@@ -26,7 +26,7 @@ function VpnMenuLink({ expanded, onNavigate }: { expanded: boolean; onNavigate?:
 export function ProductNavigation() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const { region } = useRegion();
-  if (!region || (pathname !== "/" && pathname !== "/exchange" && pathname !== "/dashboard" && !pathname.startsWith("/product/"))) return null;
+  if (!region || (pathname !== "/" && pathname !== "/exchange" && pathname !== "/dashboard" && pathname !== "/history" && !pathname.startsWith("/product/"))) return null;
   return <ProductMenu key={pathname} pathname={pathname} />;
 }
 

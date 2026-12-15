@@ -1,4 +1,4 @@
-import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect, useNavigate } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowDown, Check, Hourglass, Plus, WalletCards, X } from "lucide-react";
@@ -88,6 +88,7 @@ function Dashboard() {
   return (
     <main className="hero-aurora">
       <div className="mx-auto max-w-6xl space-y-8 px-3 py-6 sm:space-y-10 sm:px-4 sm:py-12">
+      <Link to="/history" className="glass-card flex min-h-14 items-center justify-between gap-3 rounded-2xl px-5 text-sm font-semibold text-primary">{t("history")}<ArrowDown className="h-4 w-4 -rotate-90" /></Link>
       <div className="grid gap-4 md:grid-cols-[1fr_1.25fr]">
         <div className={`${card} relative overflow-hidden`}>
           <div className="card-sheen" aria-hidden />

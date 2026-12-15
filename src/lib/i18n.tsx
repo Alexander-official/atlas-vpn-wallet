@@ -5,6 +5,19 @@ export const LANGS: Lang[] = ["ru", "tr", "en", "tk"];
 export const LANG_FLAGS: Record<Lang, string> = { ru: "🇷🇺", tr: "🇹🇷", en: "🇬🇧", tk: "🇹🇲" };
 
 const dict = {
+  chatButton: { ru: "Чат", tr: "Sohbet", en: "Chat", tk: "Çat" },
+  history: { ru: "История операций", tr: "İşlem geçmişi", en: "Transaction history", tk: "Amallaryň taryhy" },
+  historyHint: { ru: "Покупки, пополнения и обмен — с датой, суммой и статусом.", tr: "Satın almalarını, bakiye yüklemelerini ve döviz taleplerini tarih, tutar ve durumuyla takip et.", en: "Track purchases, top-ups and exchange requests with dates, amounts and statuses.", tk: "Satyn almalary, balans doldurmalary we alyş-çalyş haýyşlaryny senesi, mukdary we ýagdaýy bilen yzarlaň." },
+  historyVpn: { ru: "Покупки VPN", tr: "VPN alımları", en: "VPN purchases", tk: "VPN satyn almalar" },
+  historyBinance: { ru: "Binance", tr: "Binance", en: "Binance", tk: "Binance" },
+  historyGift: { ru: "Подарок", tr: "Hediye", en: "Gift", tk: "Sowgat" },
+  historyExpired: { ru: "Срок истёк", tr: "Süresi doldu", en: "Expired", tk: "Wagty gutardy" },
+  historyEmpty: { ru: "В этой категории пока нет операций.", tr: "Bu kategoride henüz işlem yok.", en: "No transactions in this category yet.", tk: "Bu kategoriýada entek amal ýok." },
+  historyError: { ru: "Не удалось загрузить историю. Попробуйте ещё раз.", tr: "İşlem geçmişi yüklenemedi. Yeniden dene.", en: "Could not load your history. Please try again.", tk: "Amallaryň taryhyny ýükläp bolmady. Täzeden synanyşyň." },
+  historyPages: { ru: "Страницы истории", tr: "İşlem geçmişi sayfaları", en: "History pages", tk: "Taryh sahypalary" },
+  historyPrevious: { ru: "Назад", tr: "Önceki", en: "Previous", tk: "Öňki" },
+  historyNext: { ru: "Далее", tr: "Sonraki", en: "Next", tk: "Indiki" },
+  historyOrderDetails: { ru: "Данные заказа", tr: "Sipariş bilgilerini aç", en: "Open order details", tk: "Sargyt maglumatlaryny aç" },
   binanceReceiver: { ru: "Получатель Binance ID", tr: "Alıcı Binance ID", en: "Receiving Binance ID", tk: "Alyjy Binance ID" },
   binanceAmount: { ru: "Сумма пополнения", tr: "Yüklenecek bakiye", en: "Balance to add", tk: "Dolduryljak balans" },
   binanceCreate: { ru: "Получить сумму USDT", tr: "USDT tutarı oluştur", en: "Get USDT amount", tk: "USDT mukdaryny al" },

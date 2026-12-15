@@ -49,3 +49,4 @@
 - [x] Zcoin gösterimini kaldırıp bakiye, VPN, mağaza, yönetim paneli ve bot bildirimlerini yeniden TMT yapma; ruble fiyatları ve bakiye yükleme korundu
 - [x] Telefon öncelikli ürün kenar menüsü; 320/390 px ve dört dil, masaüstü dar/geniş şerit, ürün geçişi, kapatma ve taşma kontrolleri geçti
 - [x] Kenar menüsüne VPN tarifeleri bağlantısı ekleme; 320/390 px telefonda kapanma ve tarifelere geçiş, 1280 px dar/geniş menü doğrulandı
+- [x] Müşteriye sayfalı işlem geçmişi (sipariş, VPN, manuel/Binance yükleme, döviz) ve kolay erişilen sohbet düğmesi; geçici müşteri ve kontrollü kayıtlarla doğrulandı
