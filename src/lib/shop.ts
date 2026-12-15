@@ -20,13 +20,29 @@ export function shopText(translations: unknown, lang: Lang, field: string, base:
   return lang === "ru" || isName ? base : "";
 }
 
-type Priced = { price_rub: number; price_tmt: number; active: boolean; sort: number };
-export const variantPrice = (v: Pick<Priced, "price_rub" | "price_tmt">, region: Region) => Number(region === "TM" ? v.price_tmt : v.price_rub);
+type Prices = { price_rub: number; price_tmt: number; sale_price_rub?: number; sale_price_tmt?: number };
+type Priced = Prices & { active: boolean; sort: number };
+/** Regular price, before any discount. */
+export const listPrice = (v: Prices, region: Region) => Number(region === "TM" ? v.price_tmt : v.price_rub);
+/** A sale price counts only when it is a real discount; `buy_product` charges by the same rule. */
+export function salePrice(regular: number, sale: number): number {
+  return sale > 0 && sale < regular ? sale : regular;
+}
+/** What the buyer pays. */
+export const variantPrice = (v: Prices, region: Region) => salePrice(listPrice(v, region), Number((region === "TM" ? v.sale_price_tmt : v.sale_price_rub) ?? 0));
+/** Whole-percent discount shown next to a sale price: 100 → 75 is 25. */
+export function discountPercent(regular: number, sale: number): number {
+  return regular > 0 && salePrice(regular, sale) < regular ? Math.round((1 - sale / regular) * 100) : 0;
+}
+export const variantDiscount = (v: Prices, region: Region) => discountPercent(listPrice(v, region), variantPrice(v, region));
 
 /** Options without a price in the visitor's currency cannot be bought there, so they are hidden. */
 export function purchasable<T extends Priced>(variants: T[], region: Region): T[] {
-  return variants.filter((v) => v.active && variantPrice(v, region) > 0).sort((a, b) => a.sort - b.sort);
+  return variants.filter((v) => v.active && listPrice(v, region) > 0).sort((a, b) => a.sort - b.sort);
 }
+
+/** Biggest discount among a product's options, for the catalog badge. */
+export const bestDiscount = (variants: Priced[], region: Region) => Math.max(0, ...purchasable(variants, region).map((v) => variantDiscount(v, region)));
 
 export function fromPrice(variants: Priced[], region: Region): number | null {
   const prices = purchasable(variants, region).map((v) => variantPrice(v, region));

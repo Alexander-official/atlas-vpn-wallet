@@ -407,6 +407,8 @@ export type Database = {
           price_rub: number
           price_tmt: number
           product_id: string
+          sale_price_rub: number
+          sale_price_tmt: number
           sort: number
           translations: NonNullable<Json>
         }
@@ -419,6 +421,8 @@ export type Database = {
           price_rub?: number
           price_tmt?: number
           product_id: string
+          sale_price_rub?: number
+          sale_price_tmt?: number
           sort?: number
           translations?: NonNullable<Json>
         }
@@ -430,6 +434,8 @@ export type Database = {
           price_rub?: number
           price_tmt?: number
           product_id?: string
+          sale_price_rub?: number
+          sale_price_tmt?: number
           sort?: number
           translations?: NonNullable<Json>
         }

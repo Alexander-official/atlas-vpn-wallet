@@ -7,7 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 import { useT, type Key } from "@/lib/i18n";
 import { currencyForRegion, useRegion } from "@/lib/region";
-import { CATEGORIES, categoryOf, fromPrice, PAY_REGIONS, sellable, shopText, type Category } from "@/lib/shop";
+import { bestDiscount, CATEGORIES, categoryOf, fromPrice, PAY_REGIONS, sellable, shopText, type Category } from "@/lib/shop";
 
 export type Variant = Tables<"product_variants">;
 export type Product = Tables<"products"> & { product_variants: Variant[]; image_url: string | null };
@@ -77,10 +77,12 @@ export function CatalogGrid({ category, onCategory }: { category: string | undef
           const desc = shopText(p.translations, lang, "description", p.description);
           const badge = shopText(p.translations, lang, "badge", p.badge);
           const prices = [selectedRegion, ...PAY_REGIONS.filter((r) => r !== selectedRegion)].flatMap((r) => { const v = fromPrice(p.product_variants, r); return v === null ? [] : [money(v, currencyForRegion(r))]; });
+          const off = bestDiscount(p.product_variants, fromPrice(p.product_variants, selectedRegion) === null ? (PAY_REGIONS.find((r) => r !== selectedRegion) ?? selectedRegion) : selectedRegion);
           return (
             <Link key={p.id} to="/product/$id" params={{ id: p.id }} className="glass-card group flex flex-col overflow-hidden rounded-[28px] transition-transform duration-300 hover:-translate-y-1">
               <div className="relative">
                 <ProductImage url={p.image_url} title={title} color={p.color} className="aspect-[16/10]" />
+                {off > 0 && <span className="absolute right-3 top-3 rounded-full bg-destructive px-2.5 py-1 text-xs font-bold text-white">−{off}%</span>}
                 {badge && <span className="absolute left-3 top-3 rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-primary-foreground" style={{ background: p.color || "var(--primary)" }}>{badge}</span>}
               </div>
               <div className="flex flex-1 flex-col p-5">

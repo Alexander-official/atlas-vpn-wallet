@@ -99,6 +99,13 @@
       "when": 1797332867267,
       "tag": "0013_product_images_admin_only_read",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1797334001896,
+      "tag": "0014_shop_variant_sale_prices",
+      "breakpoints": true
     }
   ]
 }

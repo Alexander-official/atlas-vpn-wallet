@@ -58,8 +58,9 @@ use the editor.
 - SubscriptionCard owns post-purchase display and inline ConnectHelp; subscription-display computes expiry labels only, never live connectivity or remaining traffic. Why: keep presentation consistent without changing provisioning or billing.
 
 - Shop purchases go only through the `buy_product` RPC (stock row → instant delivery, else pending); delivery and cancel/refund go through `admin_deliver_order` / `admin_cancel_order`. Orders have no direct write grants. Why: balance and stock must change atomically.
-- Shop copy uses `shopText` (src/lib/shop.ts): names fall back to the base value, other text never borrows another language. Options with no price in the visitor's currency are hidden via `purchasable`.
-- Product images live in the private `product-images` bucket with admin-only storage rules; visitors get signed URLs only for published products from the `getProductImageUrls` server function, admins sign client-side with `signProductImages`. Never add a visitor read policy on the bucket (security finding).
-- The RU/TM country choice governs VPN only. The shop lists every product priced in any currency (`sellable`), shows both prices, and the product page lets the buyer pick the paying currency (`payRegion` only sets the default). Why: owner wants one shop for everyone.
+- Shop copy uses `shopText` (src/lib/shop.ts): names fall back to the base value, other text never borrows another language.
+- Product images: private `product-images` bucket, admin-only storage rules; visitors get signed URLs for published products only via `getProductImageUrls`. Never add a visitor read policy (security finding).
+- RU/TM country choice governs VPN only; the shop lists every product priced in any currency (`sellable`), shows both prices, and the buyer picks the paying currency (`payRegion` sets the default).
+- Shop discounts: per-option `sale_price_rub/tmt` (0 = none), valid only below the regular price; keep `salePrice` (shop.ts) in step with `buy_product`. Percent is computed, never stored.
 - Exchange is request-based: `create_exchange_request` snapshots the admin rate and payout; admins close requests by hand. Never credit balances from an exchange request.
 - Shop/exchange admin screens live in src/components/admin/*, not in admin.tsx. Why: admin.tsx is already very large.

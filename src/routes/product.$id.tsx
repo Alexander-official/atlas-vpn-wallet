@@ -9,7 +9,7 @@ import { categoryKey, money, ProductImage, useProducts } from "@/components/Cata
 import { errKey, useT } from "@/lib/i18n";
 import { useIsAdmin, useProfile, useSession } from "@/lib/auth";
 import { currencyForRegion, useRegion, type Region } from "@/lib/region";
-import { categoryOf, PAY_REGIONS, payRegion, purchasable, shopText, variantPrice } from "@/lib/shop";
+import { categoryOf, listPrice, PAY_REGIONS, payRegion, purchasable, shopText, variantDiscount, variantPrice } from "@/lib/shop";
 import { notifyEvent } from "@/lib/notify.functions";
 
 export const Route = createFileRoute("/product/$id")({
@@ -112,7 +112,15 @@ function ProductPage() {
                     return (
                       <button key={v.id} type="button" role="radio" aria-checked={on} onClick={() => setPicked(v.id)} className={`grid min-h-14 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-2xl border px-4 py-3 text-left transition-colors ${on ? "border-primary bg-primary/10" : "border-border bg-secondary/30 hover:border-primary/40"}`}>
                         <span className="min-w-0 text-sm font-semibold">{shopText(v.translations, lang, "label", v.label, true)}</span>
-                        <span className="font-display text-base font-bold">{money(variantPrice(v, selectedRegion), currency)}</span>
+                        <span className="text-right">
+                          {variantDiscount(v, selectedRegion) > 0 && (
+                            <span className="mb-0.5 flex items-center justify-end gap-1.5 text-xs">
+                              <s className="text-muted-foreground">{money(listPrice(v, selectedRegion), currency)}</s>
+                              <b className="rounded-full bg-destructive px-1.5 py-0.5 text-[10px] text-white">−{variantDiscount(v, selectedRegion)}%</b>
+                            </span>
+                          )}
+                          <span className="block font-display text-base font-bold">{money(variantPrice(v, selectedRegion), currency)}</span>
+                        </span>
                       </button>
                     );
                   })}

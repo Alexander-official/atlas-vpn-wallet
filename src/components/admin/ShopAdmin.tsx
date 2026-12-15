@@ -6,7 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 import { ProductImage, signProductImages } from "@/components/Catalog";
 import { LANGS, type Lang } from "@/lib/i18n";
-import { CATEGORIES, shopTr } from "@/lib/shop";
+import { CATEGORIES, discountPercent, shopTr } from "@/lib/shop";
 
 type Product = Tables<"products">;
 type Variant = Tables<"product_variants">;
@@ -210,15 +210,17 @@ function VariantRow({ variant, stock }: { variant: Variant; stock: Stock[] }) {
   const refresh = useRefresh();
   const tr = shopTr(variant.translations);
   const [labels, setLabels] = useState(Object.fromEntries(LANGS.map((l) => [l, tr[l]?.["label"] ?? (l === "ru" && variant.label !== NEW_VARIANT ? variant.label : "")])) as Record<Lang, string>);
-  const [d, setD] = useState({ price_rub: String(Number(variant.price_rub)), price_tmt: String(Number(variant.price_tmt)), active: variant.active, sort: variant.sort });
+  const [d, setD] = useState({ price_rub: String(Number(variant.price_rub)), price_tmt: String(Number(variant.price_tmt)), sale_rub: Number(variant.sale_price_rub) > 0 ? String(Number(variant.sale_price_rub)) : "", sale_tmt: Number(variant.sale_price_tmt) > 0 ? String(Number(variant.sale_price_tmt)) : "", active: variant.active, sort: variant.sort });
   const [accounts, setAccounts] = useState("");
   const save = useMutation({
     mutationFn: async () => {
       const label = labels.ru.trim() || LANGS.map((l) => labels[l].trim()).find(Boolean);
       const rub = Number(d.price_rub), tmt = Number(d.price_tmt);
       if (!label) throw new Error("Seçenek adını yaz.");
+      const saleRub = Number(d.sale_rub || 0), saleTmt = Number(d.sale_tmt || 0);
       if (!(rub >= 0) || !(tmt >= 0)) throw new Error("Fiyat 0 veya daha büyük olmalı.");
-      const { error } = await supabase.from("product_variants").update({ label, translations: Object.fromEntries(LANGS.map((l) => [l, { label: labels[l].trim() }])), price_rub: rub, price_tmt: tmt, active: d.active, sort: d.sort }).eq("id", variant.id);
+      if (!(saleRub >= 0) || !(saleTmt >= 0) || (saleRub > 0 && saleRub >= rub) || (saleTmt > 0 && saleTmt >= tmt)) throw new Error("İndirimli fiyat normal fiyattan düşük olmalı; indirim yoksa boş bırak.");
+      const { error } = await supabase.from("product_variants").update({ label, translations: Object.fromEntries(LANGS.map((l) => [l, { label: labels[l].trim() }])), price_rub: rub, price_tmt: tmt, sale_price_rub: saleRub, sale_price_tmt: saleTmt, active: d.active, sort: d.sort }).eq("id", variant.id);
       if (error) throw error;
     },
     onSuccess: () => { refresh(); toast.success("Seçenek kaydedildi"); }, onError: fail,
@@ -250,6 +252,15 @@ function VariantRow({ variant, stock }: { variant: Variant; stock: Stock[] }) {
       <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
         <label className="block text-xs text-muted-foreground">Fiyat ₽<input type="number" min="0" step="any" className={`${input} mt-1`} value={d.price_rub} onChange={(e) => setD({ ...d, price_rub: e.target.value })} /></label>
         <label className="block text-xs text-muted-foreground">Fiyat TMT<input type="number" min="0" step="any" className={`${input} mt-1`} value={d.price_tmt} onChange={(e) => setD({ ...d, price_tmt: e.target.value })} /></label>
+        {([["sale_rub", "price_rub", "₽"], ["sale_tmt", "price_tmt", "TMT"]] as const).map(([sale, price, unit]) => {
+          const off = discountPercent(Number(d[price]), Number(d[sale] || 0));
+          return (
+            <label key={sale} className="block text-xs text-muted-foreground">İndirimli fiyat {unit}
+              <input type="number" min="0" step="any" placeholder="indirim yok" className={`${input} mt-1`} value={d[sale]} onChange={(e) => setD({ ...d, [sale]: e.target.value })} />
+              <span className={`mt-1 block ${off > 0 ? "font-semibold text-destructive" : ""}`}>{off > 0 ? `%${off} indirim` : d[sale] ? "Normal fiyattan düşük olmalı" : "Boş = indirim yok"}</span>
+            </label>
+          );
+        })}
         <label className="block text-xs text-muted-foreground">Sıra<input type="number" className={`${input} mt-1`} value={d.sort} onChange={(e) => setD({ ...d, sort: Number(e.target.value) })} /></label>
         <label className="flex min-h-10 items-center gap-2 self-end text-sm"><input type="checkbox" checked={d.active} onChange={(e) => setD({ ...d, active: e.target.checked })} />Satışta</label>
       </div>

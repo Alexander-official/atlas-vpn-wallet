@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { bestDiscount, discountPercent, salePrice, variantDiscount, variantPrice } from "@/lib/shop";
 import { exchangeAmountError, exchangeReceive, fromPrice, pairLabel, payRegion, purchasable, sellable, shopText } from "@/lib/shop";
 
 const v = (price_rub: number, price_tmt: number, active = true, sort = 1) => ({ price_rub, price_tmt, active, sort });
@@ -25,6 +26,29 @@ describe("shop pricing", () => {
     expect(payRegion([v(500, 100)], "RU")).toBe("RU");
     expect(payRegion([v(0, 100)], "RU")).toBe("TM");
     expect(payRegion([v(500, 0)], "TM")).toBe("RU");
+  });
+});
+
+describe("shop discounts", () => {
+  it("shows 25% when a 100 TMT item is discounted to 75", () => {
+    expect(discountPercent(100, 75)).toBe(25);
+    const item = { price_rub: 500, price_tmt: 100, sale_price_rub: 0, sale_price_tmt: 75 };
+    expect(variantPrice(item, "TM")).toBe(75);
+    expect(variantDiscount(item, "TM")).toBe(25);
+  });
+  it("keeps the regular price where no discount is set or the sale price is not lower", () => {
+    const item = { price_rub: 500, price_tmt: 100, sale_price_rub: 0, sale_price_tmt: 75 };
+    expect(variantPrice(item, "RU")).toBe(500);
+    expect(variantDiscount(item, "RU")).toBe(0);
+    expect(salePrice(100, 100)).toBe(100);
+    expect(salePrice(100, 120)).toBe(100);
+    expect(discountPercent(100, 120)).toBe(0);
+  });
+  it("uses the discounted price as the starting price and the biggest discount as the badge", () => {
+    const list = [{ ...v(500, 100), sale_price_tmt: 75 }, { ...v(900, 200), sale_price_tmt: 100 }, { ...v(50, 10, false), sale_price_tmt: 1 }];
+    expect(fromPrice(list, "TM")).toBe(75);
+    expect(bestDiscount(list, "TM")).toBe(50);
+    expect(bestDiscount(list, "RU")).toBe(0);
   });
 });
 
