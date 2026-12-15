@@ -17,9 +17,9 @@ const dict = {
   binanceExpired: { ru: "Срок платежа истёк. Напишите в поддержку, если уже отправили деньги.", tr: "Ödeme süresi doldu. Parayı gönderdiysen desteğe yaz.", en: "Payment expired. Contact support if you already sent funds.", tk: "Tölegiň wagty gutardy. Pul iberen bolsaňyz goldawa ýazyň." },
   binancePaid: { ru: "Платёж подтверждён, баланс пополнен", tr: "Ödeme doğrulandı, bakiye yüklendi", en: "Payment verified, balance credited", tk: "Töleg tassyklandy, balans dolduryldy" },
 
-  heroTag: { ru: "Быстрый и приватный VPN", tr: "Hızlı ve gizli VPN", en: "Fast, private VPN", tk: "Çalt we gizlin VPN" },
-  heroTitle: { ru: "Интернет без границ.", tr: "Sınırsız internet.", en: "Internet without borders.", tk: "Serhetsiz internet." },
-  heroSub: { ru: "80 / 240 / 480 ГБ на весь срок подписки без ежемесячного сброса. Стабильные серверы и поддержка в Telegram. Оплата в рублях, манатах или криптовалюте.", tr: "Abonelik boyunca toplam 80 / 240 / 480 GB; aylık sıfırlama yok. Stabil sunucular ve Telegram desteği. Ruble, manat veya kripto ile ödeme.", en: "80 / 240 / 480 GB for the full subscription, with no monthly reset. Stable servers and Telegram support. Pay in rubles, manats or crypto.", tk: "Abunalygyň tutuş möhleti üçin 80 / 240 / 480 GB; aýlyk täzelenme ýok. Durnukly serwerler we Telegram goldawy. Rubl, manat ýa-da kripto bilen töleg." },
+  heroTag: { ru: "VPN, подписки и игровая валюта", tr: "VPN, abonelikler ve oyun parası", en: "VPN, subscriptions and game currency", tk: "VPN, abunalar we oýun puly" },
+  heroTitle: { ru: "Цифровые товары без границ.", tr: "Dijital ürünler, tek adreste.", en: "Digital goods without borders.", tk: "Sanly harytlar bir ýerde." },
+  heroSub: { ru: "Быстрый VPN, подписки на сервисы, игровая валюта и обмен валют. Оплата в рублях, манатах или криптовалюте, поддержка в Telegram.", tr: "Hızlı VPN, servis abonelikleri, oyun parası ve döviz. Ruble, manat veya kripto ile ödeme; Telegram desteği.", en: "Fast VPN, service subscriptions, game currency and currency exchange. Pay in rubles, manats or crypto, with Telegram support.", tk: "Çalt VPN, hyzmat abunalary, oýun puly we walýuta alyş-çalşy. Rubl, manat ýa-da kripto bilen töleg; Telegram goldawy." },
   plans: { ru: "Тарифы", tr: "Tarifeler", en: "Plans", tk: "Tarifler" },
   month: { ru: "мес.", tr: "ay", en: "mo", tk: "aý" },
   days: { ru: "дн.", tr: "gün", en: "days", tk: "gün" },
@@ -113,6 +113,54 @@ const dict = {
   vpnHelp: { ru: "Не получается подключиться?", tr: "Bağlanmakta zorlanıyor musun?", en: "Need a hand connecting?", tk: "Birikmekde kömek gerekmi?" },
   dismiss: { ru: "Закрыть сообщение", tr: "Mesajı kapat", en: "Dismiss message", tk: "Habary ýap" },
   gift: { ru: "Подарок", tr: "Hediye", en: "Gift", tk: "Sowgat" },
+  shop: { ru: "Магазин", tr: "Mağaza", en: "Shop", tk: "Dükan" },
+  shopSub: { ru: "Подписки, аккаунты и игровая валюта с оплатой с баланса.", tr: "Abonelikler, hesaplar ve oyun parası; bakiyenden ödenir.", en: "Subscriptions, accounts and game currency, paid from your balance.", tk: "Abunalar, hasaplar we oýun puly; balansdan tölenýär." },
+  shopEmpty: { ru: "В этой категории пока нет товаров.", tr: "Bu kategoride henüz ürün yok.", en: "No products in this category yet.", tk: "Bu kategoriýada entek haryt ýok." },
+  catAll: { ru: "Все", tr: "Hepsi", en: "All", tk: "Hemmesi" },
+  cat_streaming: { ru: "Кино и сериалы", tr: "Film ve dizi", en: "Streaming", tk: "Kino we serial" },
+  cat_music: { ru: "Музыка", tr: "Müzik", en: "Music", tk: "Aýdym-saz" },
+  cat_ai: { ru: "Нейросети", tr: "Yapay zekâ", en: "AI tools", tk: "Emeli aň" },
+  cat_games: { ru: "Игры", tr: "Oyunlar", en: "Games", tk: "Oýunlar" },
+  cat_other: { ru: "Другое", tr: "Diğer", en: "Other", tk: "Beýleki" },
+  priceFrom: { ru: "от", tr: "başlangıç", en: "from", tk: "başlap" },
+  shopUnavailable: { ru: "Недоступно в вашей валюте", tr: "Senin para biriminde satışta değil", en: "Not sold in your currency", tk: "Siziň walýutaňyzda satylmaýar" },
+  shopChoose: { ru: "Выберите вариант", tr: "Seçeneğini belirle", en: "Choose an option", tk: "Görnüşi saýlaň" },
+  shopInstant: { ru: "Есть в наличии — данные придут сразу после оплаты.", tr: "Stokta var — bilgiler ödemeden hemen sonra gelir.", en: "In stock — details arrive right after payment.", tk: "Ammarda bar — maglumat tölegden soň derrew gelýär." },
+  shopManual: { ru: "После оплаты заказ выдаст администратор.", tr: "Ödemeden sonra siparişi yönetici teslim eder.", en: "After payment an administrator delivers the order.", tk: "Tölegden soň sargydy administrator berýär." },
+  shopLogin: { ru: "Войти, чтобы купить", tr: "Satın almak için giriş yap", en: "Sign in to buy", tk: "Satyn almak üçin giriň" },
+  shopNotFound: { ru: "Товар не найден или снят с продажи.", tr: "Ürün bulunamadı veya satıştan kaldırıldı.", en: "This product was not found or is no longer sold.", tk: "Haryt tapylmady ýa-da satuwdan aýryldy." },
+  shopBack: { ru: "Назад в магазин", tr: "Mağazaya dön", en: "Back to shop", tk: "Dükana dolan" },
+  shopBalance: { ru: "Ваш баланс", tr: "Bakiyen", en: "Your balance", tk: "Balansyňyz" },
+  shopTopup: { ru: "Пополнить баланс", tr: "Bakiye yükle", en: "Top up balance", tk: "Balansy doldur" },
+  myOrders: { ru: "Мои заказы", tr: "Siparişlerim", en: "My orders", tk: "Sargytlarym" },
+  orderDelivered: { ru: "Выдан", tr: "Teslim edildi", en: "Delivered", tk: "Berildi" },
+  orderPending: { ru: "Готовится", tr: "Hazırlanıyor", en: "Being prepared", tk: "Taýýarlanýar" },
+  orderCancelled: { ru: "Отменён, деньги возвращены", tr: "İptal edildi, para iade edildi", en: "Cancelled and refunded", tk: "Ýatyryldy, pul gaýtaryldy" },
+  orderPendingHint: { ru: "Заказ оплачен. Администратор выдаст его, и данные появятся здесь.", tr: "Sipariş ödendi. Yönetici teslim edince bilgiler burada görünecek.", en: "Your order is paid. The details will appear here once an administrator delivers it.", tk: "Sargyt tölendi. Administrator berenden soň maglumat şu ýerde görner." },
+  orderData: { ru: "Данные заказа", tr: "Sipariş bilgileri", en: "Order details", tk: "Sargyt maglumaty" },
+  orderCopy: { ru: "Скопировать", tr: "Kopyala", en: "Copy", tk: "Göçür" },
+  orderDoneInstant: { ru: "Оплачено. Данные заказа уже в кабинете.", tr: "Ödendi. Sipariş bilgilerin panelinde hazır.", en: "Paid. Your order details are ready in the dashboard.", tk: "Tölendi. Sargyt maglumaty kabinetde taýýar." },
+  orderDoneManual: { ru: "Оплачено. Администратор выдаст заказ.", tr: "Ödendi. Siparişi yönetici teslim edecek.", en: "Paid. An administrator will deliver your order.", tk: "Tölendi. Sargydy administrator berer." },
+  err_note_required: { ru: "Заполните поле с данными для заказа.", tr: "Sipariş için istenen bilgiyi yaz.", en: "Fill in the detail requested for this order.", tk: "Sargyt üçin soralýan maglumaty ýazyň." },
+  err_not_available: { ru: "Сейчас это недоступно.", tr: "Bu şu an satışta değil.", en: "This is not available right now.", tk: "Bu häzir elýeterli däl." },
+  exchange: { ru: "Обмен валют", tr: "Döviz", en: "Exchange", tk: "Walýuta alyş-çalşy" },
+  exchangeSub: { ru: "Оставьте заявку — администратор свяжется в чате поддержки и проведёт обмен.", tr: "Talep bırak; yönetici destek sohbetinden yazıp işlemi tamamlar.", en: "Leave a request — an administrator will message you in support chat and complete the exchange.", tk: "Arza galdyryň — administrator goldaw çatynda ýazyp alyş-çalşy tamamlar." },
+  exchangeNone: { ru: "Курсы пока не опубликованы.", tr: "Henüz yayında kur yok.", en: "No rates are published yet.", tk: "Entek kurs çap edilmedi." },
+  exchangeGive: { ru: "Отдаёте", tr: "Verdiğin", en: "You give", tk: "Berýäňiz" },
+  exchangeGet: { ru: "Получаете", tr: "Aldığın", en: "You get", tk: "Alýaňyz" },
+  exchangeRate: { ru: "Курс", tr: "Kur", en: "Rate", tk: "Kurs" },
+  exchangeDetails: { ru: "Куда отправить деньги", tr: "Paranın gönderileceği yer", en: "Where to send your money", tk: "Puly nirä ibermeli" },
+  exchangeDetailsHint: { ru: "Номер карты, телефон или адрес кошелька", tr: "Kart numarası, telefon veya cüzdan adresi", en: "Card number, phone or wallet address", tk: "Kart belgisi, telefon ýa-da gapjyk salgysy" },
+  exchangeSubmit: { ru: "Оставить заявку", tr: "Talep oluştur", en: "Send request", tk: "Arza iber" },
+  exchangeLogin: { ru: "Войти, чтобы оставить заявку", tr: "Talep için giriş yap", en: "Sign in to send a request", tk: "Arza üçin giriň" },
+  exchangeMin: { ru: "Минимум", tr: "En az", en: "Minimum", tk: "Iň az" },
+  exchangeMax: { ru: "Максимум", tr: "En çok", en: "Maximum", tk: "Iň köp" },
+  exchangeMine: { ru: "Мои заявки", tr: "Taleplerim", en: "My requests", tk: "Arzalarym" },
+  exchangeDone: { ru: "Выполнено", tr: "Tamamlandı", en: "Completed", tk: "Tamamlandy" },
+  exchangeMsg: { ru: "Заявка на обмен", tr: "Döviz talebi", en: "Exchange request", tk: "Alyş-çalyş arzasy" },
+  err_too_many_pending: { ru: "У вас уже есть 3 открытые заявки. Дождитесь ответа.", tr: "Zaten 3 açık talebin var. Yanıtı bekle.", en: "You already have 3 open requests. Please wait for a reply.", tk: "Eýýäm 3 açyk arzaňyz bar. Jogaba garaşyň." },
+  err_bad_amount: { ru: "Проверьте сумму: она вне допустимых пределов.", tr: "Tutarı kontrol et: izin verilen aralığın dışında.", en: "Check the amount: it is outside the allowed range.", tk: "Mukdary barlaň: rugsat edilen çäkden daşary." },
+  err_details_required: { ru: "Укажите, куда отправить деньги.", tr: "Paranın gönderileceği yeri yaz.", en: "Tell us where to send your money.", tk: "Puly nirä ibermelidigini ýazyň." },
 } satisfies Record<string, Record<Lang, string>>;
 
 export type Key = keyof typeof dict;
@@ -143,5 +191,10 @@ export function errKey(e: unknown): Key | null {
   const m = e instanceof Error ? e.message : typeof e === "object" && e && "message" in e ? String((e as { message: unknown }).message) : "";
   if (m.includes("insufficient_balance")) return "err_insufficient_balance";
   if (m.includes("trial_used")) return "err_trial_used";
+  if (m.includes("note_required")) return "err_note_required";
+  if (m.includes("not_available")) return "err_not_available";
+  if (m.includes("too_many_pending")) return "err_too_many_pending";
+  if (m.includes("bad_amount")) return "err_bad_amount";
+  if (m.includes("details_required")) return "err_details_required";
   return null;
 }

@@ -56,3 +56,9 @@ use the editor.
 - The legacy traffic_gb_month columns hold full-subscription GB quotas; pass them as trafficGbTotal and provision with no_reset for purchases and both gift paths. Why: quotas are for the entire term, not renewed monthly; retaining column names keeps deployed RPCs compatible.
 
 - SubscriptionCard owns post-purchase display and inline ConnectHelp; subscription-display computes expiry labels only, never live connectivity or remaining traffic. Why: keep presentation consistent without changing provisioning or billing.
+
+- Shop purchases go only through the `buy_product` RPC (stock row → instant delivery, else pending); delivery and cancel/refund go through `admin_deliver_order` / `admin_cancel_order`. Orders have no direct write grants. Why: balance and stock must change atomically.
+- Shop copy uses `shopText` (src/lib/shop.ts): names fall back to the base value, other text never borrows another language. Options with no price in the visitor's currency are hidden via `purchasable`.
+- Product images live in the private `product-images` bucket and are shown through batched signed URLs (`signProductImages`); public buckets are blocked in this workspace.
+- Exchange is request-based: `create_exchange_request` snapshots the admin rate and payout; admins close requests by hand. Never credit balances from an exchange request.
+- Shop/exchange admin screens live in src/components/admin/*, not in admin.tsx. Why: admin.tsx is already very large.

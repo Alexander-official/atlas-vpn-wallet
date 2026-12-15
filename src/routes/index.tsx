@@ -1,17 +1,20 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Gauge, Headphones, ShieldCheck, Zap } from "lucide-react";
+import { z } from "zod";
+import { CatalogGrid } from "@/components/Catalog";
+import { ArrowLeftRight, Gauge, Headphones, ShieldCheck, Zap } from "lucide-react";
 import { PlansGrid } from "@/components/Plans";
 import { useT } from "@/lib/i18n";
 import { useSession } from "@/lib/auth";
 import { BrandMark } from "@/components/BrandMark";
 
 export const Route = createFileRoute("/")({
+  validateSearch: z.object({ cat: z.string().optional() }),
   head: () => ({
     meta: [
-      { title: "ShopZara — fast, private VPN" },
-      { name: "description", content: "VPN plans from 199₽ / 150 TMT a month. 80 / 240 / 480 GB total traffic for 1 / 3 / 6 months, with no monthly reset. Telegram support." },
-      { property: "og:title", content: "ShopZara — fast, private VPN" },
-      { property: "og:description", content: "VPN plans from 199₽ / 150 TMT a month. 80 / 240 / 480 GB total traffic for 1 / 3 / 6 months, with no monthly reset. Telegram support." },
+      { title: "ShopZara — VPN, subscriptions and game currency" },
+      { name: "description", content: "VPN plans from 199₽ / 150 TMT a month, subscriptions to popular services, game currency and currency exchange. Telegram support." },
+      { property: "og:title", content: "ShopZara — VPN, subscriptions and game currency" },
+      { property: "og:description", content: "VPN plans from 199₽ / 150 TMT a month, subscriptions to popular services, game currency and currency exchange. Telegram support." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -22,6 +25,8 @@ export const Route = createFileRoute("/")({
 function Index() {
   const { t } = useT();
   const { session } = useSession();
+  const { cat } = Route.useSearch();
+  const navigate = Route.useNavigate();
   const target = session ? "/dashboard" : "/auth";
   const words = t("heroTitle").split(" ");
   return (
@@ -85,6 +90,19 @@ function Index() {
             <span className="text-sm font-semibold">{f.label}</span><span className="ml-auto font-mono text-[10px] text-muted-foreground">{f.n}</span>
           </div>
         ))}
+      </section>
+
+      <section id="shop" className="mx-auto max-w-6xl scroll-mt-24 px-4 pt-10">
+        <div className="mb-7">
+          <div className="font-mono text-[11px] uppercase tracking-[0.18em] text-primary">ShopZara / {t("shop")}</div>
+          <h2 className="mt-2 font-display text-4xl font-bold tracking-tight">{t("shop")}</h2>
+          <p className="mt-3 max-w-xl text-sm leading-6 text-muted-foreground">{t("shopSub")}</p>
+        </div>
+        <CatalogGrid category={cat} onCategory={(next) => navigate({ to: ".", search: next ? { cat: next } : {}, resetScroll: false, replace: true })} />
+        <Link to="/exchange" className="glass-card mt-4 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 rounded-[28px] p-5 transition-transform duration-300 hover:-translate-y-1 sm:p-6">
+          <span className="min-w-0"><span className="block font-display text-xl font-bold tracking-tight">{t("exchange")}</span><span className="mt-1 block text-sm leading-5 text-muted-foreground">{t("exchangeSub")}</span></span>
+          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-primary/10 text-primary"><ArrowLeftRight className="h-5 w-5" /></span>
+        </Link>
       </section>
 
       <section id="plans" className="mx-auto max-w-6xl scroll-mt-24 px-4 pb-24 pt-12">

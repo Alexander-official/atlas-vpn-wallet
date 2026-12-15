@@ -16,6 +16,9 @@ import type { PlanTr, TrField } from "@/components/Plans";
 import { NEW_YEAR_QUERY_KEY, useNewYearSetting } from "@/components/NewYear";
 import { parseCountries, serializeCountries, editorText, type CountryRow } from "@/lib/plan-editor";
 import { AdminPassword } from "@/components/AdminPassword";
+import { ShopAdmin } from "@/components/admin/ShopAdmin";
+import { OrdersAdmin } from "@/components/admin/OrdersAdmin";
+import { ExchangeAdmin } from "@/components/admin/ExchangeAdmin";
 import { BinanceAdmin } from "@/components/BinanceAdmin";
 import { activateTelegramBot, testTelegramNotification } from "@/lib/notify.functions";
 
@@ -26,7 +29,7 @@ export const Route = createFileRoute("/_authenticated/admin")({
   component: AdminPage,
 });
 
-const TABS = ["Mesajlar", "Ödemeler", "Kullanıcılar", "Abonelikler", "Tarifeler", "Ayarlar"] as const;
+const TABS = ["Mesajlar", "Siparişler", "Ödemeler", "Döviz", "Kullanıcılar", "Ürünler", "Abonelikler", "Tarifeler", "Ayarlar"] as const;
 const input = "rounded-lg border border-input bg-background px-3 py-2 text-sm outline-hidden focus:border-primary";
 const btn = "rounded-full bg-primary px-4 py-1.5 text-sm font-semibold text-primary-foreground disabled:opacity-50";
 
@@ -57,6 +60,9 @@ function AdminPage() {
           <button key={x} onClick={() => setTab(x)} className={`shrink-0 rounded-full border px-4 py-2 text-sm ${tab === x ? "border-primary bg-primary text-primary-foreground" : "border-border"}`}>{x}</button>
         ))}
       </div>
+      {tab === "Siparişler" && <OrdersAdmin />}
+      {tab === "Ürünler" && <ShopAdmin />}
+      {tab === "Döviz" && <ExchangeAdmin />}
       {tab === "Ödemeler" && <Topups />}
       {tab === "Abonelikler" && <Subs />}
       {tab === "Kullanıcılar" && <Users />}

@@ -353,3 +353,10 @@
   .new-year-flake { display: none; }
   .new-year-bulb { animation: none; }
 }
+
+@utility product-fallback {
+  color: var(--accent-c, var(--primary));
+  background:
+    radial-gradient(120% 90% at 15% 0%, color-mix(in oklab, var(--accent-c, var(--primary)) 34%, transparent), transparent 60%),
+    linear-gradient(160deg, color-mix(in oklab, var(--foreground) 9%, transparent), color-mix(in oklab, var(--foreground) 2%, transparent));
+}

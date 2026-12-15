@@ -1,0 +1,53 @@
+import { describe, expect, it } from "vitest";
+import { exchangeAmountError, exchangeReceive, fromPrice, pairLabel, purchasable, shopText } from "@/lib/shop";
+
+const v = (price_rub: number, price_tmt: number, active = true, sort = 1) => ({ price_rub, price_tmt, active, sort });
+
+describe("shop pricing", () => {
+  it("hides options that have no price in the visitor's currency", () => {
+    const list = [v(199, 0, true, 2), v(0, 150, true, 1), v(500, 400, false, 3)];
+    expect(purchasable(list, "RU")).toEqual([list[0]]);
+    expect(purchasable(list, "TM")).toEqual([list[1]]);
+  });
+  it("shows the lowest purchasable price, or none", () => {
+    expect(fromPrice([v(549, 430), v(199, 150), v(50, 40, false)], "RU")).toBe(199);
+    expect(fromPrice([v(549, 430), v(199, 150)], "TM")).toBe(150);
+    expect(fromPrice([v(0, 0)], "RU")).toBeNull();
+  });
+});
+
+describe("shop text", () => {
+  const tr = { tr: { title: "", description: "", label: "1 ay" }, en: { description: "Shared plan" } };
+  it("keeps brand names when a language has no own title", () => {
+    expect(shopText(tr, "tr", "title", "Netflix", true)).toBe("Netflix");
+    expect(shopText(tr, "tk", "title", "Netflix", true)).toBe("Netflix");
+    expect(shopText(tr, "tr", "label", "1 месяц", true)).toBe("1 ay");
+  });
+  it("never borrows another language's description", () => {
+    expect(shopText(tr, "tr", "description", "Русский текст")).toBe("");
+    expect(shopText(tr, "tk", "description", "Русский текст")).toBe("");
+    expect(shopText(tr, "en", "description", "Русский текст")).toBe("Shared plan");
+    expect(shopText(tr, "ru", "description", "Русский текст")).toBe("Русский текст");
+  });
+});
+
+describe("exchange", () => {
+  it("computes the payout from the admin rate, rounded to 2 decimals", () => {
+    expect(exchangeReceive(1000, 0.25)).toBe(250);
+    expect(exchangeReceive(10, 19.555)).toBe(195.55);
+    expect(exchangeReceive(0, 5)).toBe(0);
+    expect(exchangeReceive(10, 0)).toBe(0);
+  });
+  it("enforces the admin's minimum and maximum", () => {
+    const limits = { min_amount: 100, max_amount: 5000 };
+    expect(exchangeAmountError(0, limits)).toBe("bad");
+    expect(exchangeAmountError(99, limits)).toBe("min");
+    expect(exchangeAmountError(5001, limits)).toBe("max");
+    expect(exchangeAmountError(100, limits)).toBeNull();
+    expect(exchangeAmountError(999999, { min_amount: 0, max_amount: null })).toBeNull();
+  });
+  it("labels the chain on the sending side", () => {
+    expect(pairLabel({ from_code: "USDT", to_code: "TMT", chain: "TRC20" })).toBe("USDT (TRC20) → TMT");
+    expect(pairLabel({ from_code: "RUB", to_code: "TMT", chain: "" })).toBe("RUB → TMT");
+  });
+});

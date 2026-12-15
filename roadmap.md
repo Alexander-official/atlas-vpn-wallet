@@ -38,3 +38,8 @@
 - [x] Satın alma sonrası deneyimi dört dilde ve telefonda kontrol etme (geçici müşteri, kontrollü ödeme yanıtı; gerçek ödeme yapılmadı)
 - [x] Destek sohbetine belirgin geri düğmesi ve daha rahat telefon düzeni ekleme; 390/320 px gerçek müşteri oturumu testi geçti
 - [x] Canlı Telegram botunu düzeltme: boş webhook yeniden kaydedildi; 6 bekleyen komut 200 ile işlendi, hata ve bekleyen mesaj kalmadı
+
+- [x] Mağaza: ürün kataloğu, ürün sayfası, satın alma (stok varsa anında, yoksa elle teslim), siparişlerim; geçici müşteriyle test edildi
+- [x] Mağaza yönetimi: ürün/seçenek/stok/foto düzenleme, sipariş teslim/iptal-iade, ödeme anında bot bildirimi; geçici yöneticiyle test edildi
+- [x] Döviz: kur etiketli yönler, müşteri talebi, yönetici tamamlama/red; 1 USDT (TRC20) = 23 TMT, 1000 RUB = 200 TMT yayında
+- [ ] Hazır ürünlerin (Netflix, Spotify, Prime Video, ChatGPT Plus, Claude Pro, PUBG UC) fiyat, foto ve açıklamaları sahibinden bekleniyor; şu an gizli

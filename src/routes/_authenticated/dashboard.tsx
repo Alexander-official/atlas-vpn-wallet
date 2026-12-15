@@ -11,6 +11,7 @@ import { useProfile } from "@/lib/auth";
 import { useServerFn } from "@tanstack/react-start";
 import { purchasePlan } from "@/lib/vpn.functions";
 import { SubscriptionCard } from "@/components/SubscriptionCard";
+import { MyOrders } from "@/components/MyOrders";
 import { notifyEvent } from "@/lib/notify.functions";
 import { currencyForRegion, priceForRegion, useRegion } from "@/lib/region";
 
@@ -133,6 +134,8 @@ function Dashboard() {
           </div>
         ) : <p className="rounded-2xl border border-dashed border-border p-6 text-sm text-muted-foreground">{t("noSubs")}</p>}
       </section>
+
+      <MyOrders userId={userId} />
 
       <section>
         <div className="mb-2 font-mono text-[10px] uppercase tracking-[0.18em] text-primary">ShopZara / VPN</div>

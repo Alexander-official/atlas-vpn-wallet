@@ -5,7 +5,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 // Builds the notification from database rows the caller can read, so clients cannot send arbitrary text.
 export const notifyEvent = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ kind: z.enum(["topup", "message"]), id: z.string().uuid() }).parse(d))
+  .inputValidator((d) => z.object({ kind: z.enum(["topup", "message", "order", "exchange"]), id: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     const { notifyAdmin, esc, telegramCredentials } = await import("./telegram.server");
@@ -16,6 +16,15 @@ export const notifyEvent = createServerFn({ method: "POST" })
       const { data: t } = await supabase.from("topups").select("amount, method, user_id").eq("id", data.id).single();
       if (!t || t.user_id !== userId) return { ok: false };
       return await notifyAdmin(`💰 <b>Yeni bakiye talebi</b>\n${who}\n${Number(t.amount)} ${t.method === "tmt" ? "TMT" : "₽ (T-Bank)"}`, telegram, { inline_keyboard: [[{ text: "Onayla", callback_data: `/approve ${data.id}` }, { text: "Reddet", callback_data: `/reject ${data.id}` }]] });
+    } else if (data.kind === "order") {
+      const { data: o } = await supabase.from("orders").select("user_id, product_title, variant_label, price, currency, status, customer_note").eq("id", data.id).single();
+      if (!o || o.user_id !== userId) return { ok: false };
+      const state = o.status === "delivered" ? "✅ Stoktan otomatik teslim edildi" : "⏳ <b>Elle teslim bekliyor</b> — panelde Siparişler";
+      return await notifyAdmin(`🛒 <b>Yeni sipariş ödendi</b>\n${who}\n${esc(o.product_title)} · ${esc(o.variant_label)} — ${Number(o.price)} ${o.currency === "tmt" ? "TMT" : "₽"}${o.customer_note ? `\nMüşteri notu: <code>${esc(o.customer_note)}</code>` : ""}\n${state}`, telegram);
+    } else if (data.kind === "exchange") {
+      const { data: x } = await supabase.from("exchange_requests").select("user_id, from_code, to_code, chain, amount, rate, receive_amount, details").eq("id", data.id).single();
+      if (!x || x.user_id !== userId) return { ok: false };
+      return await notifyAdmin(`💱 <b>Yeni döviz talebi</b>\n${who}\n${Number(x.amount)} ${esc(x.from_code)}${x.chain ? ` (${esc(x.chain)})` : ""} → ${Number(x.receive_amount)} ${esc(x.to_code)}\nKur: ${Number(x.rate)}\nÖdeme yeri: <code>${esc(x.details)}</code>`, telegram);
     } else {
       const { data: m } = await supabase.from("messages").select("body, image_path, sender_id, user_id").eq("id", data.id).single();
       if (!m || m.sender_id !== userId || m.user_id !== userId) return { ok: false };

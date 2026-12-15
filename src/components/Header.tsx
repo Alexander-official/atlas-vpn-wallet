@@ -27,9 +27,11 @@ export function Header() {
     </Link>
   );
   const navigation = (
-    <nav className="flex min-w-0 flex-1 items-center gap-1" aria-label={t("dashboard")}>
+    <nav className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto" aria-label={t("dashboard")}>
       {session && !isAdmin && <Link to="/dashboard" className={link}>{t("dashboard")}</Link>}
       {session && !isAdmin && <Link to="/support" className={link}>{t("support")}</Link>}
+      {!isAdmin && <Link to="/" hash="shop" className={link}>{t("shop")}</Link>}
+      {!isAdmin && <Link to="/exchange" className={link}>{t("exchange")}</Link>}
       {isAdmin && (
         <Link to="/admin" aria-label="Panel" className="rounded-xl border border-border bg-secondary/50 p-2 text-muted-foreground transition-colors hover:text-foreground sm:p-2.5">
           <ShieldCheck className="h-4 w-4" />

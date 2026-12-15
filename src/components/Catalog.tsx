@@ -1,0 +1,100 @@
+import { Link } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { ArrowUpRight } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import type { Tables } from "@/integrations/supabase/types";
+import { useT, type Key } from "@/lib/i18n";
+import { currencyForRegion, useRegion } from "@/lib/region";
+import { CATEGORIES, categoryOf, fromPrice, shopText, type Category } from "@/lib/shop";
+
+export type Variant = Tables<"product_variants">;
+export type Product = Tables<"products"> & { product_variants: Variant[]; image_url: string | null };
+
+/** Signed image links last an hour, so lists are refreshed well before they expire. */
+export async function signProductImages(paths: string[]): Promise<Record<string, string>> {
+  if (!paths.length) return {};
+  const { data } = await supabase.storage.from("product-images").createSignedUrls(paths, 3600);
+  return Object.fromEntries((data ?? []).flatMap((x) => (x.path && x.signedUrl ? [[x.path, x.signedUrl]] : [])));
+}
+
+export function useProducts() {
+  return useQuery({
+    queryKey: ["products"],
+    staleTime: 20 * 60 * 1000,
+    refetchInterval: 20 * 60 * 1000,
+    queryFn: async (): Promise<Product[]> => {
+      const { data, error } = await supabase.from("products").select("*, product_variants(*)").eq("active", true).order("sort").order("id");
+      if (error) throw error;
+      const urls = await signProductImages(data.flatMap((p) => (p.image_path ? [p.image_path] : [])));
+      return data.map((p) => ({ ...p, image_url: p.image_path ? (urls[p.image_path] ?? null) : null }));
+    },
+  });
+}
+
+export const categoryKey = (c: Category): Key => `cat_${c}`;
+export const money = (value: number, currency: "rub" | "tmt") => `${Number(value)} ${currency === "rub" ? "₽" : "TMT"}`;
+
+export function ProductImage({ url, title, color, className = "", eager = false }: { url: string | null; title: string; color: string; className?: string; eager?: boolean }) {
+  return (
+    <div className={`relative overflow-hidden bg-secondary/50 ${className}`} style={{ ["--accent-c" as string]: color || "var(--primary)" }}>
+      {url ? (
+        <img src={url} alt={title} width={640} height={480} loading={eager ? "eager" : "lazy"} {...(eager ? { fetchPriority: "high" as const } : {})} className="h-full w-full object-cover" />
+      ) : (
+        <div className="product-fallback grid h-full w-full place-items-center font-display text-5xl font-bold" aria-hidden>{title.trim().charAt(0).toUpperCase()}</div>
+      )}
+    </div>
+  );
+}
+
+export function CatalogGrid({ category, onCategory }: { category: string | undefined; onCategory: (c: Category | undefined) => void }) {
+  const { t, lang } = useT();
+  const { region } = useRegion();
+  const selectedRegion = region ?? "RU";
+  const currency = currencyForRegion(selectedRegion);
+  const { data: products, isLoading } = useProducts();
+  const all = products ?? [];
+  const present = CATEGORIES.filter((c) => all.some((p) => categoryOf(p.category) === c));
+  const active = present.find((c) => c === category);
+  const list = active ? all.filter((p) => categoryOf(p.category) === active) : all;
+  const chip = (on: boolean) => `min-h-10 shrink-0 rounded-full border px-4 text-sm font-medium transition-colors ${on ? "border-primary bg-primary text-primary-foreground" : "border-border bg-secondary/40 text-muted-foreground hover:text-foreground"}`;
+
+  if (isLoading) return <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{[0, 1, 2].map((i) => <div key={i} className="glass-card h-72 animate-pulse rounded-[28px]" />)}</div>;
+  if (!all.length) return <p className="rounded-2xl border border-dashed border-border p-6 text-sm text-muted-foreground">{t("shopEmpty")}</p>;
+  return (
+    <div>
+      {present.length > 1 && (
+        <div className="mb-5 flex gap-2 overflow-x-auto pb-1" role="group" aria-label={t("shop")}>
+          <button type="button" aria-pressed={!active} onClick={() => onCategory(undefined)} className={chip(!active)}>{t("catAll")}</button>
+          {present.map((c) => <button key={c} type="button" aria-pressed={active === c} onClick={() => onCategory(c)} className={chip(active === c)}>{t(categoryKey(c))}</button>)}
+        </div>
+      )}
+      <div className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
+        {list.map((p) => {
+          const title = shopText(p.translations, lang, "title", p.title, true);
+          const desc = shopText(p.translations, lang, "description", p.description);
+          const badge = shopText(p.translations, lang, "badge", p.badge);
+          const price = fromPrice(p.product_variants, selectedRegion);
+          return (
+            <Link key={p.id} to="/product/$id" params={{ id: p.id }} className="glass-card group flex flex-col overflow-hidden rounded-[28px] transition-transform duration-300 hover:-translate-y-1">
+              <div className="relative">
+                <ProductImage url={p.image_url} title={title} color={p.color} className="aspect-[16/10]" />
+                {badge && <span className="absolute left-3 top-3 rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-primary-foreground" style={{ background: p.color || "var(--primary)" }}>{badge}</span>}
+              </div>
+              <div className="flex flex-1 flex-col p-5">
+                <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground">{t(categoryKey(categoryOf(p.category)))}</div>
+                <h3 className="mt-2 font-display text-xl font-bold tracking-tight">{title}</h3>
+                {desc && <p className="mt-2 line-clamp-2 text-sm leading-5 text-muted-foreground">{desc}</p>}
+                <div className="mt-5 flex flex-1 items-end justify-between gap-3">
+                  {price === null ? <span className="text-xs text-muted-foreground">{t("shopUnavailable")}</span> : (
+                    <span className="font-display text-xl font-bold tracking-tight"><span className="mr-1.5 text-xs font-medium text-muted-foreground">{t("priceFrom")}</span>{money(price, currency)}</span>
+                  )}
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground"><ArrowUpRight className="h-4 w-4" /></span>
+                </div>
+              </div>
+            </Link>
+          );
+        })}
+      </div>
+    </div>
+  );
+}

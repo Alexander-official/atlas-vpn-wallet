@@ -87,6 +87,109 @@ export type Database = {
         }
         Relationships: []
       }
+      exchange_rates: {
+        Row: {
+          active: boolean
+          chain: string
+          created_at: string
+          from_code: string
+          id: string
+          max_amount: number | null
+          min_amount: number
+          note: string
+          rate: number
+          sort: number
+          to_code: string
+          translations: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          chain?: string
+          created_at?: string
+          from_code: string
+          id?: string
+          max_amount?: number | null
+          min_amount?: number
+          note?: string
+          rate?: number
+          sort?: number
+          to_code: string
+          translations?: NonNullable<Json>
+        }
+        Update: {
+          active?: boolean
+          chain?: string
+          created_at?: string
+          from_code?: string
+          id?: string
+          max_amount?: number | null
+          min_amount?: number
+          note?: string
+          rate?: number
+          sort?: number
+          to_code?: string
+          translations?: NonNullable<Json>
+        }
+        Relationships: []
+      }
+      exchange_requests: {
+        Row: {
+          admin_note: string
+          amount: number
+          chain: string
+          created_at: string
+          details: string
+          from_code: string
+          id: string
+          rate: number
+          rate_id: string | null
+          receive_amount: number
+          status: string
+          to_code: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          admin_note?: string
+          amount: number
+          chain?: string
+          created_at?: string
+          details?: string
+          from_code: string
+          id?: string
+          rate: number
+          rate_id?: string | null
+          receive_amount: number
+          status?: string
+          to_code: string
+          user_id: string
+        }
+        Update: {
+          admin_note?: string
+          amount?: number
+          chain?: string
+          created_at?: string
+          details?: string
+          from_code?: string
+          id?: string
+          rate?: number
+          rate_id?: string | null
+          receive_amount?: number
+          status?: string
+          to_code?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "exchange_requests_rate_id_fkey"
+            columns: ["rate_id"]
+            isOneToOne: false
+            referencedRelation: "exchange_rates"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       messages: {
         Row: {
           body: string | null
@@ -126,6 +229,73 @@ export type Database = {
             columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      orders: {
+        Row: {
+          admin_note: string
+          created_at: string
+          currency: string
+          customer_note: string
+          delivered_at: string | null
+          delivery_content: string | null
+          id: string
+          price: number
+          product_id: string | null
+          product_title: string
+          status: string
+          user_id: string
+          variant_id: string | null
+          variant_label: string
+        }
+        ComputedFields: never
+        Insert: {
+          admin_note?: string
+          created_at?: string
+          currency: string
+          customer_note?: string
+          delivered_at?: string | null
+          delivery_content?: string | null
+          id?: string
+          price: number
+          product_id?: string | null
+          product_title: string
+          status?: string
+          user_id: string
+          variant_id?: string | null
+          variant_label: string
+        }
+        Update: {
+          admin_note?: string
+          created_at?: string
+          currency?: string
+          customer_note?: string
+          delivered_at?: string | null
+          delivery_content?: string | null
+          id?: string
+          price?: number
+          product_id?: string | null
+          product_title?: string
+          status?: string
+          user_id?: string
+          variant_id?: string | null
+          variant_label?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "orders_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "orders_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
+            referencedRelation: "product_variants"
             referencedColumns: ["id"]
           },
         ]
@@ -184,6 +354,143 @@ export type Database = {
           sort?: number
           title?: string
           traffic_gb_month?: number
+          translations?: NonNullable<Json>
+        }
+        Relationships: []
+      }
+      product_stock: {
+        Row: {
+          content: string
+          created_at: string
+          id: string
+          order_id: string | null
+          variant_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          content: string
+          created_at?: string
+          id?: string
+          order_id?: string | null
+          variant_id: string
+        }
+        Update: {
+          content?: string
+          created_at?: string
+          id?: string
+          order_id?: string | null
+          variant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_stock_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_stock_variant_id_fkey"
+            columns: ["variant_id"]
+            isOneToOne: false
+            referencedRelation: "product_variants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      product_variants: {
+        Row: {
+          active: boolean
+          created_at: string
+          id: string
+          label: string
+          price_rub: number
+          price_tmt: number
+          product_id: string
+          sort: number
+          translations: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          created_at?: string
+          id?: string
+          label: string
+          price_rub?: number
+          price_tmt?: number
+          product_id: string
+          sort?: number
+          translations?: NonNullable<Json>
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          id?: string
+          label?: string
+          price_rub?: number
+          price_tmt?: number
+          product_id?: string
+          sort?: number
+          translations?: NonNullable<Json>
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_variants_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      products: {
+        Row: {
+          active: boolean
+          badge: string
+          category: string
+          color: string
+          created_at: string
+          delivery: string
+          description: string
+          id: string
+          image_path: string | null
+          needs_note: boolean
+          note_label: string
+          sort: number
+          title: string
+          translations: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          badge?: string
+          category?: string
+          color?: string
+          created_at?: string
+          delivery?: string
+          description?: string
+          id?: string
+          image_path?: string | null
+          needs_note?: boolean
+          note_label?: string
+          sort?: number
+          title: string
+          translations?: NonNullable<Json>
+        }
+        Update: {
+          active?: boolean
+          badge?: string
+          category?: string
+          color?: string
+          created_at?: string
+          delivery?: string
+          description?: string
+          id?: string
+          image_path?: string | null
+          needs_note?: boolean
+          note_label?: string
+          sort?: number
+          title?: string
           translations?: NonNullable<Json>
         }
         Relationships: []
@@ -388,6 +695,14 @@ export type Database = {
         Args: { p_amount: number; p_currency: string; p_user: string }
         Returns: undefined
       }
+      admin_cancel_order: {
+        Args: { p_note?: string; p_order: string }
+        Returns: undefined
+      }
+      admin_deliver_order: {
+        Args: { p_content: string; p_order: string }
+        Returns: undefined
+      }
       admin_gift_plan: {
         Args: { p_currency: string; p_plan: string; p_user: string }
         Returns: string
@@ -395,6 +710,10 @@ export type Database = {
       approve_topup: { Args: { p_id: string }; Returns: undefined }
       buy_plan: {
         Args: { p_currency: string; p_plan: string }
+        Returns: string
+      }
+      buy_product: {
+        Args: { p_currency: string; p_note?: string; p_variant: string }
         Returns: string
       }
       complete_binance_payment: {
@@ -428,12 +747,23 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      create_exchange_request: {
+        Args: { p_amount: number; p_details: string; p_rate: string }
+        Returns: string
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
           _user_id: string
         }
         Returns: boolean
+      }
+      product_stock_counts: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          available: number
+          variant_id: string
+        }[]
       }
       support_last_seen: { Args: Record<PropertyKey, never>; Returns: string }
       telegram_admin_action: {

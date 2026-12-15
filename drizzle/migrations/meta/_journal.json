@@ -78,6 +78,20 @@
       "when": 1797168336921,
       "tag": "0010_harden_payment_and_bot_guards",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797332028366,
+      "tag": "0011_shop_catalog_orders_exchange",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797332065153,
+      "tag": "0012_shop_stock_first_delivery",
+      "breakpoints": true
     }
   ]
 }
