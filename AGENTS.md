@@ -63,7 +63,7 @@ use the editor.
 - RU/TM country choice governs VPN only; the shop lists every product priced in any currency (`sellable`), shows both prices, and the buyer picks the paying currency (`payRegion` sets the default).
 - Shop discounts: per-option `sale_price_rub/tmt` (0 = none), valid only below the regular price; keep `salePrice` (shop.ts) in step with `buy_product`. Percent is computed, never stored.
 - Exchange is request-based: `create_exchange_request` snapshots the admin rate and payout; admins close requests by hand. Never credit balances from an exchange request.
-- Shop/exchange admin screens live in src/components/admin/*, not in admin.tsx. Why: admin.tsx is already very large.
+- Shop/exchange/storefront admin screens live in src/components/admin/*; admin.tsx is too large.
 - Money formats stored ₽/TMT values directly; never add display-only currency conversion, except the never-charged "≈ USDT" shop price (`usdtPrice`).
-- Phone navigation is the bottom tab bar in ProductNavigation; never rely on header links on phones (clipped on iPhones).
-- Home ad banners: `banners` rows, images signed only when active (`getBannerImageUrls`), links via `safeBannerLink`.
+- Phone navigation is ProductNavigation's bottom tab bar, not header links (clipped on iPhones).
+- Home ad banners: images signed only when active (`getBannerImageUrls`); links via `safeBannerLink`.
