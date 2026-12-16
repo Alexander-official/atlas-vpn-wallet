@@ -54,3 +54,4 @@
 - [x] Müşterinin kendi bakiyesini doğrudan değiştirebilmesi açığı kapatıldı (yalnız Telegram adı ve son görülme yazılabilir); geçmişte kullanılıp kullanılmadığı kontrol edilmedi
 - [x] Telefonda sabit alt menü (Ana sayfa, Mağaza, Panel, Sohbet, Profil), ana sayfa üstünde yönetilebilir reklam alanı ve ürünlerde ≈ USDT fiyatı; 320/390 px girişsiz, müşteri ve geçici yöneticiyle doğrulandı (gerçek iPhone'da denenmedi)
 - [x] Ürünlerdeki USDT kuru: 1 USDT = 23 TMT (sahibinin seçimi)
+- [x] Telefonda ürün kartları Yandex Market gibi iki sütunlu ve küçük; 320/393 px ve bilgisayar (3 sütun) doğrulandı
