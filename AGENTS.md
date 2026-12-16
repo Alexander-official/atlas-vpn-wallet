@@ -64,4 +64,6 @@ use the editor.
 - Shop discounts: per-option `sale_price_rub/tmt` (0 = none), valid only below the regular price; keep `salePrice` (shop.ts) in step with `buy_product`. Percent is computed, never stored.
 - Exchange is request-based: `create_exchange_request` snapshots the admin rate and payout; admins close requests by hand. Never credit balances from an exchange request.
 - Shop/exchange admin screens live in src/components/admin/*, not in admin.tsx. Why: admin.tsx is already very large.
-- Money formats stored ₽/TMT values directly; never add display-only currency conversion.
+- Money formats stored ₽/TMT values directly; never add display-only currency conversion, except the informational "≈ USDT" shop price (`usdtPrice`: TMT price ÷ `site_settings.usdt_tmt_rate`), which is never charged.
+- Phone navigation is the bottom tab bar in ProductNavigation (md:hidden, hidden on /support and for admins); the phone header keeps only links the bar lacks. Why: header links were clipped on iPhones.
+- Home ad banners: `banners` table, images under `banners/` in the private product-images bucket, signed only for active rows via `getBannerImageUrls`; links pass `safeBannerLink`.

@@ -74,3 +74,14 @@ export function exchangeAmountError(amount: number, limits: { min_amount: number
 
 export const pairSide = (code: string, chain = "") => (chain ? `${code} (${chain})` : code);
 export const pairLabel = (r: { from_code: string; to_code: string; chain: string }) => `${pairSide(r.from_code, r.chain)} → ${r.to_code}`;
+
+/** Informational USDT price: the TMT price divided by the admin's rate. Null when either is missing; nothing is charged in USDT. */
+export function usdtPrice(tmt: number, tmtPerUsdt: number): number | null {
+  return tmt > 0 && tmtPerUsdt > 0 ? Math.round((tmt / tmtPerUsdt) * 100) / 100 : null;
+}
+
+/** Banner links are typed by an admin: only an in-site path or an https address is followed. */
+export function safeBannerLink(link: string): string {
+  const v = link.trim();
+  return /^https:\/\/\S+$/.test(v) || /^\/(?!\/)\S*$/.test(v) ? v : "";
+}

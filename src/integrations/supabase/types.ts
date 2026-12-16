@@ -14,6 +14,40 @@ export type Database = {
   }
   public: {
     Tables: {
+      banners: {
+        Row: {
+          active: boolean
+          color: string
+          created_at: string
+          id: string
+          image_path: string | null
+          link: string
+          sort: number
+          translations: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          color?: string
+          created_at?: string
+          id?: string
+          image_path?: string | null
+          link?: string
+          sort?: number
+          translations?: NonNullable<Json>
+        }
+        Update: {
+          active?: boolean
+          color?: string
+          created_at?: string
+          id?: string
+          image_path?: string | null
+          link?: string
+          sort?: number
+          translations?: NonNullable<Json>
+        }
+        Relationships: []
+      }
       binance_payments: {
         Row: {
           created_at: string
@@ -540,17 +574,20 @@ export type Database = {
           enabled: boolean
           key: string
           updated_at: string
+          value: number | null
         }
         ComputedFields: never
         Insert: {
           enabled?: boolean
           key: string
           updated_at?: string
+          value?: number | null
         }
         Update: {
           enabled?: boolean
           key?: string
           updated_at?: string
+          value?: number | null
         }
         Relationships: []
       }

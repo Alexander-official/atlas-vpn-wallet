@@ -6,6 +6,7 @@ import { PlansGrid } from "@/components/Plans";
 import { useT } from "@/lib/i18n";
 import { useSession } from "@/lib/auth";
 import { BrandMark } from "@/components/BrandMark";
+import { Banners } from "@/components/Banners";
 
 export const Route = createFileRoute("/")({
   validateSearch: z.object({ cat: z.string().optional() }),
@@ -31,6 +32,7 @@ function Index() {
   const words = t("heroTitle").split(" ");
   return (
     <main className="overflow-hidden">
+      <Banners />
       <section className="hero-aurora relative border-b border-border/70">
         <div className="relative mx-auto grid max-w-6xl gap-14 px-4 pb-16 pt-14 sm:pb-24 sm:pt-20 lg:grid-cols-[1.05fr_.95fr] lg:items-center">
           <div>

@@ -1,11 +1,12 @@
 import { useState } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import * as Dialog from "@radix-ui/react-dialog";
-import { ArrowUpRight, ChevronLeft, ChevronRight, LayoutGrid, ShieldCheck, X } from "lucide-react";
+import { ArrowLeftRight, ArrowUpRight, ChevronLeft, ChevronRight, House, LayoutGrid, MessageCircle, ShieldCheck, UserRound, Wallet, X } from "lucide-react";
 import { categoryKey, useProducts, type Product } from "@/components/Catalog";
 import { CATEGORIES, categoryOf, sellable, shopText } from "@/lib/shop";
 import { useT } from "@/lib/i18n";
 import { useRegion } from "@/lib/region";
+import { useIsAdmin, useSession } from "@/lib/auth";
 
 function ProductThumb({ product }: { product: Product }) {
   return <span className="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-xl border border-border/70 bg-secondary text-sm font-bold text-primary" aria-hidden>
@@ -26,11 +27,17 @@ function VpnMenuLink({ expanded, onNavigate }: { expanded: boolean; onNavigate?:
 export function ProductNavigation() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const { region } = useRegion();
-  if (!region || (pathname !== "/" && pathname !== "/exchange" && pathname !== "/dashboard" && pathname !== "/history" && !pathname.startsWith("/product/"))) return null;
-  return <ProductMenu key={pathname} pathname={pathname} />;
+  const { session, ready } = useSession();
+  const { data: isAdmin } = useIsAdmin(session?.user.id);
+  // Admins never see customer navigation; wait until we know who is looking.
+  if (!region || !ready || (session && isAdmin !== false)) return null;
+  const rail = pathname === "/" || pathname === "/exchange" || pathname === "/dashboard" || pathname === "/history" || pathname.startsWith("/product/");
+  return <ProductMenu key={pathname} pathname={pathname} rail={rail} signedIn={!!session} />;
 }
 
-function ProductMenu({ pathname }: { pathname: string }) {
+const tab = "flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 px-1 text-[10px] font-medium text-muted-foreground transition-colors aria-[current=page]:text-primary focus-visible:outline-2 focus-visible:outline-ring";
+
+function ProductMenu({ pathname, rail, signedIn }: { pathname: string; rail: boolean; signedIn: boolean }) {
   const { t, lang } = useT();
   const { data, isLoading, isError, refetch } = useProducts();
   const products = sellable(data ?? []);
@@ -42,7 +49,7 @@ function ProductMenu({ pathname }: { pathname: string }) {
   const status = isLoading ? <p className="px-3 py-6 text-sm text-muted-foreground" role="status">{t("productMenuLoading")}</p> : isError ? <button type="button" onClick={() => refetch()} className="min-h-11 px-3 text-sm text-primary">{t("productMenuRetry")}</button> : !products.length ? <p className="px-3 py-6 text-sm text-muted-foreground">{t("shopEmpty")}</p> : null;
 
   return <>
-    <aside className={`product-rail glass-card fixed right-0 top-1/2 z-30 hidden -translate-y-1/2 flex-col overflow-hidden rounded-l-2xl border-r-0 xl:flex ${expanded ? "w-64" : "w-[60px]"}`} aria-label={t("productMenu")}>
+    {rail && <aside className={`product-rail glass-card fixed right-0 top-1/2 z-30 hidden -translate-y-1/2 flex-col overflow-hidden rounded-l-2xl border-r-0 xl:flex ${expanded ? "w-64" : "w-[60px]"}`} aria-label={t("productMenu")}>
       <button type="button" onClick={() => setExpanded(!expanded)} aria-expanded={expanded} aria-controls="desktop-product-links" aria-label={expanded ? t("productMenuCollapse") : t("productMenuExpand")} className="flex min-h-12 shrink-0 items-center justify-center gap-2 border-b border-border text-primary hover:bg-secondary focus-visible:outline-2 focus-visible:outline-ring">
         {expanded ? <><span className="flex-1 pl-4 text-left text-sm font-semibold">{t("shop")}</span><ChevronRight className="mr-3 h-4 w-4" /></> : <ChevronLeft className="h-5 w-5" />}
       </button>
@@ -53,14 +60,29 @@ function ProductMenu({ pathname }: { pathname: string }) {
           <ProductThumb product={p} /><span className={expanded ? "min-w-0 flex-1 truncate" : "sr-only"}>{title(p)}</span>
         </Link>)}
       </nav>
-    </aside>
+    </aside>}
+
+    {rail && <button type="button" onClick={() => setOpen(true)} className="glass-card fixed bottom-5 left-3.5 z-40 hidden min-h-11 items-center gap-2 rounded-full px-4 text-xs font-semibold text-foreground hover:border-primary/50 focus-visible:outline-2 focus-visible:outline-ring md:inline-flex xl:hidden">
+      <LayoutGrid className="h-4 w-4 text-primary" aria-hidden /><span>{t("shop")}</span>
+    </button>}
+
+    {/* Phone tab bar. The chat page keeps its message box at the bottom, so the bar steps aside there. */}
+    {pathname !== "/support" && <nav aria-label={t("bottomNav")} className="fixed inset-x-0 bottom-0 z-40 border-t border-border/70 bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden">
+      <div className={`mx-auto grid max-w-md ${signedIn ? "grid-cols-5" : "grid-cols-4"}`}>
+        <Link to="/" aria-current={pathname === "/" ? "page" : undefined} className={tab}><House className="h-5 w-5" aria-hidden /><span className="max-w-full truncate">{t("home")}</span></Link>
+        <button type="button" onClick={() => setOpen(true)} aria-haspopup="dialog" aria-current={pathname.startsWith("/product/") ? "page" : undefined} className={tab}><LayoutGrid className="h-5 w-5" aria-hidden /><span className="max-w-full truncate">{t("shop")}</span></button>
+        {signedIn ? <>
+          <Link to="/dashboard" aria-current={pathname === "/dashboard" ? "page" : undefined} className={tab}><Wallet className="h-5 w-5" aria-hidden /><span className="max-w-full truncate">{t("dashboard")}</span></Link>
+          <Link to="/support" className={tab}><MessageCircle className="h-5 w-5" aria-hidden /><span className="max-w-full truncate">{t("chatButton")}</span></Link>
+          <Link to="/profile" aria-current={pathname === "/profile" ? "page" : undefined} className={tab}><UserRound className="h-5 w-5" aria-hidden /><span className="max-w-full truncate">{t("profile")}</span></Link>
+        </> : <>
+          <Link to="/exchange" aria-current={pathname === "/exchange" ? "page" : undefined} className={tab}><ArrowLeftRight className="h-5 w-5" aria-hidden /><span className="max-w-full truncate">{t("exchangeShort")}</span></Link>
+          <Link to="/auth" aria-current={pathname === "/auth" ? "page" : undefined} className={tab}><UserRound className="h-5 w-5" aria-hidden /><span className="max-w-full truncate">{t("login")}</span></Link>
+        </>}
+      </div>
+    </nav>}
 
     <Dialog.Root open={open} onOpenChange={setOpen}>
-      <Dialog.Trigger asChild>
-        <button type="button" className="glass-card fixed bottom-[max(0.875rem,env(safe-area-inset-bottom))] left-3.5 z-40 inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-xs font-semibold text-foreground hover:border-primary/50 focus-visible:outline-2 focus-visible:outline-ring xl:hidden">
-          <LayoutGrid className="h-4 w-4 text-primary" aria-hidden /><span>{t("shop")}</span>
-        </button>
-      </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-background/75 backdrop-blur-sm" />
         <Dialog.Content className="product-drawer fixed inset-y-0 left-0 z-50 flex w-[min(360px,calc(100vw-2rem))] flex-col border-r border-primary/20 bg-background shadow-2xl focus:outline-hidden">

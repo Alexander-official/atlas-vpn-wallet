@@ -5,7 +5,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { ArrowLeft, Clock3, Zap } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { categoryKey, money, ProductImage, useProducts } from "@/components/Catalog";
+import { categoryKey, money, ProductImage, useProducts, usdtLabel, useUsdtRate } from "@/components/Catalog";
 import { errKey, useT } from "@/lib/i18n";
 import { useIsAdmin, useProfile, useSession } from "@/lib/auth";
 import { currencyForRegion, useRegion, type Region } from "@/lib/region";
@@ -27,6 +27,7 @@ function ProductPage() {
   const { data: isAdmin } = useIsAdmin(userId);
   const { data: profile } = useProfile(userId);
   const { data: products, isLoading } = useProducts();
+  const usdtRate = useUsdtRate();
   const { data: stock } = useQuery({
     queryKey: ["stockCounts"],
     refetchInterval: 30000,
@@ -129,6 +130,7 @@ function ProductPage() {
                             </span>
                           )}
                           <span className="block font-display text-base font-bold">{money(variantPrice(v, selectedRegion), currency)}</span>
+                          {usdtLabel(variantPrice(v, "TM"), usdtRate) && <span className="block text-[11px] font-medium text-muted-foreground">{usdtLabel(variantPrice(v, "TM"), usdtRate)}</span>}
                         </span>
                       </button>
                     );

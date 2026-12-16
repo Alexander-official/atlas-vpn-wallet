@@ -52,3 +52,5 @@
 - [x] Müşteriye sayfalı işlem geçmişi (sipariş, VPN, manuel/Binance yükleme, döviz) ve kolay erişilen sohbet düğmesi; geçici müşteri ve kontrollü kayıtlarla doğrulandı
 - [x] Müşteriye kişisel profil sayfası (bakiye, Telegram adı, şifre değiştirme) ve bakiye yetmeyince eksik tutarla bakiye yüklemeye yönlendirme; 390 px geçici müşteriyle doğrulandı
 - [x] Müşterinin kendi bakiyesini doğrudan değiştirebilmesi açığı kapatıldı (yalnız Telegram adı ve son görülme yazılabilir); geçmişte kullanılıp kullanılmadığı kontrol edilmedi
+- [x] Telefonda sabit alt menü (Ana sayfa, Mağaza, Panel, Sohbet, Profil), ana sayfa üstünde yönetilebilir reklam alanı ve ürünlerde ≈ USDT fiyatı; 320/390 px girişsiz, müşteri ve geçici yöneticiyle doğrulandı (gerçek iPhone'da denenmedi)
+- [ ] Ürünlerdeki USDT kuru: sahibinin yanıtı bekleniyor (şimdilik 1 USDT = 18 TMT)

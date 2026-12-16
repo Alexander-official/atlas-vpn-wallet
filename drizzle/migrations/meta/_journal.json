@@ -113,6 +113,13 @@
       "when": 1797433379544,
       "tag": "0015_lock_profile_balance_writes",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1797460692467,
+      "tag": "0016_banners_and_usdt_display_rate",
+      "breakpoints": true
     }
   ]
 }

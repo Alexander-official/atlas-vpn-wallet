@@ -5,6 +5,10 @@ export const LANGS: Lang[] = ["ru", "tr", "en", "tk"];
 export const LANG_FLAGS: Record<Lang, string> = { ru: "🇷🇺", tr: "🇹🇷", en: "🇬🇧", tk: "🇹🇲" };
 
 const dict = {
+  home: { ru: "Главная", tr: "Ana sayfa", en: "Home", tk: "Baş sahypa" },
+  exchangeShort: { ru: "Обмен", tr: "Döviz", en: "Exchange", tk: "Alyş-çalyş" },
+  bottomNav: { ru: "Основное меню", tr: "Ana menü", en: "Main menu", tk: "Esasy menýu" },
+  ads: { ru: "Реклама", tr: "Reklam", en: "Ads", tk: "Mahabat" },
   profile: { ru: "Профиль", tr: "Profil", en: "Profile", tk: "Profil" },
   profileHint: { ru: "Ваши данные, баланс и настройки аккаунта.", tr: "Bilgilerin, bakiyen ve hesap ayarların.", en: "Your details, balance and account settings.", tk: "Maglumatlaryňyz, balansyňyz we hasap sazlamalary." },
   profileMember: { ru: "С нами с", tr: "Üyelik tarihi", en: "Member since", tk: "Agza bolan güni" },

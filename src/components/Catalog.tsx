@@ -7,7 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 import { useT, type Key } from "@/lib/i18n";
 import { currencyForRegion, useRegion } from "@/lib/region";
-import { bestDiscount, CATEGORIES, categoryOf, fromPrice, PAY_REGIONS, sellable, shopText, type Category } from "@/lib/shop";
+import { bestDiscount, CATEGORIES, categoryOf, fromPrice, PAY_REGIONS, sellable, shopText, usdtPrice, type Category } from "@/lib/shop";
 import { money } from "@/lib/currency";
 
 export { money } from "@/lib/currency";
@@ -38,6 +38,21 @@ export function useProducts() {
   });
 }
 
+export const USDT_RATE_KEY = ["usdtRate"];
+/** TMT per 1 USDT for the informational USDT price; 0 hides it. */
+export function useUsdtRate(): number {
+  const { data } = useQuery({
+    queryKey: USDT_RATE_KEY,
+    staleTime: 5 * 60 * 1000,
+    queryFn: async () => {
+      const { data } = await supabase.from("site_settings").select("enabled,value").eq("key", "usdt_tmt_rate").maybeSingle();
+      return data?.enabled ? Number(data.value ?? 0) : 0;
+    },
+  });
+  return data ?? 0;
+}
+export const usdtLabel = (tmt: number | null, rate: number) => { const v = usdtPrice(tmt ?? 0, rate); return v === null ? null : `≈ ${v} USDT`; };
+
 export const categoryKey = (c: Category): Key => `cat_${c}`;
 
 export function ProductImage({ url, title, color, className = "", eager = false }: { url: string | null; title: string; color: string; className?: string; eager?: boolean }) {
@@ -57,6 +72,7 @@ export function CatalogGrid({ category, onCategory }: { category: string | undef
   const { region } = useRegion();
   const selectedRegion = region ?? "RU";
   const { data: products, isLoading } = useProducts();
+  const usdtRate = useUsdtRate();
   const all = sellable(products ?? []);
   const present = CATEGORIES.filter((c) => all.some((p) => categoryOf(p.category) === c));
   const active = present.find((c) => c === category);
@@ -79,6 +95,7 @@ export function CatalogGrid({ category, onCategory }: { category: string | undef
           const desc = shopText(p.translations, lang, "description", p.description);
           const badge = shopText(p.translations, lang, "badge", p.badge);
           const prices = [selectedRegion, ...PAY_REGIONS.filter((r) => r !== selectedRegion)].flatMap((r) => { const v = fromPrice(p.product_variants, r); return v === null ? [] : [money(v, currencyForRegion(r))]; });
+          const usdt = usdtLabel(fromPrice(p.product_variants, "TM"), usdtRate);
           const off = bestDiscount(p.product_variants, fromPrice(p.product_variants, selectedRegion) === null ? (PAY_REGIONS.find((r) => r !== selectedRegion) ?? selectedRegion) : selectedRegion);
           return (
             <Link key={p.id} to="/product/$id" params={{ id: p.id }} className="glass-card group flex flex-col overflow-hidden rounded-[28px] transition-transform duration-300 hover:-translate-y-1">
@@ -94,7 +111,7 @@ export function CatalogGrid({ category, onCategory }: { category: string | undef
                 <div className="mt-5 flex flex-1 items-end justify-between gap-3">
                   <span className="min-w-0">
                     <span className="block font-display text-xl font-bold tracking-tight"><span className="mr-1.5 text-xs font-medium text-muted-foreground">{t("priceFrom")}</span>{prices[0]}</span>
-                    {prices[1] && <span className="block text-xs font-medium text-muted-foreground">{prices[1]}</span>}
+                    {(prices[1] || usdt) && <span className="block text-xs font-medium text-muted-foreground">{[prices[1], usdt].filter(Boolean).join(" · ")}</span>}
                   </span>
                   <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground"><ArrowUpRight className="h-4 w-4" /></span>
                 </div>

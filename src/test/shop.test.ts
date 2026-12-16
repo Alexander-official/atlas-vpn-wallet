@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { shortfall } from "@/lib/shop";
+import { shortfall, usdtPrice, safeBannerLink } from "@/lib/shop";
 import { bestDiscount, discountPercent, salePrice, variantDiscount, variantPrice } from "@/lib/shop";
 import { exchangeAmountError, exchangeReceive, fromPrice, pairLabel, payRegion, purchasable, sellable, shopText } from "@/lib/shop";
 
@@ -95,5 +95,24 @@ describe("top-up redirect", () => {
     expect(shortfall(100, 100)).toBe(0);
     expect(shortfall(75, 200)).toBe(0);
     expect(shortfall(99.5, 99)).toBe(1);
+  });
+});
+
+describe("informational USDT price", () => {
+  it("divides the TMT price by the admin rate and hides it without a rate or price", () => {
+    expect(usdtPrice(150, 18)).toBe(8.33);
+    expect(usdtPrice(180, 18)).toBe(10);
+    expect(usdtPrice(150, 0)).toBeNull();
+    expect(usdtPrice(0, 18)).toBeNull();
+  });
+});
+
+describe("banner links", () => {
+  it("follows only in-site paths and https addresses", () => {
+    expect(safeBannerLink(" /#plans ")).toBe("/#plans");
+    expect(safeBannerLink("https://t.me/shopzara0")).toBe("https://t.me/shopzara0");
+    expect(safeBannerLink("//evil.example")).toBe("");
+    expect(safeBannerLink("javascript:alert(1)")).toBe("");
+    expect(safeBannerLink("http://plain.example")).toBe("");
   });
 });

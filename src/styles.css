@@ -380,3 +380,12 @@
     radial-gradient(120% 90% at 15% 0%, color-mix(in oklab, var(--accent-c, var(--primary)) 34%, transparent), transparent 60%),
     linear-gradient(160deg, color-mix(in oklab, var(--foreground) 9%, transparent), color-mix(in oklab, var(--foreground) 2%, transparent));
 }
+
+@utility banner-slide {
+  background: linear-gradient(135deg, color-mix(in oklab, var(--accent-c, var(--primary)) 90%, black), color-mix(in oklab, var(--accent-c, var(--primary)) 40%, black));
+  color: oklch(0.99 0 0);
+}
+
+@utility banner-shade {
+  background: linear-gradient(90deg, oklch(0 0 0 / 0.74), oklch(0 0 0 / 0.2) 70%, transparent);
+}

@@ -13,3 +13,14 @@ export const getProductImageUrls = createServerFn({ method: "GET" }).handler(asy
   const { data } = await supabaseAdmin.storage.from("product-images").createSignedUrls(paths, 3600);
   return Object.fromEntries((data ?? []).flatMap((x) => (x.path && x.signedUrl ? [[x.path, x.signedUrl]] : [])));
 });
+
+/** Same rule for the ad banners at the top of the home page: only published banners are signed. */
+export const getBannerImageUrls = createServerFn({ method: "GET" }).handler(async (): Promise<Record<string, string>> => {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data: banners, error } = await supabaseAdmin.from("banners").select("image_path").eq("active", true).not("image_path", "is", null);
+  if (error) return {};
+  const paths = banners.flatMap((b) => (b.image_path ? [b.image_path] : []));
+  if (!paths.length) return {};
+  const { data } = await supabaseAdmin.storage.from("product-images").createSignedUrls(paths, 3600);
+  return Object.fromEntries((data ?? []).flatMap((x) => (x.path && x.signedUrl ? [[x.path, x.signedUrl]] : [])));
+});

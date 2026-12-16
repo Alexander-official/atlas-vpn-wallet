@@ -26,6 +26,17 @@ export function Header() {
       <span>shop<span className="text-primary">zara</span></span>
     </Link>
   );
+  const mobileNavigation = (
+    <nav className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto" aria-label={t("exchange")}>
+      {!isAdmin && <Link to="/exchange" className={link}>{t("exchangeShort")}</Link>}
+      {session && !isAdmin && <Link to="/history" className={link}>{t("history")}</Link>}
+      {isAdmin && (
+        <Link to="/admin" aria-label="Panel" className="rounded-xl border border-border bg-secondary/50 p-2 text-muted-foreground transition-colors hover:text-foreground">
+          <ShieldCheck className="h-4 w-4" />
+        </Link>
+      )}
+    </nav>
+  );
   const navigation = (
     <nav className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto" aria-label={t("dashboard")}>
       {session && !isAdmin && <Link to="/dashboard" className={link}>{t("dashboard")}</Link>}
@@ -45,7 +56,7 @@ export function Header() {
     <div className="flex shrink-0 items-center gap-0.5 rounded-xl border border-border bg-secondary/50 p-0.5 font-mono text-[10px] sm:p-1 sm:text-[11px]">
       {LANGS.map((l) => (
         <button key={l} type="button" aria-pressed={l === lang} onClick={() => setLang(l)} className={`min-h-9 rounded-lg px-1.5 uppercase transition-colors sm:min-h-8 sm:px-2 ${l === lang ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}>
-          <span className="mr-1" aria-hidden>{LANG_FLAGS[l]}</span>{l}
+          <span className="mr-1 hidden sm:inline" aria-hidden>{LANG_FLAGS[l]}</span>{l}
         </button>
       ))}
     </div>
@@ -86,7 +97,7 @@ export function Header() {
           {sessionButton}
         </div>
         <div className="mt-2 flex items-center gap-2 border-t border-border/60 pt-2">
-          {navigation}
+          {mobileNavigation}
           {languages}
         </div>
       </div>

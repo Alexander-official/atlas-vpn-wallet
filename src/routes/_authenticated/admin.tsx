@@ -17,6 +17,7 @@ import { NEW_YEAR_QUERY_KEY, useNewYearSetting } from "@/components/NewYear";
 import { parseCountries, serializeCountries, editorText, type CountryRow } from "@/lib/plan-editor";
 import { AdminPassword } from "@/components/AdminPassword";
 import { ShopAdmin } from "@/components/admin/ShopAdmin";
+import { StorefrontAdmin } from "@/components/admin/StorefrontAdmin";
 import { OrdersAdmin } from "@/components/admin/OrdersAdmin";
 import { ExchangeAdmin } from "@/components/admin/ExchangeAdmin";
 import { BinanceAdmin } from "@/components/BinanceAdmin";
@@ -29,7 +30,7 @@ export const Route = createFileRoute("/_authenticated/admin")({
   component: AdminPage,
 });
 
-const TABS = ["Mesajlar", "Siparişler", "Ödemeler", "Döviz", "Kullanıcılar", "Ürünler", "Abonelikler", "Tarifeler", "Ayarlar"] as const;
+const TABS = ["Mesajlar", "Siparişler", "Ödemeler", "Döviz", "Kullanıcılar", "Ürünler", "Vitrin", "Abonelikler", "Tarifeler", "Ayarlar"] as const;
 const input = "rounded-lg border border-input bg-background px-3 py-2 text-sm outline-hidden focus:border-primary";
 const btn = "rounded-full bg-primary px-4 py-1.5 text-sm font-semibold text-primary-foreground disabled:opacity-50";
 
@@ -62,6 +63,7 @@ function AdminPage() {
       </div>
       {tab === "Siparişler" && <OrdersAdmin />}
       {tab === "Ürünler" && <ShopAdmin />}
+      {tab === "Vitrin" && <StorefrontAdmin />}
       {tab === "Döviz" && <ExchangeAdmin />}
       {tab === "Ödemeler" && <Topups />}
       {tab === "Abonelikler" && <Subs />}
