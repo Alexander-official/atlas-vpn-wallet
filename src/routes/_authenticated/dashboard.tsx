@@ -87,7 +87,7 @@ function Dashboard() {
       const { data: row, error } = await supabase.from("topups").insert({ user_id: userId, method, amount: a }).select("id").single();
       if (error) throw error;
       notify({ data: { kind: "topup", id: row.id } }).catch(() => {});
-      await supabase.from("messages").insert({ user_id: userId, sender_id: userId, body: `${t("topupMsg")}: ${a} ${method === "rub" ? "₽ (T-Bank)" : "TMT"}` });
+      await supabase.from("messages").insert({ user_id: userId, sender_id: userId, body: `${t("topupMsg")}: ${a} ${method === "rub" ? `₽ (Т-Банк)\n+79600815131\n${t("tbankTopupHint")}` : "TMT"}` });
     },
     onSuccess: () => {
       setAmount("");
@@ -122,7 +122,7 @@ function Dashboard() {
           <div className="flex items-center gap-2 font-display text-xl font-bold"><Plus className="h-5 w-5 text-primary" />{t("topup")}</div>
           <div className="mt-5 flex flex-wrap gap-2">
             <span className="rounded-xl border border-primary/40 bg-primary/10 px-4 py-2 text-sm font-medium text-primary">
-              {method === "rub" ? "🇷🇺 ₽ T-Bank" : "🇹🇲 TMT"}
+              {method === "rub" ? "🇷🇺 ₽ Т-Банк" : "🇹🇲 TMT"}
             </span>
 
           </div>
@@ -130,7 +130,8 @@ function Dashboard() {
             <input type="number" min="1" step="1" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder={t("amount")} aria-label={t("amount")} className="min-w-0 flex-1 rounded-2xl border border-input bg-background/60 px-4 py-3 outline-hidden focus:border-primary/60" />
             <button disabled={topup.isPending} className="primary-button shrink-0 rounded-2xl px-5 py-3 text-sm font-semibold disabled:opacity-50">{t("sendRequest")}</button>
           </form>
-          <p className="mt-2 text-xs leading-5 text-muted-foreground">{t("topupHint")}</p>
+          {method === "rub" && <div className="mt-3 rounded-2xl border border-primary/25 bg-primary/5 px-4 py-3"><div className="text-xs font-medium text-muted-foreground">Т-Банк · ₽</div><div className="mt-1 select-all font-mono text-lg font-semibold tracking-wide">+79600815131</div></div>}
+          <p className="mt-2 text-xs leading-5 text-muted-foreground">{t(method === "rub" ? "tbankTopupHint" : "topupHint")}</p>
           <BinanceTopup key={method} currency={method} userId={userId} />
         </div>
       </div>
