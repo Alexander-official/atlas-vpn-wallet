@@ -34,7 +34,7 @@ function Index() {
     <main className="overflow-hidden">
       <Banners />
       <section className="hero-aurora relative border-b border-border/70">
-        <div className="relative mx-auto grid max-w-6xl gap-14 px-4 pb-16 pt-14 sm:pb-24 sm:pt-20 lg:grid-cols-[1.05fr_.95fr] lg:items-center">
+        <div className="relative mx-auto grid max-w-6xl gap-14 px-4 pb-16 pt-6 sm:pb-24 sm:pt-20 lg:grid-cols-[1.05fr_.95fr] lg:items-center">
           <div>
             <div className="rise inline-flex items-center gap-2 rounded-full border border-border bg-secondary/45 px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.16em] text-muted-foreground backdrop-blur-xl">
               <span className="h-2 w-2 rounded-full bg-signal shadow-[0_0_12px_var(--signal)]" />{t("heroTag")}
