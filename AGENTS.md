@@ -65,5 +65,5 @@ use the editor.
 - Exchange is request-based: `create_exchange_request` snapshots the admin rate and payout; admins close requests by hand. Never credit balances from an exchange request.
 - Shop/exchange/storefront admin screens live in src/components/admin/*; admin.tsx is too large.
 - Money formats stored ₽/TMT values directly; never add display-only currency conversion, except the never-charged "≈ USDT" shop price (`usdtPrice`).
-- Phone navigation is ProductNavigation's bottom tab bar, not header links (clipped on iPhones).
-- Home ad banners: images signed only when active (`getBannerImageUrls`); links via `safeBannerLink`.
+- Phone navigation: ProductNavigation's bottom tab bar, not header links.
+- Ad banners: images signed only when active; links via `safeBannerLink`.
