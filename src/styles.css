@@ -247,8 +247,18 @@ html[data-bg="dots"] body {
 }
 
 @utility hero-aurora {
-  background-image: var(--page-glow);
-  background-repeat: no-repeat;
+  position: relative;
+  isolation: isolate;
+  &::before {
+    content: "";
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image: var(--page-glow);
+    background-repeat: no-repeat;
+    mask-image: linear-gradient(to bottom, transparent 0, black 112px, black calc(100% - 112px), transparent 100%);
+  }
 }
 
 @utility card-sheen {
