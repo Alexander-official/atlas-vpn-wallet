@@ -102,7 +102,7 @@ function Dashboard() {
 
   return (
     <main className="hero-aurora">
-      <div className="mx-auto max-w-6xl space-y-8 px-3 py-6 sm:space-y-10 sm:px-4 sm:py-12">
+      <div className="mx-auto max-w-6xl space-y-8 px-3 pt-6 pb-24 sm:space-y-10 sm:px-4 sm:py-12">
       <div className="grid gap-3 sm:grid-cols-2">
         <Link to="/profile" className="glass-card grid min-h-14 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-2xl px-5 text-sm font-semibold text-primary"><UserRound className="h-4 w-4" /><span className="truncate">{t("profile")}</span><ArrowDown className="h-4 w-4 -rotate-90" /></Link>
         <Link to="/history" className="glass-card flex min-h-14 items-center justify-between gap-3 rounded-2xl px-5 text-sm font-semibold text-primary">{t("history")}<ArrowDown className="h-4 w-4 -rotate-90" /></Link>

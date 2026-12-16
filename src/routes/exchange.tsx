@@ -67,7 +67,7 @@ function ExchangePage() {
   const status = (s: string) => t(s === "done" ? "exchangeDone" : s === "rejected" ? "rejected" : "pending");
   return (
     <main className="hero-aurora">
-      <div className="mx-auto max-w-3xl px-3 pb-8 pt-14 sm:px-4 sm:pb-12 sm:pt-20">
+      <div className="mx-auto max-w-3xl px-3 pb-24 pt-14 sm:px-4 sm:pb-12 sm:pt-20">
       <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-primary">ShopZara / FX</div>
       <h1 className="mt-2 font-display text-3xl font-bold tracking-tight sm:text-4xl">{t("exchange")}</h1>
       <p className="mt-3 max-w-xl text-sm leading-6 text-muted-foreground">{t("exchangeSub")}</p>

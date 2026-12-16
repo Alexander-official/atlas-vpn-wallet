@@ -79,7 +79,7 @@ export function CatalogGrid({ category, onCategory }: { category: string | undef
   const list = active ? all.filter((p) => categoryOf(p.category) === active) : all;
   const chip = (on: boolean) => `min-h-10 shrink-0 rounded-full border px-4 text-sm font-medium transition-colors ${on ? "border-primary bg-primary text-primary-foreground" : "border-border bg-secondary/40 text-muted-foreground hover:text-foreground"}`;
 
-  if (isLoading) return <div className="grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-3">{[0, 1, 2, 3].map((i) => <div key={i} className="glass-card h-52 animate-pulse rounded-[20px] sm:h-72 sm:rounded-[28px]" />)}</div>;
+  if (isLoading) return <div className="grid grid-cols-3 gap-1.5 sm:gap-4 lg:grid-cols-3">{[0, 1, 2, 3, 4, 5].map((i) => <div key={i} className="glass-card h-32 animate-pulse rounded-xl sm:h-72 sm:rounded-[28px]" />)}</div>;
   if (!all.length) return <p className="rounded-2xl border border-dashed border-border p-6 text-sm text-muted-foreground">{t("shopEmpty")}</p>;
   return (
     <div>
@@ -89,7 +89,7 @@ export function CatalogGrid({ category, onCategory }: { category: string | undef
           {present.map((c) => <button key={c} type="button" aria-pressed={active === c} onClick={() => onCategory(c)} className={chip(active === c)}>{t(categoryKey(c))}</button>)}
         </div>
       )}
-      <div className="grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-3">
+      <div className="grid grid-cols-3 gap-1.5 sm:gap-4 lg:grid-cols-3">
         {list.map((p) => {
           const title = shopText(p.translations, lang, "title", p.title, true);
           const desc = shopText(p.translations, lang, "description", p.description);
@@ -98,20 +98,20 @@ export function CatalogGrid({ category, onCategory }: { category: string | undef
           const usdt = usdtLabel(fromPrice(p.product_variants, "TM"), usdtRate);
           const off = bestDiscount(p.product_variants, fromPrice(p.product_variants, selectedRegion) === null ? (PAY_REGIONS.find((r) => r !== selectedRegion) ?? selectedRegion) : selectedRegion);
           return (
-            <Link key={p.id} to="/product/$id" params={{ id: p.id }} className="glass-card group flex min-w-0 flex-col overflow-hidden rounded-[20px] transition-transform duration-300 hover:-translate-y-1 sm:rounded-[28px]">
+            <Link key={p.id} to="/product/$id" params={{ id: p.id }} className="glass-card group flex min-w-0 flex-col overflow-hidden rounded-xl transition-transform duration-300 hover:-translate-y-1 sm:rounded-[28px]">
               <div className="relative">
-                <ProductImage url={p.image_url} title={title} color={p.color} className="aspect-[4/3] sm:aspect-[16/10]" />
-                {off > 0 && <span className="absolute right-2 top-2 rounded-full bg-destructive px-2 py-0.5 text-[10px] font-bold text-white sm:right-3 sm:top-3 sm:px-2.5 sm:py-1 sm:text-xs">−{off}%</span>}
-                {badge && <span className="absolute left-2 top-2 max-w-[70%] truncate rounded-full px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-primary-foreground sm:left-3 sm:top-3 sm:px-2.5 sm:py-1 sm:text-[10px]" style={{ background: p.color || "var(--primary)" }}>{badge}</span>}
+                <ProductImage url={p.image_url} title={title} color={p.color} className="aspect-[16/10]" />
+                {off > 0 && <span className="absolute right-1 top-1 rounded-full bg-destructive px-1 py-0.5 text-[8px] font-bold text-white sm:right-3 sm:top-3 sm:px-2.5 sm:py-1 sm:text-xs">−{off}%</span>}
+                {badge && <span className="absolute left-1 top-1 max-w-[70%] truncate rounded-full px-1 py-0.5 text-[7px] font-bold uppercase tracking-wide text-primary-foreground sm:left-3 sm:top-3 sm:px-2.5 sm:py-1 sm:text-[10px]" style={{ background: p.color || "var(--primary)" }}>{badge}</span>}
               </div>
-              <div className="flex flex-1 flex-col p-3 sm:p-5">
+              <div className="flex flex-1 flex-col p-1.5 sm:p-5">
                 <div className="hidden font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground sm:block">{t(categoryKey(categoryOf(p.category)))}</div>
-                <h3 className="line-clamp-2 text-sm font-semibold leading-5 sm:mt-2 sm:font-display sm:text-xl sm:font-bold sm:leading-7 sm:tracking-tight">{title}</h3>
+                <h3 className="line-clamp-2 text-[11px] font-semibold leading-[14px] sm:mt-2 sm:font-display sm:text-xl sm:font-bold sm:leading-7 sm:tracking-tight">{title}</h3>
                 {desc && <p className="mt-2 hidden text-sm leading-5 text-muted-foreground sm:line-clamp-2">{desc}</p>}
-                <div className="mt-2 flex flex-1 items-end justify-between gap-3 sm:mt-5">
+                <div className="mt-1 flex flex-1 items-end justify-between gap-1 sm:mt-5">
                   <span className="min-w-0">
-                    <span className="block font-display text-base font-bold tracking-tight text-primary sm:text-xl sm:text-foreground"><span className="mr-1 text-[10px] font-medium text-muted-foreground sm:mr-1.5 sm:text-xs">{t("priceFrom")}</span>{prices[0]}</span>
-                    {(prices[1] || usdt) && <span className="block text-[11px] font-medium leading-4 text-muted-foreground sm:text-xs">{[prices[1], usdt].filter(Boolean).join(" · ")}</span>}
+                    <span className="block truncate font-display text-[12px] font-bold tracking-tight text-primary sm:text-xl sm:text-foreground"><span className="hidden sm:mr-1.5 sm:inline sm:text-xs sm:font-medium sm:text-muted-foreground">{t("priceFrom")}</span>{prices[0]}</span>
+                    {(prices[1] || usdt) && <span className="block truncate text-[9px] font-medium leading-3 text-muted-foreground sm:text-xs sm:leading-4">{[prices[1], usdt].filter(Boolean).join(" · ")}</span>}
                   </span>
                   <span className="hidden h-10 w-10 shrink-0 place-items-center rounded-full bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground sm:grid"><ArrowUpRight className="h-4 w-4" /></span>
                 </div>

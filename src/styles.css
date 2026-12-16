@@ -329,11 +329,13 @@
 .holiday-star { position: absolute; left: 225px; top: 39px; width: 17px; height: 27px; background: linear-gradient(115deg, var(--holiday-champagne), var(--holiday-gold)); clip-path: polygon(50% 0, 61% 40%, 100% 50%, 61% 60%, 50% 100%, 39% 60%, 0 50%, 39% 40%); }
 
 @media (max-width: 640px) {
-  .holiday-corner { width: 155px; height: 88px; }
-  .holiday-ornament-large { left: 23px; top: 44px; width: 29px; height: 32px; --cord-length: 23px; }
-  .holiday-ornament-small { left: 85px; top: 31px; width: 18px; height: 20px; --cord-length: 17px; }
+  /* The garland hangs into the page, so on phones the layer reserves its height instead of overlapping the first content row. */
+  .new-year-lights { height: 76px; }
+  .holiday-corner { width: 155px; height: 76px; }
+  .holiday-ornament-large { left: 22px; top: 34px; width: 27px; height: 30px; --cord-length: 26px; }
+  .holiday-ornament-small { left: 82px; top: 24px; width: 17px; height: 19px; --cord-length: 14px; }
   .holiday-ornament > span { width: 8px; height: 5px; top: -4px; left: calc(50% - 4px); }
-  .holiday-star { left: 123px; top: 27px; width: 9px; height: 15px; }
+  .holiday-star { left: 120px; top: 22px; width: 9px; height: 15px; }
 }
 
 .new-year-snow {

@@ -27,9 +27,7 @@ export function Header() {
     </Link>
   );
   const mobileNavigation = (
-    <nav className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto" aria-label={t("exchange")}>
-      {!isAdmin && <Link to="/exchange" className={link}>{t("exchangeShort")}</Link>}
-      {session && !isAdmin && <Link to="/history" className={link}>{t("history")}</Link>}
+    <nav className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto" aria-label="Panel">
       {isAdmin && (
         <Link to="/admin" aria-label="Panel" className="rounded-xl border border-border bg-secondary/50 p-2 text-muted-foreground transition-colors hover:text-foreground">
           <ShieldCheck className="h-4 w-4" />
@@ -96,7 +94,7 @@ export function Header() {
           {themeButton}
           {sessionButton}
         </div>
-        <div className="mt-2 flex items-center gap-2 border-t border-border/60 pt-2">
+        <div className="mt-2 flex items-center justify-between gap-2 border-t border-border/60 pt-2">
           {mobileNavigation}
           {languages}
         </div>

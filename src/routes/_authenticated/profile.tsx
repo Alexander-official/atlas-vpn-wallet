@@ -41,7 +41,7 @@ function ProfilePage() {
 
   return (
     <main className="hero-aurora">
-      <div className="mx-auto max-w-3xl space-y-4 px-3 py-6 sm:space-y-5 sm:px-4 sm:py-10">
+      <div className="mx-auto max-w-3xl space-y-4 px-3 pt-6 pb-24 sm:space-y-5 sm:px-4 sm:py-10">
         <Link to="/dashboard" className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-border px-3 text-sm text-muted-foreground"><ArrowLeft className="h-4 w-4" />{t("backToDashboard")}</Link>
 
         <section className={`${card} relative overflow-hidden`}>

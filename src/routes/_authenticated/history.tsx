@@ -25,7 +25,7 @@ function HistoryPage() {
   const { data } = useSuspenseQuery(historyOptions(userId, type, page));
   const labels = { orders: "myOrders", vpn: "historyVpn", topups: "myTopups", binance: "historyBinance", exchange: "exchange" } as const;
   const statuses: Record<string, Key> = { pending: "pending", approved: "approved", rejected: "rejected", delivered: "orderDelivered", cancelled: "orderCancelled", done: "exchangeDone", completed: "exchangeDone", paid: "approved", expired: "historyExpired", purchased: "bought", gift: "historyGift" };
-  return <main className="hero-aurora"><div className="mx-auto max-w-3xl px-3 py-6 sm:px-4 sm:py-10">
+  return <main className="hero-aurora"><div className="mx-auto max-w-3xl px-3 pt-6 pb-24 sm:px-4 sm:py-10">
     <Link to="/dashboard" className="mb-5 inline-flex min-h-11 items-center gap-2 rounded-xl border border-border px-3 text-sm text-muted-foreground"><ArrowLeft className="h-4 w-4" />{t("backToDashboard")}</Link>
     <div className="flex items-center gap-3"><History className="h-6 w-6 shrink-0 text-primary" /><h1 className="font-display text-2xl font-bold sm:text-4xl">{t("history")}</h1></div>
     <p className="mt-3 text-sm leading-6 text-muted-foreground">{t("historyHint")}</p>

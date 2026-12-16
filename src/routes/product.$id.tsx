@@ -90,7 +90,7 @@ function ProductPage() {
 
   return (
     <main className="hero-aurora">
-      <div className="mx-auto max-w-5xl px-3 pb-8 pt-12 sm:px-4 sm:pb-12 sm:pt-20">
+      <div className="mx-auto max-w-5xl px-3 pb-24 pt-12 sm:px-4 sm:pb-12 sm:pt-20">
       {back}
       <div className="mt-4 grid gap-5 md:grid-cols-[1fr_1.05fr] md:gap-8">
         <ProductImage url={product.image_url} title={title} color={product.color} eager className="glass-card aspect-[4/3] rounded-[28px] md:sticky md:top-24 md:self-start" />

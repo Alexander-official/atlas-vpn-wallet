@@ -66,13 +66,14 @@ function ProductMenu({ pathname, rail, signedIn }: { pathname: string; rail: boo
       <LayoutGrid className="h-4 w-4 text-primary" aria-hidden /><span>{t("shop")}</span>
     </button>}
 
-    {/* Phone tab bar. The chat page keeps its message box at the bottom, so the bar steps aside there. */}
+    {/* Phone tab bar: every customer destination lives here, icon + name. The chat page keeps its message box at the bottom, so the bar steps aside there. */}
     {pathname !== "/support" && <nav aria-label={t("bottomNav")} className="fixed inset-x-0 bottom-0 z-40 border-t border-border/70 bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden">
-      <div className={`mx-auto grid max-w-md ${signedIn ? "grid-cols-5" : "grid-cols-4"}`}>
+      <div className={`mx-auto grid max-w-md ${signedIn ? "grid-cols-6" : "grid-cols-4"}`}>
         <Link to="/" aria-current={pathname === "/" ? "page" : undefined} className={tab}><House className="h-5 w-5" aria-hidden /><span className="max-w-full truncate">{t("home")}</span></Link>
         <button type="button" onClick={() => setOpen(true)} aria-haspopup="dialog" aria-current={pathname.startsWith("/product/") ? "page" : undefined} className={tab}><LayoutGrid className="h-5 w-5" aria-hidden /><span className="max-w-full truncate">{t("shop")}</span></button>
         {signedIn ? <>
           <Link to="/dashboard" aria-current={pathname === "/dashboard" ? "page" : undefined} className={tab}><Wallet className="h-5 w-5" aria-hidden /><span className="max-w-full truncate">{t("dashboard")}</span></Link>
+          <Link to="/exchange" aria-current={pathname === "/exchange" ? "page" : undefined} className={tab}><ArrowLeftRight className="h-5 w-5" aria-hidden /><span className="max-w-full truncate">{t("exchangeShort")}</span></Link>
           <Link to="/support" className={tab}><MessageCircle className="h-5 w-5" aria-hidden /><span className="max-w-full truncate">{t("chatButton")}</span></Link>
           <Link to="/profile" aria-current={pathname === "/profile" ? "page" : undefined} className={tab}><UserRound className="h-5 w-5" aria-hidden /><span className="max-w-full truncate">{t("profile")}</span></Link>
         </> : <>
