@@ -29,15 +29,15 @@ export function ProductNavigation() {
   const { region } = useRegion();
   const { session, ready } = useSession();
   const { data: isAdmin } = useIsAdmin(session?.user.id);
-  // Admins never see customer navigation; wait until we know who is looking.
-  if (!region || !ready || (session && isAdmin !== false)) return null;
+  // The public home page keeps its island for admins too; admin screens stay separate.
+  if (!region || !ready || (session && isAdmin === undefined) || (isAdmin && pathname !== "/")) return null;
   const rail = pathname === "/" || pathname === "/exchange" || pathname === "/dashboard" || pathname === "/history" || pathname.startsWith("/product/");
-  return <ProductMenu key={pathname} pathname={pathname} rail={rail} signedIn={!!session} />;
+  return <ProductMenu key={pathname} pathname={pathname} rail={rail} signedIn={!!session && !isAdmin} admin={isAdmin === true} />;
 }
 
 const tab = "flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-full px-1 text-[10px] font-medium text-muted-foreground transition-colors aria-[current=page]:bg-primary/15 aria-[current=page]:text-primary focus-visible:outline-2 focus-visible:outline-ring";
 
-function ProductMenu({ pathname, rail, signedIn }: { pathname: string; rail: boolean; signedIn: boolean }) {
+function ProductMenu({ pathname, rail, signedIn, admin }: { pathname: string; rail: boolean; signedIn: boolean; admin: boolean }) {
   const { t, lang } = useT();
   const { data, isLoading, isError, refetch } = useProducts();
   const products = sellable(data ?? []);
@@ -78,7 +78,7 @@ function ProductMenu({ pathname, rail, signedIn }: { pathname: string; rail: boo
           <Link to="/profile" aria-current={pathname === "/profile" ? "page" : undefined} className={tab}><UserRound className="h-5 w-5" aria-hidden /><span className="max-w-full truncate">{t("profile")}</span></Link>
         </> : <>
           <Link to="/exchange" aria-current={pathname === "/exchange" ? "page" : undefined} className={tab}><ArrowLeftRight className="h-5 w-5" aria-hidden /><span className="max-w-full truncate">{t("exchangeShort")}</span></Link>
-          <Link to="/auth" aria-current={pathname === "/auth" ? "page" : undefined} className={tab}><UserRound className="h-5 w-5" aria-hidden /><span className="max-w-full truncate">{t("login")}</span></Link>
+          {admin ? <Link to="/admin" className={tab}><ShieldCheck className="h-5 w-5" aria-hidden /><span className="max-w-full truncate">{t("dashboard")}</span></Link> : <Link to="/auth" aria-current={pathname === "/auth" ? "page" : undefined} className={tab}><UserRound className="h-5 w-5" aria-hidden /><span className="max-w-full truncate">{t("login")}</span></Link>}
         </>}
       </div>
     </nav>}
