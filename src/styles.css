@@ -22,6 +22,9 @@
   scrollbar-width: thin;
   scrollbar-color: var(--border) transparent;
 }
+.phone-nav-island {
+  box-shadow: 0 8px 28px color-mix(in oklab, var(--background) 65%, transparent), inset 0 1px 0 color-mix(in oklab, var(--foreground) 8%, transparent);
+}
 @keyframes product-drawer-in {
   from { transform: translateX(-100%); }
   to { transform: translateX(0); }

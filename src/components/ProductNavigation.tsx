@@ -35,7 +35,7 @@ export function ProductNavigation() {
   return <ProductMenu key={pathname} pathname={pathname} rail={rail} signedIn={!!session} />;
 }
 
-const tab = "flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 px-1 text-[10px] font-medium text-muted-foreground transition-colors aria-[current=page]:text-primary focus-visible:outline-2 focus-visible:outline-ring";
+const tab = "flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-full px-1 text-[10px] font-medium text-muted-foreground transition-colors aria-[current=page]:bg-primary/15 aria-[current=page]:text-primary focus-visible:outline-2 focus-visible:outline-ring";
 
 function ProductMenu({ pathname, rail, signedIn }: { pathname: string; rail: boolean; signedIn: boolean }) {
   const { t, lang } = useT();
@@ -67,8 +67,8 @@ function ProductMenu({ pathname, rail, signedIn }: { pathname: string; rail: boo
     </button>}
 
     {/* Phone tab bar: every customer destination lives here, icon + name. The chat page keeps its message box at the bottom, so the bar steps aside there. */}
-    {pathname !== "/support" && <nav aria-label={t("bottomNav")} className="fixed inset-x-0 bottom-0 z-40 border-t border-border/70 bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden">
-      <div className={`mx-auto grid max-w-md ${signedIn ? "grid-cols-6" : "grid-cols-4"}`}>
+    {pathname !== "/support" && <nav aria-label={t("bottomNav")} className="phone-nav-island fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)_+_12px)] z-40 mx-auto max-w-md rounded-full border border-border/70 bg-background/90 p-1.5 backdrop-blur-xl md:hidden">
+      <div className={`grid ${signedIn ? "grid-cols-6" : "grid-cols-4"}`}>
         <Link to="/" aria-current={pathname === "/" ? "page" : undefined} className={tab}><House className="h-5 w-5" aria-hidden /><span className="max-w-full truncate">{t("home")}</span></Link>
         <button type="button" onClick={() => setOpen(true)} aria-haspopup="dialog" aria-current={pathname.startsWith("/product/") ? "page" : undefined} className={tab}><LayoutGrid className="h-5 w-5" aria-hidden /><span className="max-w-full truncate">{t("shop")}</span></button>
         {signedIn ? <>
