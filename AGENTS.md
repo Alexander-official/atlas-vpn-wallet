@@ -45,7 +45,7 @@ use the editor.
 - Telegram admin commands verify identical sender/private-chat IDs against configured primary/additional admin IDs, and all writes use service-only idempotent RPCs; never trust a callback or username alone.
 - Binance ID transfers use expiring, uniquely-valued USDT intents and exact receiver/amount/time matching; only the service-only completion RPC credits a verified transfer, and Binance Pay is deferred.
 
-- User directory filtering and subscription status calculations live in src/lib/admin-users.ts and are tested; directory queries fetch ordered batches so accounts and subscriptions are not silently truncated.
+- User directory filters/status live in src/lib/admin-users.ts (tested); queries fetch ordered batches so nothing is truncated.
 
 - Admin password changes use authenticated self-service Auth updateUser only after re-verifying the same account with its current password; never use a privileged account reset.
 
@@ -55,7 +55,7 @@ use the editor.
 
 - The legacy traffic_gb_month columns hold full-subscription GB quotas; pass them as trafficGbTotal and provision with no_reset for purchases and both gift paths. Why: quotas are for the entire term, not renewed monthly; retaining column names keeps deployed RPCs compatible.
 
-- SubscriptionCard owns post-purchase display and inline ConnectHelp; subscription-display computes expiry labels only, never live connectivity or remaining traffic. Why: keep presentation consistent without changing provisioning or billing.
+- SubscriptionCard owns post-purchase display and inline ConnectHelp; subscription-display computes expiry labels only, never live connectivity or traffic.
 
 - Shop purchases go only through the `buy_product` RPC (stock row → instant delivery, else pending); delivery and cancel/refund go through `admin_deliver_order` / `admin_cancel_order`. Orders have no direct write grants. Why: balance and stock must change atomically.
 - Shop copy uses `shopText` (src/lib/shop.ts): names fall back to the base value, other text never borrows another language.
@@ -64,6 +64,6 @@ use the editor.
 - Shop discounts: per-option `sale_price_rub/tmt` (0 = none), valid only below the regular price; keep `salePrice` (shop.ts) in step with `buy_product`. Percent is computed, never stored.
 - Exchange is request-based: `create_exchange_request` snapshots the admin rate and payout; admins close requests by hand. Never credit balances from an exchange request.
 - Shop/exchange admin screens live in src/components/admin/*, not in admin.tsx. Why: admin.tsx is already very large.
-- Money formats stored ₽/TMT values directly; never add display-only currency conversion, except the informational "≈ USDT" shop price (`usdtPrice`: TMT price ÷ `site_settings.usdt_tmt_rate`), which is never charged.
-- Phone navigation is the bottom tab bar in ProductNavigation (md:hidden, hidden on /support and for admins); the phone header keeps only links the bar lacks. Why: header links were clipped on iPhones.
-- Home ad banners: `banners` table, images under `banners/` in the private product-images bucket, signed only for active rows via `getBannerImageUrls`; links pass `safeBannerLink`.
+- Money formats stored ₽/TMT values directly; never add display-only currency conversion, except the never-charged "≈ USDT" shop price (`usdtPrice`).
+- Phone navigation is the bottom tab bar in ProductNavigation; never rely on header links on phones (clipped on iPhones).
+- Home ad banners: `banners` rows, images signed only when active (`getBannerImageUrls`), links via `safeBannerLink`.
