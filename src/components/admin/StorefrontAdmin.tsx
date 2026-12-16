@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ImagePlus, Plus, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, ImagePlus, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
@@ -10,6 +10,7 @@ import { safeBannerLink, shopTr, usdtPrice } from "@/lib/shop";
 import { applyLook, BACKGROUNDS, BANNER_STYLES, pick, THEMES, type Background, type BannerStyle, type SiteLook, type Theme } from "@/lib/site-look";
 import { SITE_LOOK_KEY, useSiteLook } from "@/components/SiteLook";
 import { BANNER_ICONS, BannerIcon } from "@/components/BannerIcon";
+import { reorderBanners, sortValues } from "@/lib/banner-order";
 
 type Banner = Tables<"banners">;
 const input = "w-full rounded-lg border border-input bg-background px-3 py-2 text-sm outline-hidden focus:border-primary";
@@ -124,16 +125,27 @@ function BannersAdmin() {
     onSuccess: () => { qc.invalidateQueries({ queryKey: ["adminBanners"] }); toast.success("Reklam eklendi; doldurup yayına al."); },
     onError: fail,
   });
+  const move = useMutation({
+    mutationFn: async ({ id, dir }: { id: string; dir: -1 | 1 }) => {
+      const sorts = sortValues(reorderBanners(data?.banners ?? [], id, dir));
+      for (const [bid, sort] of Object.entries(sorts)) {
+        const { error } = await supabase.from("banners").update({ sort }).eq("id", bid);
+        if (error) throw error;
+      }
+    },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ["adminBanners"] }); qc.invalidateQueries({ queryKey: ["banners"] }); },
+    onError: fail,
+  });
   return (
     <section>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="min-w-0"><h2 className="font-display text-xl font-bold">Ana sayfa reklamları</h2><p className="mt-1 text-sm text-muted-foreground">Ana sayfanın en üstünde, sıra numarasına göre yan yana gösterilir.</p></div>
+        <div className="min-w-0"><h2 className="font-display text-xl font-bold">Ana sayfa reklamları</h2><p className="mt-1 text-sm text-muted-foreground">Ana sayfanın en üstünde yan yana gösterilir; sırası küçük olan en solda durur.</p></div>
         <button type="button" className={`${btn} inline-flex items-center gap-2`} disabled={add.isPending} onClick={() => add.mutate()}><Plus className="h-4 w-4" />Reklam ekle</button>
       </div>
       {isLoading && <p className="mt-4 text-sm text-muted-foreground">Yükleniyor…</p>}
       {data && !data.banners.length && <p className="mt-4 rounded-2xl border border-dashed border-border p-5 text-sm text-muted-foreground">Henüz reklam yok.</p>}
       <div className="mt-4 space-y-4">
-        {data?.banners.map((b) => <BannerForm key={b.id} banner={b} imageUrl={b.image_path ? (data.urls[b.image_path] ?? null) : null} />)}
+        {data?.banners.map((b, i) => <BannerForm key={b.id} banner={b} imageUrl={b.image_path ? (data.urls[b.image_path] ?? null) : null} index={i} total={data.banners.length} moving={move.isPending} onMove={(dir) => move.mutate({ id: b.id, dir })} />)}
       </div>
     </section>
   );
@@ -141,7 +153,7 @@ function BannersAdmin() {
 
 type Texts = Record<Lang, { title: string; text: string }>;
 
-function BannerForm({ banner, imageUrl }: { banner: Banner; imageUrl: string | null }) {
+function BannerForm({ banner, imageUrl, index, total, moving, onMove }: { banner: Banner; imageUrl: string | null; index: number; total: number; moving: boolean; onMove: (dir: -1 | 1) => void }) {
   const qc = useQueryClient();
   const refresh = () => { qc.invalidateQueries({ queryKey: ["adminBanners"] }); qc.invalidateQueries({ queryKey: ["banners"] }); };
   const tr = shopTr(banner.translations);
@@ -234,7 +246,14 @@ function BannerForm({ banner, imageUrl }: { banner: Banner; imageUrl: string | n
             </select>
           </label>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-            <label className="block text-xs text-muted-foreground">Sıra<input type="number" className={`${input} mt-1`} value={d.sort} onChange={(e) => setD({ ...d, sort: Number(e.target.value) })} /></label>
+            <div className="min-w-0">
+              <label className="block text-xs text-muted-foreground">Sıra (1 en solda)<input type="number" className={`${input} mt-1`} value={d.sort} onChange={(e) => setD({ ...d, sort: Number(e.target.value) })} /></label>
+              <p className="mt-1 text-[11px] leading-4 text-muted-foreground">Küçük numara ana sayfada önce görünür.</p>
+              <div className="mt-1.5 flex gap-1.5">
+                <button type="button" className={`${ghost} inline-flex items-center gap-1 px-3 py-1.5 text-xs`} disabled={index === 0 || moving} onClick={() => onMove(-1)}><ArrowUp className="h-3.5 w-3.5" />Yukarı</button>
+                <button type="button" className={`${ghost} inline-flex items-center gap-1 px-3 py-1.5 text-xs`} disabled={index >= total - 1 || moving} onClick={() => onMove(1)}><ArrowDown className="h-3.5 w-3.5" />Aşağı</button>
+              </div>
+            </div>
             <label className="block text-xs text-muted-foreground">Renk<span className="mt-1 flex items-center gap-2"><input type="color" aria-label="Reklam rengi" className="h-9 w-12 rounded-lg border border-input bg-background" value={d.color || "#f97316"} onChange={(e) => setD({ ...d, color: e.target.value })} />{d.color && <button type="button" className="text-xs underline" onClick={() => setD({ ...d, color: "" })}>Varsayılan</button>}</span></label>
             <label className="flex items-center gap-2 self-end pb-2 text-sm"><input type="checkbox" checked={d.active} onChange={(e) => setD({ ...d, active: e.target.checked })} />Yayında</label>
           </div>
