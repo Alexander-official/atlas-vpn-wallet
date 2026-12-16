@@ -120,6 +120,13 @@
       "when": 1797460692467,
       "tag": "0016_banners_and_usdt_display_rate",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1797462856508,
+      "tag": "0017_site_look_and_banner_style",
+      "breakpoints": true
     }
   ]
 }

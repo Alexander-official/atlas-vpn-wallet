@@ -56,3 +56,4 @@
 - [x] Ürünlerdeki USDT kuru: 1 USDT = 23 TMT (sahibinin seçimi)
 - [x] Telefonda ürün kartları Yandex Market gibi iki sütunlu ve küçük; 320/393 px ve bilgisayar (3 sütun) doğrulandı
 - [x] Telefon üst başlığındaki müşteri düğmelerini alt çubuğa taşıma, ürün kartlarını üç sütuna küçültme
+- [x] Sipariş yazıları "ürün hazırlanıyor"; reklamlara ikon + arka plan stili; panelden herkese uygulanan 6 renk teması ve 5 arka plan; kart bulanıklıkları kaldırılarak hızlandırma (393 px geçici yöneticiyle doğrulandı, gerçek telefonda hız ölçülmedi)

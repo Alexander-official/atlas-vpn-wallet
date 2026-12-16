@@ -78,7 +78,7 @@ export function Header() {
   );
 
   return (
-    <header className="sticky top-0 z-30 border-b border-border/70 bg-background/90 backdrop-blur-xl">
+    <header className="sticky top-0 z-30 border-b border-border/70 bg-background/95 md:bg-background/90 md:backdrop-blur-xl">
       <div className="mx-auto hidden max-w-6xl items-center gap-3 px-4 py-3.5 sm:flex">
         {brand}
         {navigation}

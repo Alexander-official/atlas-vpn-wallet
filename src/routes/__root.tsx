@@ -18,6 +18,7 @@ import { RegionProvider } from "@/lib/region";
 import { NewYearDecorations } from "@/components/NewYear";
 import { SupportShortcut } from "@/components/SupportShortcut";
 import { ProductNavigation } from "@/components/ProductNavigation";
+import { SiteLookSync } from "@/components/SiteLook";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -119,7 +120,7 @@ function RootShell({ children }: { children: ReactNode }) {
     <html lang="en" suppressHydrationWarning>
       <head>
         <HeadContent />
-        <script dangerouslySetInnerHTML={{ __html: "try{if(localStorage.getItem('theme')!=='light')document.documentElement.classList.add('dark')}catch(e){document.documentElement.classList.add('dark')}" }} />
+        <script dangerouslySetInnerHTML={{ __html: "try{if(localStorage.getItem('theme')!=='light')document.documentElement.classList.add('dark')}catch(e){document.documentElement.classList.add('dark')}try{var d=document.documentElement,t=localStorage.getItem('siteTheme'),b=localStorage.getItem('siteBg');if(t)d.dataset.theme=t;if(b)d.dataset.bg=b}catch(e){}" }} />
       </head>
       <body>
         {children}
@@ -155,6 +156,7 @@ function RootComponent() {
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <I18nProvider>
         <RegionProvider>
+          <SiteLookSync />
           <Header />
           <NewYearDecorations />
           <Outlet />

@@ -49,7 +49,7 @@ function ProductMenu({ pathname, rail, signedIn, admin }: { pathname: string; ra
   const status = isLoading ? <p className="px-3 py-6 text-sm text-muted-foreground" role="status">{t("productMenuLoading")}</p> : isError ? <button type="button" onClick={() => refetch()} className="min-h-11 px-3 text-sm text-primary">{t("productMenuRetry")}</button> : !products.length ? <p className="px-3 py-6 text-sm text-muted-foreground">{t("shopEmpty")}</p> : null;
 
   return <>
-    {rail && <aside className={`product-rail glass-card fixed right-0 top-1/2 z-30 hidden -translate-y-1/2 flex-col overflow-hidden rounded-l-2xl border-r-0 xl:flex ${expanded ? "w-64" : "w-[60px]"}`} aria-label={t("productMenu")}>
+    {rail && <aside className={`product-rail glass-float fixed right-0 top-1/2 z-30 hidden -translate-y-1/2 flex-col overflow-hidden rounded-l-2xl border-r-0 xl:flex ${expanded ? "w-64" : "w-[60px]"}`} aria-label={t("productMenu")}>
       <button type="button" onClick={() => setExpanded(!expanded)} aria-expanded={expanded} aria-controls="desktop-product-links" aria-label={expanded ? t("productMenuCollapse") : t("productMenuExpand")} className="flex min-h-12 shrink-0 items-center justify-center gap-2 border-b border-border text-primary hover:bg-secondary focus-visible:outline-2 focus-visible:outline-ring">
         {expanded ? <><span className="flex-1 pl-4 text-left text-sm font-semibold">{t("shop")}</span><ChevronRight className="mr-3 h-4 w-4" /></> : <ChevronLeft className="h-5 w-5" />}
       </button>
@@ -62,12 +62,12 @@ function ProductMenu({ pathname, rail, signedIn, admin }: { pathname: string; ra
       </nav>
     </aside>}
 
-    {rail && <button type="button" onClick={() => setOpen(true)} className="glass-card fixed bottom-5 left-3.5 z-40 hidden min-h-11 items-center gap-2 rounded-full px-4 text-xs font-semibold text-foreground hover:border-primary/50 focus-visible:outline-2 focus-visible:outline-ring md:inline-flex xl:hidden">
+    {rail && <button type="button" onClick={() => setOpen(true)} className="glass-float fixed bottom-5 left-3.5 z-40 hidden min-h-11 items-center gap-2 rounded-full px-4 text-xs font-semibold text-foreground hover:border-primary/50 focus-visible:outline-2 focus-visible:outline-ring md:inline-flex xl:hidden">
       <LayoutGrid className="h-4 w-4 text-primary" aria-hidden /><span>{t("shop")}</span>
     </button>}
 
     {/* Phone tab bar: every customer destination lives here, icon + name. The chat page keeps its message box at the bottom, so the bar steps aside there. */}
-    {pathname !== "/support" && <nav aria-label={t("bottomNav")} className="phone-nav-island fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)_+_12px)] z-40 mx-auto max-w-md rounded-full border border-border/70 bg-background/90 p-1.5 backdrop-blur-xl md:hidden">
+    {pathname !== "/support" && <nav aria-label={t("bottomNav")} className="phone-nav-island fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)_+_12px)] z-40 mx-auto max-w-md rounded-full border border-border/70 bg-background/95 p-1.5 md:hidden">
       <div className={`grid ${signedIn ? "grid-cols-6" : "grid-cols-4"}`}>
         <Link to="/" aria-current={pathname === "/" ? "page" : undefined} className={tab}><House className="h-5 w-5" aria-hidden /><span className="max-w-full truncate">{t("home")}</span></Link>
         <button type="button" onClick={() => setOpen(true)} aria-haspopup="dialog" aria-current={pathname.startsWith("/product/") ? "page" : undefined} className={tab}><LayoutGrid className="h-5 w-5" aria-hidden /><span className="max-w-full truncate">{t("shop")}</span></button>

@@ -19,10 +19,12 @@ export type Database = {
           active: boolean
           color: string
           created_at: string
+          icon: string
           id: string
           image_path: string | null
           link: string
           sort: number
+          style: string
           translations: NonNullable<Json>
         }
         ComputedFields: never
@@ -30,20 +32,24 @@ export type Database = {
           active?: boolean
           color?: string
           created_at?: string
+          icon?: string
           id?: string
           image_path?: string | null
           link?: string
           sort?: number
+          style?: string
           translations?: NonNullable<Json>
         }
         Update: {
           active?: boolean
           color?: string
           created_at?: string
+          icon?: string
           id?: string
           image_path?: string | null
           link?: string
           sort?: number
+          style?: string
           translations?: NonNullable<Json>
         }
         Relationships: []
@@ -573,6 +579,7 @@ export type Database = {
         Row: {
           enabled: boolean
           key: string
+          text_value: string | null
           updated_at: string
           value: number | null
         }
@@ -580,12 +587,14 @@ export type Database = {
         Insert: {
           enabled?: boolean
           key: string
+          text_value?: string | null
           updated_at?: string
           value?: number | null
         }
         Update: {
           enabled?: boolean
           key?: string
+          text_value?: string | null
           updated_at?: string
           value?: number | null
         }

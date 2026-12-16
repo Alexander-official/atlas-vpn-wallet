@@ -170,6 +170,35 @@
   --holiday-shadow: oklch(0.12 0.025 75);
 }
 
+/* Owner-selected color themes (admin → Vitrin). Each sets only the accent, so every surface keeps its contrast. */
+html[data-theme="crimson"] { --primary: oklch(0.6 0.22 22); --primary-deep: oklch(0.5 0.2 16); --ring: oklch(0.6 0.22 22); }
+html.dark[data-theme="crimson"] { --primary: oklch(0.66 0.22 22); --primary-deep: oklch(0.53 0.21 16); --ring: oklch(0.66 0.22 22); }
+html[data-theme="emerald"] { --primary: oklch(0.58 0.14 160); --primary-deep: oklch(0.48 0.12 168); --ring: oklch(0.58 0.14 160); }
+html.dark[data-theme="emerald"] { --primary: oklch(0.68 0.16 160); --primary-deep: oklch(0.54 0.14 168); --ring: oklch(0.68 0.16 160); }
+html[data-theme="blue"] { --primary: oklch(0.58 0.19 255); --primary-deep: oklch(0.48 0.19 265); --ring: oklch(0.58 0.19 255); }
+html.dark[data-theme="blue"] { --primary: oklch(0.67 0.18 255); --primary-deep: oklch(0.54 0.2 265); --ring: oklch(0.67 0.18 255); }
+html[data-theme="violet"] { --primary: oklch(0.58 0.21 295); --primary-deep: oklch(0.48 0.21 285); --ring: oklch(0.58 0.21 295); }
+html.dark[data-theme="violet"] { --primary: oklch(0.68 0.19 295); --primary-deep: oklch(0.54 0.21 285); --ring: oklch(0.68 0.19 295); }
+html[data-theme="gold"] { --primary: oklch(0.7 0.14 80); --primary-deep: oklch(0.6 0.14 62); --ring: oklch(0.7 0.14 80); --primary-foreground: oklch(0.2 0.02 70); }
+html.dark[data-theme="gold"] { --primary: oklch(0.8 0.14 85); --primary-deep: oklch(0.68 0.15 62); --ring: oklch(0.8 0.14 85); --primary-foreground: oklch(0.2 0.02 70); }
+
+/* Owner-selected page backgrounds. Glows are soft ellipses that fade to transparent well inside the page, so no hard edge or column can appear. */
+html {
+  --page-glow:
+    radial-gradient(ellipse 65% 65% at 88% 4%, color-mix(in oklab, var(--primary) 16%, transparent), transparent 70%),
+    radial-gradient(ellipse 45% 50% at 0% 0%, color-mix(in oklab, var(--primary) 7%, transparent), transparent 75%);
+}
+html[data-bg="spot"] { --page-glow: radial-gradient(ellipse 85% 60% at 50% 0%, color-mix(in oklab, var(--primary) 15%, transparent), transparent 72%); }
+html[data-bg="plain"], html[data-bg="grid"], html[data-bg="dots"] { --page-glow: none; }
+html[data-bg="grid"] body {
+  background-image: linear-gradient(color-mix(in oklab, var(--foreground) 4%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in oklab, var(--foreground) 4%, transparent) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+html[data-bg="dots"] body {
+  background-image: radial-gradient(circle, color-mix(in oklab, var(--foreground) 10%, transparent) 1px, transparent 1.5px);
+  background-size: 22px 22px;
+}
+
 @layer base {
   * {
     border-color: var(--color-border);
@@ -187,7 +216,13 @@
   border: 1px solid var(--border);
   background: linear-gradient(165deg, color-mix(in oklab, var(--foreground) 7%, transparent), color-mix(in oklab, var(--foreground) 2%, transparent));
   box-shadow: inset 0 1px 0 color-mix(in oklab, var(--foreground) 8%, transparent), 0 24px 48px -30px oklch(0 0 0 / 65%);
-  backdrop-filter: blur(24px) saturate(150%);
+}
+
+/* Floating controls sit over scrolling content, so they need a near-opaque surface; cards do not blur at all (a blur per card made phones stutter). */
+@utility glass-float {
+  border: 1px solid var(--border);
+  background: color-mix(in oklab, var(--card) 94%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in oklab, var(--foreground) 8%, transparent), 0 16px 32px -20px oklch(0 0 0 / 65%);
 }
 
 @utility primary-button {
@@ -212,9 +247,8 @@
 }
 
 @utility hero-aurora {
-  background-image:
-    radial-gradient(ellipse 65% 65% at 88% 4%, color-mix(in oklab, var(--primary) 16%, transparent), transparent 70%),
-    radial-gradient(ellipse 45% 50% at 0% 0%, color-mix(in oklab, var(--primary) 7%, transparent), transparent 75%);
+  background-image: var(--page-glow);
+  background-repeat: no-repeat;
 }
 
 @utility card-sheen {
@@ -308,6 +342,7 @@
   background: var(--holiday-champagne);
   box-shadow: 0 0 5px var(--holiday-gold), 0 0 18px color-mix(in oklab, var(--holiday-gold) 45%, transparent);
   animation: bulb-glow 7s ease-in-out infinite;
+  will-change: opacity;
 }
 
 .holiday-corner { position: absolute; top: -6px; width: 310px; height: 175px; }
@@ -357,6 +392,7 @@
   border-radius: 9999px;
   background: color-mix(in oklab, var(--foreground) 48%, transparent);
   animation: snowfall 16s linear infinite;
+  will-change: transform;
 }
 
 .new-year-flake:nth-child(3n) {
@@ -370,8 +406,8 @@
 }
 
 @keyframes bulb-glow {
-  0%, 100% { filter: brightness(0.85); }
-  50% { filter: brightness(1.12); }
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 1; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -393,4 +429,33 @@
 
 @utility banner-shade {
   background: linear-gradient(90deg, oklch(0 0 0 / 0.74), oklch(0 0 0 / 0.2) 70%, transparent);
+}
+
+/* Ad banner looks the owner picks per banner; all tint from the banner's own color. */
+.banner-slide[data-style="glow"] {
+  background: radial-gradient(120% 150% at 100% 0%, color-mix(in oklab, var(--accent-c, var(--primary)) 75%, black), transparent 62%), oklch(0.17 0.01 45);
+}
+.banner-slide[data-style="mesh"] {
+  background:
+    radial-gradient(70% 110% at 0% 100%, color-mix(in oklab, var(--accent-c, var(--primary)) 85%, white), transparent 70%),
+    radial-gradient(70% 110% at 100% 0%, color-mix(in oklab, var(--accent-c, var(--primary)) 55%, oklch(0.55 0.22 300)), transparent 72%),
+    color-mix(in oklab, var(--accent-c, var(--primary)) 38%, black);
+}
+.banner-slide[data-style="stripes"] {
+  background:
+    repeating-linear-gradient(135deg, oklch(1 0 0 / 0.07) 0 14px, transparent 14px 28px),
+    linear-gradient(135deg, color-mix(in oklab, var(--accent-c, var(--primary)) 90%, black), color-mix(in oklab, var(--accent-c, var(--primary)) 45%, black));
+}
+.banner-slide[data-style="dark"] {
+  background: linear-gradient(135deg, oklch(0.22 0.01 45), oklch(0.13 0.01 45));
+  border-color: color-mix(in oklab, var(--accent-c, var(--primary)) 55%, transparent);
+}
+.banner-icon {
+  border-radius: 28%;
+  background: oklch(1 0 0 / 0.16);
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.22);
+}
+.banner-slide[data-style="dark"] .banner-icon {
+  color: var(--accent-c, var(--primary));
+  background: color-mix(in oklab, var(--accent-c, var(--primary)) 16%, transparent);
 }
