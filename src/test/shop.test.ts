@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { shortfall } from "@/lib/shop";
 import { bestDiscount, discountPercent, salePrice, variantDiscount, variantPrice } from "@/lib/shop";
 import { exchangeAmountError, exchangeReceive, fromPrice, pairLabel, payRegion, purchasable, sellable, shopText } from "@/lib/shop";
 
@@ -85,5 +86,14 @@ describe("exchange", () => {
   it("labels the chain on the sending side", () => {
     expect(pairLabel({ from_code: "USDT", to_code: "TMT", chain: "TRC20" })).toBe("USDT (TRC20) → TMT");
     expect(pairLabel({ from_code: "RUB", to_code: "TMT", chain: "" })).toBe("RUB → TMT");
+  });
+});
+
+describe("top-up redirect", () => {
+  it("asks for the missing whole amount only when the balance does not cover the price", () => {
+    expect(shortfall(100, 30)).toBe(70);
+    expect(shortfall(100, 100)).toBe(0);
+    expect(shortfall(75, 200)).toBe(0);
+    expect(shortfall(99.5, 99)).toBe(1);
   });
 });

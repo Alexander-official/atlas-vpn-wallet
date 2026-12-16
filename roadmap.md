@@ -50,3 +50,5 @@
 - [x] Telefon öncelikli ürün kenar menüsü; 320/390 px ve dört dil, masaüstü dar/geniş şerit, ürün geçişi, kapatma ve taşma kontrolleri geçti
 - [x] Kenar menüsüne VPN tarifeleri bağlantısı ekleme; 320/390 px telefonda kapanma ve tarifelere geçiş, 1280 px dar/geniş menü doğrulandı
 - [x] Müşteriye sayfalı işlem geçmişi (sipariş, VPN, manuel/Binance yükleme, döviz) ve kolay erişilen sohbet düğmesi; geçici müşteri ve kontrollü kayıtlarla doğrulandı
+- [x] Müşteriye kişisel profil sayfası (bakiye, Telegram adı, şifre değiştirme) ve bakiye yetmeyince eksik tutarla bakiye yüklemeye yönlendirme; 390 px geçici müşteriyle doğrulandı
+- [x] Müşterinin kendi bakiyesini doğrudan değiştirebilmesi açığı kapatıldı (yalnız Telegram adı ve son görülme yazılabilir); geçmişte kullanılıp kullanılmadığı kontrol edilmedi

@@ -9,7 +9,7 @@ import { categoryKey, money, ProductImage, useProducts } from "@/components/Cata
 import { errKey, useT } from "@/lib/i18n";
 import { useIsAdmin, useProfile, useSession } from "@/lib/auth";
 import { currencyForRegion, useRegion, type Region } from "@/lib/region";
-import { categoryOf, listPrice, PAY_REGIONS, payRegion, purchasable, shopText, variantDiscount, variantPrice } from "@/lib/shop";
+import { categoryOf, listPrice, PAY_REGIONS, payRegion, purchasable, shopText, shortfall, variantDiscount, variantPrice } from "@/lib/shop";
 import { notifyEvent } from "@/lib/notify.functions";
 
 export const Route = createFileRoute("/product/$id")({
@@ -64,6 +64,13 @@ function ProductPage() {
     },
     onError: (e) => {
       const k = errKey(e);
+      if (k === "err_insufficient_balance" && variant) {
+        // The server is the judge of the balance: when it says no, take the buyer straight to top-up.
+        toast.error(t("needTopup"));
+        qc.invalidateQueries({ queryKey: ["profile"] });
+        navigate({ to: "/dashboard", search: { cur: currency, amount: Math.max(1, shortfall(variantPrice(variant, selectedRegion), balance)) }, hash: "topup" });
+        return;
+      }
       toast.error(k ? t(k) : t("err_not_available"));
     },
   });
@@ -77,6 +84,7 @@ function ProductPage() {
   const badge = shopText(product.translations, lang, "badge", product.badge);
   const noteLabel = shopText(product.translations, lang, "note", product.note_label);
   const balance = Number((currency === "rub" ? profile?.balance_rub : profile?.balance_tmt) ?? 0);
+  const need = profile && variant ? shortfall(variantPrice(variant, selectedRegion), balance) : 0;
   const inStock = variant ? (stock?.[variant.id] ?? 0) > 0 : false;
 
   return (
@@ -136,7 +144,13 @@ function ProductPage() {
                     <input value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} required className="mt-2 w-full rounded-2xl border border-input bg-background/60 px-4 py-3 text-base outline-hidden focus:border-primary/60" />
                   </label>
                 )}
-                {!ready ? null : isAdmin ? null : session ? (
+                {!ready ? null : isAdmin ? null : session && need > 0 ? (
+                  <>
+                    <p role="status" className="mt-5 rounded-2xl border border-primary/30 bg-primary/10 px-4 py-3 text-sm leading-6">{t("needTopup")} <b className="whitespace-nowrap">{t("needMore")}: {money(need, currency)}</b></p>
+                    <Link to="/dashboard" search={{ cur: currency, amount: need }} hash="topup" className="primary-button mt-3 grid min-h-12 w-full place-items-center rounded-2xl px-5 text-center text-sm font-semibold">{t("shopTopup")} · {money(need, currency)}</Link>
+                    <div className="mt-3 text-xs text-muted-foreground">{t("shopBalance")}: <b className="text-foreground">{money(balance, currency)}</b></div>
+                  </>
+                ) : session ? (
                   <>
                     <button disabled={buy.isPending} className="primary-button mt-5 min-h-12 w-full rounded-2xl px-5 text-sm font-semibold disabled:opacity-50">
                       {t("buy")}{variant ? ` · ${money(variantPrice(variant, selectedRegion), currency)}` : ""}

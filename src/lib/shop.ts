@@ -60,6 +60,9 @@ export function payRegion(variants: Priced[], preferred: Region): Region {
   return fromPrice(variants, preferred) !== null ? preferred : (PAY_REGIONS.find((r) => fromPrice(variants, r) !== null) ?? preferred);
 }
 
+/** Whole amount the buyer still has to top up before this price is affordable; 0 means the balance covers it. */
+export const shortfall = (price: number | string, balance: number | string) => Math.max(0, Math.ceil(Number(price) - Number(balance)));
+
 export const exchangeReceive = (amount: number, rate: number) => (amount > 0 && rate > 0 ? Math.round(amount * rate * 100) / 100 : 0);
 
 export function exchangeAmountError(amount: number, limits: { min_amount: number; max_amount: number | null }): "bad" | "min" | "max" | null {

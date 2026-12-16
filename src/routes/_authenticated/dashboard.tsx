@@ -1,7 +1,8 @@
 import { createFileRoute, Link, redirect, useNavigate } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowDown, Check, Hourglass, Plus, WalletCards, X } from "lucide-react";
+import { ArrowDown, Check, Hourglass, Plus, UserRound, WalletCards, X } from "lucide-react";
+import { z } from "zod";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { BinanceTopup } from "@/components/BinanceTopup";
@@ -13,9 +14,12 @@ import { purchasePlan } from "@/lib/vpn.functions";
 import { SubscriptionCard } from "@/components/SubscriptionCard";
 import { MyOrders } from "@/components/MyOrders";
 import { notifyEvent } from "@/lib/notify.functions";
-import { currencyForRegion, priceForRegion, useRegion } from "@/lib/region";
+import { currencyForRegion, priceForRegion, useRegion, type Currency } from "@/lib/region";
+import { shortfall } from "@/lib/shop";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
+  // A page that sends the buyer here to top up names the currency and the missing amount.
+  validateSearch: z.object({ cur: z.string().optional(), amount: z.number().optional() }),
   beforeLoad: ({ context }) => { if (context.isAdmin) throw redirect({ to: "/admin" }); },
   head: () => ({ meta: [{ title: "Dashboard — ShopZara" }, { name: "description", content: "Your balance and VPN subscriptions." }, { property: "og:title", content: "Dashboard — ShopZara" }, { property: "og:description", content: "Your balance and VPN subscriptions." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   component: Dashboard,
@@ -29,8 +33,18 @@ function Dashboard() {
   const qc = useQueryClient();
   const navigate = useNavigate();
   const { data: profile } = useProfile(userId);
-  const method = currency;
-  const [amount, setAmount] = useState("");
+  const search = Route.useSearch();
+  const [asked, setAsked] = useState<Currency | null>(search.cur === "rub" || search.cur === "tmt" ? search.cur : null);
+  const method = asked ?? currency;
+  const [amount, setAmount] = useState(search.amount && search.amount > 0 ? String(Math.ceil(search.amount)) : "");
+  const topupRef = useRef<HTMLDivElement>(null);
+  const sendToTopup = (price: number) => {
+    const balance = Number((currency === "rub" ? profile?.balance_rub : profile?.balance_tmt) ?? 0);
+    setAsked(null);
+    setAmount(String(Math.max(1, shortfall(price, balance))));
+    toast.error(t("needTopup"));
+    topupRef.current?.scrollIntoView({ block: "start" });
+  };
   const [welcome, setWelcome] = useState<boolean | null>(null);
   const subscriptionsRef = useRef<HTMLElement>(null);
 
@@ -48,7 +62,7 @@ function Dashboard() {
   const purchase = useServerFn(purchasePlan);
   const notify = useServerFn(notifyEvent);
   const buy = useMutation({
-    mutationFn: async ({ plan, currency }: { plan: string; currency: "rub" | "tmt" }) => {
+    mutationFn: async ({ plan, currency }: { plan: string; currency: "rub" | "tmt"; price: number }) => {
       const r = await purchase({ data: { planId: plan, currency } });
       if (!r.ok) throw new Error(r.error);
       return r.provisioned;
@@ -59,8 +73,9 @@ function Dashboard() {
       qc.invalidateQueries({ queryKey: ["profile"] });
       qc.invalidateQueries({ queryKey: ["subs"] });
     },
-    onError: (e) => {
+    onError: (e, vars) => {
       const k = errKey(e);
+      if (k === "err_insufficient_balance") return sendToTopup(vars.price);
       toast.error(k ? t(k) : e.message);
     },
   });
@@ -88,7 +103,10 @@ function Dashboard() {
   return (
     <main className="hero-aurora">
       <div className="mx-auto max-w-6xl space-y-8 px-3 py-6 sm:space-y-10 sm:px-4 sm:py-12">
-      <Link to="/history" className="glass-card flex min-h-14 items-center justify-between gap-3 rounded-2xl px-5 text-sm font-semibold text-primary">{t("history")}<ArrowDown className="h-4 w-4 -rotate-90" /></Link>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Link to="/profile" className="glass-card grid min-h-14 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-2xl px-5 text-sm font-semibold text-primary"><UserRound className="h-4 w-4" /><span className="truncate">{t("profile")}</span><ArrowDown className="h-4 w-4 -rotate-90" /></Link>
+        <Link to="/history" className="glass-card flex min-h-14 items-center justify-between gap-3 rounded-2xl px-5 text-sm font-semibold text-primary">{t("history")}<ArrowDown className="h-4 w-4 -rotate-90" /></Link>
+      </div>
       <div className="grid gap-4 md:grid-cols-[1fr_1.25fr]">
         <div className={`${card} relative overflow-hidden`}>
           <div className="card-sheen" aria-hidden />
@@ -100,7 +118,7 @@ function Dashboard() {
           <div className="relative mt-2 font-display text-2xl font-semibold text-muted-foreground">{Number(profile?.balance_tmt ?? 0)} <span className="text-base">TMT</span></div>
           <div className="relative mt-7 flex items-center gap-2 border-t border-border pt-4 text-xs text-muted-foreground"><span className="h-2 w-2 rounded-full bg-signal" />ShopZara / Wallet</div>
         </div>
-        <div id="topup" className={`${card} scroll-mt-24`}>
+        <div id="topup" ref={topupRef} className={`${card} scroll-mt-24`}>
           <div className="flex items-center gap-2 font-display text-xl font-bold"><Plus className="h-5 w-5 text-primary" />{t("topup")}</div>
           <div className="mt-5 flex flex-wrap gap-2">
             <span className="rounded-xl border border-primary/40 bg-primary/10 px-4 py-2 text-sm font-medium text-primary">
@@ -113,7 +131,7 @@ function Dashboard() {
             <button disabled={topup.isPending} className="primary-button shrink-0 rounded-2xl px-5 py-3 text-sm font-semibold disabled:opacity-50">{t("sendRequest")}</button>
           </form>
           <p className="mt-2 text-xs leading-5 text-muted-foreground">{t("topupHint")}</p>
-          <BinanceTopup key={currency} currency={currency} userId={userId} />
+          <BinanceTopup key={method} currency={method} userId={userId} />
         </div>
       </div>
 
@@ -143,7 +161,12 @@ function Dashboard() {
         <div className="mb-2 font-mono text-[10px] uppercase tracking-[0.18em] text-primary">ShopZara / VPN</div>
         <h2 className="mb-6 font-display text-3xl font-bold tracking-tight">{t("plans")}</h2>
         <PlansGrid trialUsed={profile?.trial_used ?? false} renderAction={(p) => (
-          <button disabled={buy.isPending} onClick={() => buy.mutate({ plan: p.id, currency })} className="primary-button w-full rounded-xl py-2.5 text-sm font-semibold disabled:opacity-50">
+          <button disabled={buy.isPending} onClick={() => {
+            const price = Number(priceForRegion(p, region ?? "RU"));
+            const balance = Number((currency === "rub" ? profile?.balance_rub : profile?.balance_tmt) ?? 0);
+            if (profile && shortfall(price, balance) > 0) return sendToTopup(price);
+            buy.mutate({ plan: p.id, currency, price });
+          }} className="primary-button w-full rounded-xl py-2.5 text-sm font-semibold disabled:opacity-50">
             {t("buy")} · {priceForRegion(p, region ?? "RU")} {currency === "rub" ? "₽" : "TMT"}
           </button>
         )} />
