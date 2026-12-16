@@ -209,11 +209,11 @@ function BannerForm({ banner, imageUrl, index, total, moving, onMove }: { banner
     <form onSubmit={(e) => { e.preventDefault(); save.mutate(); }} className="glass-card space-y-4 rounded-[24px] p-4 sm:p-5">
       <div className="grid gap-4 sm:grid-cols-[260px_minmax(0,1fr)]">
         <div>
-          <div className="banner-slide relative aspect-[5/2] overflow-hidden rounded-2xl border border-border" data-style={d.style} style={d.color ? { ["--accent-c" as string]: d.color } : undefined}>
+          <div className="banner-slide relative min-h-40 overflow-hidden rounded-2xl border border-border" data-style={d.style} style={d.color ? { ["--accent-c" as string]: d.color } : undefined}>
             {imageUrl && <img src={imageUrl} alt="" className="absolute inset-0 h-full w-full object-cover" />}
             {imageUrl && (t.title || t.text) && <span className="banner-shade absolute inset-0" aria-hidden />}
             <BannerIcon name={d.icon} className="absolute left-3 top-3 h-8 w-8" />
-            <span className="relative flex h-full flex-col justify-end p-3"><b className="block text-sm leading-tight">{t.title}</b><span className="mt-1 line-clamp-2 block text-[11px] opacity-90">{t.text}</span></span>
+            <span className="relative flex min-h-40 flex-col justify-end p-3"><b className="block text-sm leading-tight">{t.title}</b><span className="mt-1 block text-[11px] leading-4 opacity-90">{t.text}</span></span>
           </div>
           <div className="mt-2 flex flex-wrap gap-2">
             <label className={`${ghost} flex cursor-pointer items-center justify-center gap-2`}>

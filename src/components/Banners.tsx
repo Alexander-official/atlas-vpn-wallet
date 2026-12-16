@@ -43,14 +43,14 @@ export function Banners() {
               {b.image_url && <img src={b.image_url} alt={b.title || t("ads")} width={960} height={384} loading={i === 0 ? "eager" : "lazy"} {...(i === 0 ? { fetchPriority: "high" as const } : {})} className="absolute inset-0 h-full w-full object-cover" />}
               {b.image_url && (b.title || b.text) && <span className="banner-shade absolute inset-0" aria-hidden />}
               <BannerIcon name={b.icon} className="absolute left-4 top-4 h-10 w-10 sm:left-6 sm:top-6 sm:h-12 sm:w-12" />
-              <span className="relative flex h-full flex-col justify-end p-4 sm:p-6">
+              <span className="relative flex min-h-40 flex-col justify-end p-4 sm:h-full sm:min-h-0 sm:p-6">
                 {b.title && <span className="block max-w-[85%] font-display text-lg font-bold leading-tight tracking-tight sm:text-2xl">{b.title}</span>}
-                {b.text && <span className="mt-1.5 line-clamp-2 block max-w-[85%] text-xs leading-5 opacity-90 sm:text-sm">{b.text}</span>}
+                {b.text && <span className="mt-1.5 block max-w-full text-xs leading-5 opacity-90 sm:max-w-[85%] sm:text-sm">{b.text}</span>}
               </span>
               {b.href && <span className="absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-full bg-background/25 backdrop-blur-sm" aria-hidden><ArrowUpRight className="h-4 w-4" /></span>}
             </>
           );
-          const shape = `banner-slide relative block aspect-[5/2] shrink-0 snap-center overflow-hidden rounded-[24px] border border-border/60 ${width}`;
+          const shape = `banner-slide relative block min-h-40 shrink-0 snap-center overflow-hidden rounded-[24px] border border-border/60 sm:aspect-[5/2] sm:min-h-0 ${width}`;
           const look = pick(BANNER_STYLES, b.style);
           const style = b.color ? { ["--accent-c" as string]: b.color } : undefined;
           // Admin-typed address: in-site paths and https only (safeBannerLink), so a plain anchor is used.
