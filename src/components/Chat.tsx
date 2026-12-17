@@ -7,6 +7,7 @@ import { useT } from "@/lib/i18n";
 import { isOnline } from "@/lib/auth";
 import { useServerFn } from "@tanstack/react-start";
 import { notifyEvent } from "@/lib/notify.functions";
+import { cn } from "@/lib/utils";
 
 function ChatImage({ path }: { path: string }) {
   const { data } = useQuery({
@@ -28,9 +29,9 @@ export function PresenceLabel({ lastSeen, name }: { lastSeen: string | null | un
   return (
     <div className="flex items-center gap-2">
       <span className={`h-2.5 w-2.5 rounded-full ${on ? "bg-primary" : "bg-muted-foreground/40"}`} />
-      <div>
-        <div className="font-semibold">{name}</div>
-        <div className="font-mono text-xs text-muted-foreground">
+      <div className="min-w-0">
+        <div className="truncate font-semibold">{name}</div>
+        <div className="truncate font-mono text-xs text-muted-foreground">
           {on ? t("online") : lastSeen ? `${t("lastSeen")} ${new Date(lastSeen).toLocaleString()}` : "—"}
         </div>
       </div>
@@ -38,7 +39,19 @@ export function PresenceLabel({ lastSeen, name }: { lastSeen: string | null | un
   );
 }
 
-export function Chat({ threadUserId, meId, header, footer }: { threadUserId: string; meId: string; header: React.ReactNode; footer?: React.ReactNode }) {
+export function Chat({
+  threadUserId,
+  meId,
+  header,
+  footer,
+  className,
+}: {
+  threadUserId: string;
+  meId: string;
+  header: React.ReactNode;
+  footer?: React.ReactNode;
+  className?: string;
+}) {
   const { t } = useT();
   const qc = useQueryClient();
   const [text, setText] = useState("");
@@ -80,7 +93,12 @@ export function Chat({ threadUserId, meId, header, footer }: { threadUserId: str
   });
 
   return (
-    <div className="glass-card flex h-[68dvh] min-h-[400px] flex-col overflow-hidden rounded-[24px] sm:h-[70vh] sm:rounded-[28px]">
+    <div
+      className={cn(
+        "glass-card flex flex-col overflow-hidden",
+        className ?? "h-[68dvh] min-h-[400px] rounded-[24px] sm:h-[70vh] sm:rounded-[28px]",
+      )}
+    >
       <div className="shrink-0 border-b border-border px-3 py-3 sm:px-4">{header}</div>
       {footer}
       <div className="min-h-0 flex-1 space-y-2 overflow-y-auto overscroll-contain p-3 sm:p-4">
@@ -88,7 +106,7 @@ export function Chat({ threadUserId, meId, header, footer }: { threadUserId: str
           const mine = threadUserId === meId ? m.sender_id === meId : m.sender_id !== threadUserId;
           return (
             <div key={m.id} className={`flex ${mine ? "justify-end" : "justify-start"}`}>
-              <div className={`max-w-[86%] space-y-1 rounded-2xl px-3.5 py-2.5 text-sm leading-6 sm:max-w-[80%] sm:text-base ${mine ? "bg-primary text-primary-foreground" : "bg-secondary"}`}>
+              <div className={`max-w-[86%] space-y-1 rounded-2xl px-3.5 py-2.5 text-[15px] leading-6 sm:max-w-[80%] sm:text-base ${mine ? "bg-primary text-primary-foreground" : "bg-secondary"}`}>
                 {m.image_path && <ChatImage path={m.image_path} />}
                 {m.body && <div className="whitespace-pre-wrap break-words [overflow-wrap:anywhere]">{m.body}</div>}
                 <div className="text-right font-mono text-[10px] opacity-60">{new Date(m.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</div>
