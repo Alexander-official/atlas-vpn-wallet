@@ -120,7 +120,7 @@ function RootShell({ children }: { children: ReactNode }) {
     <html lang="en" suppressHydrationWarning>
       <head>
         <HeadContent />
-        <script dangerouslySetInnerHTML={{ __html: "try{if(localStorage.getItem('theme')!=='light')document.documentElement.classList.add('dark')}catch(e){document.documentElement.classList.add('dark')}try{var d=document.documentElement,t=localStorage.getItem('siteTheme'),b=localStorage.getItem('siteBg');if(t)d.dataset.theme=t;if(b)d.dataset.bg=b}catch(e){}" }} />
+        <script dangerouslySetInnerHTML={{ __html: "try{if(localStorage.getItem('theme')!=='light')document.documentElement.classList.add('dark')}catch(e){document.documentElement.classList.add('dark')}try{var d=document.documentElement,t=localStorage.getItem('siteTheme'),b=localStorage.getItem('siteBg');if(t)d.dataset.theme=t;if(b)d.dataset.bg=b;var a=localStorage.getItem('siteAccent');if(t==='custom'&&/^#[0-9a-f]{6}$/.test(a||'')){d.style.setProperty('--primary',a);d.style.setProperty('--ring',a);d.style.setProperty('--primary-deep','color-mix(in oklab, '+a+' 78%, black)')}}catch(e){}" }} />
       </head>
       <body>
         {children}

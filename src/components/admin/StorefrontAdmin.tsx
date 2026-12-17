@@ -7,8 +7,7 @@ import type { Tables } from "@/integrations/supabase/types";
 import { signProductImages, USDT_RATE_KEY } from "@/components/Catalog";
 import { LANGS, type Lang } from "@/lib/i18n";
 import { safeBannerLink, shopTr, usdtPrice } from "@/lib/shop";
-import { applyLook, BACKGROUNDS, BANNER_STYLES, pick, THEMES, type Background, type BannerStyle, type SiteLook, type Theme } from "@/lib/site-look";
-import { SITE_LOOK_KEY, useSiteLook } from "@/components/SiteLook";
+import { BANNER_STYLES, pick, type BannerStyle } from "@/lib/site-look";
 import { BANNER_ICONS, BannerIcon } from "@/components/BannerIcon";
 import { reorderBanners, sortValues } from "@/lib/banner-order";
 
@@ -20,66 +19,10 @@ const LANG_TR: Record<Lang, string> = { ru: "🇷🇺 Rusça", tr: "🇹🇷 Tü
 const fail = (e: Error) => toast.error(e.message);
 
 export function StorefrontAdmin() {
-  return <div className="space-y-6"><SiteLookAdmin /><UsdtRate /><BannersAdmin /></div>;
+  return <div className="space-y-6"><UsdtRate /><BannersAdmin /></div>;
 }
 
-const THEME_TR: Record<Theme, { name: string; swatch: string }> = {
-  orange: { name: "Turuncu", swatch: "oklch(0.73 0.19 52)" },
-  crimson: { name: "Kırmızı", swatch: "oklch(0.66 0.22 22)" },
-  emerald: { name: "Yeşil", swatch: "oklch(0.68 0.16 160)" },
-  blue: { name: "Mavi", swatch: "oklch(0.67 0.18 255)" },
-  violet: { name: "Mor", swatch: "oklch(0.68 0.19 295)" },
-  gold: { name: "Altın", swatch: "oklch(0.8 0.14 85)" },
-};
-const BG_TR: Record<Background, { name: string; hint: string }> = {
-  aurora: { name: "Köşe ışığı", hint: "Sağ üstte yumuşak ışık" },
-  spot: { name: "Üst ışık", hint: "Ortadan üstte tek ışık" },
-  plain: { name: "Düz", hint: "Işıksız, en hafif" },
-  grid: { name: "Kareli", hint: "İnce çizgili ızgara" },
-  dots: { name: "Noktalı", hint: "Küçük noktalar" },
-};
 const STYLE_TR: Record<BannerStyle, string> = { "": "Renk geçişi", glow: "Koyu + ışık", mesh: "Renk bulutu", stripes: "Çizgili", dark: "Koyu sade" };
-
-function SiteLookAdmin() {
-  const qc = useQueryClient();
-  const { data } = useSiteLook();
-  const save = useMutation({
-    mutationFn: async (next: SiteLook) => {
-      const now = new Date().toISOString();
-      for (const [key, text_value] of [["site_theme", next.theme], ["site_background", next.background]] as const) {
-        const { error } = await supabase.from("site_settings").update({ text_value, enabled: true, updated_at: now }).eq("key", key);
-        if (error) throw error;
-      }
-      return next;
-    },
-    onSuccess: (next) => { qc.setQueryData(SITE_LOOK_KEY, next); applyLook(next); toast.success("Görünüm kaydedildi; herkes için değişti"); },
-    onError: fail,
-  });
-  const look = data ?? { theme: THEMES[0], background: BACKGROUNDS[0] };
-  const option = (on: boolean) => `min-h-11 rounded-2xl border px-3 py-2 text-left text-sm transition-colors disabled:opacity-60 ${on ? "border-primary bg-primary/10" : "border-border hover:border-primary/50"}`;
-  return (
-    <section className="glass-card max-w-2xl rounded-[28px] p-5 sm:p-6">
-      <h2 className="font-display text-xl font-bold">Site görünümü</h2>
-      <p className="mt-2 text-sm leading-6 text-muted-foreground">Seçtiğin renk ve arka plan bütün ziyaretçiler için geçerli olur. Açık/koyu seçimi herkesin kendi düğmesinde kalır.</p>
-      <h3 className="mt-5 text-sm font-semibold">Renk teması</h3>
-      <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3" role="radiogroup" aria-label="Renk teması">
-        {THEMES.map((x) => (
-          <button key={x} type="button" role="radio" aria-checked={look.theme === x} disabled={!data || save.isPending} onClick={() => save.mutate({ ...look, theme: x })} className={`${option(look.theme === x)} flex items-center gap-2.5`}>
-            <span className="h-6 w-6 shrink-0 rounded-full border border-border" style={{ background: THEME_TR[x].swatch }} aria-hidden />{THEME_TR[x].name}
-          </button>
-        ))}
-      </div>
-      <h3 className="mt-5 text-sm font-semibold">Arka plan</h3>
-      <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3" role="radiogroup" aria-label="Arka plan">
-        {BACKGROUNDS.map((x) => (
-          <button key={x} type="button" role="radio" aria-checked={look.background === x} disabled={!data || save.isPending} onClick={() => save.mutate({ ...look, background: x })} className={option(look.background === x)}>
-            <span className="block font-medium">{BG_TR[x].name}</span><span className="block text-xs text-muted-foreground">{BG_TR[x].hint}</span>
-          </button>
-        ))}
-      </div>
-    </section>
-  );
-}
 
 function UsdtRate() {
   const qc = useQueryClient();

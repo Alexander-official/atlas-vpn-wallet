@@ -127,6 +127,13 @@
       "when": 1797462856508,
       "tag": "0017_site_look_and_banner_style",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1797465649226,
+      "tag": "0018_site_look_custom_accent_and_photo",
+      "breakpoints": true
     }
   ]
 }

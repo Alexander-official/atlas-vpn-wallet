@@ -170,34 +170,51 @@
   --holiday-shadow: oklch(0.12 0.025 75);
 }
 
-/* Owner-selected color themes (admin → Vitrin). Each sets only the accent, so every surface keeps its contrast. */
-html[data-theme="crimson"] { --primary: oklch(0.6 0.22 22); --primary-deep: oklch(0.5 0.2 16); --ring: oklch(0.6 0.22 22); }
-html.dark[data-theme="crimson"] { --primary: oklch(0.66 0.22 22); --primary-deep: oklch(0.53 0.21 16); --ring: oklch(0.66 0.22 22); }
-html[data-theme="emerald"] { --primary: oklch(0.58 0.14 160); --primary-deep: oklch(0.48 0.12 168); --ring: oklch(0.58 0.14 160); }
-html.dark[data-theme="emerald"] { --primary: oklch(0.68 0.16 160); --primary-deep: oklch(0.54 0.14 168); --ring: oklch(0.68 0.16 160); }
-html[data-theme="blue"] { --primary: oklch(0.58 0.19 255); --primary-deep: oklch(0.48 0.19 265); --ring: oklch(0.58 0.19 255); }
-html.dark[data-theme="blue"] { --primary: oklch(0.67 0.18 255); --primary-deep: oklch(0.54 0.2 265); --ring: oklch(0.67 0.18 255); }
-html[data-theme="violet"] { --primary: oklch(0.58 0.21 295); --primary-deep: oklch(0.48 0.21 285); --ring: oklch(0.58 0.21 295); }
-html.dark[data-theme="violet"] { --primary: oklch(0.68 0.19 295); --primary-deep: oklch(0.54 0.21 285); --ring: oklch(0.68 0.19 295); }
-html[data-theme="gold"] { --primary: oklch(0.7 0.14 80); --primary-deep: oklch(0.6 0.14 62); --ring: oklch(0.7 0.14 80); --primary-foreground: oklch(0.2 0.02 70); }
-html.dark[data-theme="gold"] { --primary: oklch(0.8 0.14 85); --primary-deep: oklch(0.68 0.15 62); --ring: oklch(0.8 0.14 85); --primary-foreground: oklch(0.2 0.02 70); }
+/* Owner-selected color themes (admin → Görünüm). Each sets only the accent, so every surface keeps its contrast.
+   The selectors match any element, not only <html>, so the admin previews can show a theme in a small box. */
+[data-theme="orange"] { --primary: oklch(0.68 0.2 48); --primary-deep: oklch(0.57 0.21 35); --ring: oklch(0.68 0.2 48); --primary-foreground: oklch(0.99 0.003 75); }
+.dark[data-theme="orange"], .dark [data-theme="orange"] { --primary: oklch(0.73 0.19 52); --primary-deep: oklch(0.59 0.22 35); --ring: oklch(0.73 0.19 52); --primary-foreground: oklch(0.99 0.003 75); }
+[data-theme="crimson"] { --primary: oklch(0.6 0.22 22); --primary-deep: oklch(0.5 0.2 16); --ring: oklch(0.6 0.22 22); --primary-foreground: oklch(0.99 0.003 75); }
+.dark[data-theme="crimson"], .dark [data-theme="crimson"] { --primary: oklch(0.66 0.22 22); --primary-deep: oklch(0.53 0.21 16); --ring: oklch(0.66 0.22 22); --primary-foreground: oklch(0.99 0.003 75); }
+[data-theme="emerald"] { --primary: oklch(0.58 0.14 160); --primary-deep: oklch(0.48 0.12 168); --ring: oklch(0.58 0.14 160); --primary-foreground: oklch(0.99 0.003 75); }
+.dark[data-theme="emerald"], .dark [data-theme="emerald"] { --primary: oklch(0.68 0.16 160); --primary-deep: oklch(0.54 0.14 168); --ring: oklch(0.68 0.16 160); --primary-foreground: oklch(0.99 0.003 75); }
+[data-theme="blue"] { --primary: oklch(0.58 0.19 255); --primary-deep: oklch(0.48 0.19 265); --ring: oklch(0.58 0.19 255); --primary-foreground: oklch(0.99 0.003 75); }
+.dark[data-theme="blue"], .dark [data-theme="blue"] { --primary: oklch(0.67 0.18 255); --primary-deep: oklch(0.54 0.2 265); --ring: oklch(0.67 0.18 255); --primary-foreground: oklch(0.99 0.003 75); }
+[data-theme="violet"] { --primary: oklch(0.58 0.21 295); --primary-deep: oklch(0.48 0.21 285); --ring: oklch(0.58 0.21 295); --primary-foreground: oklch(0.99 0.003 75); }
+.dark[data-theme="violet"], .dark [data-theme="violet"] { --primary: oklch(0.68 0.19 295); --primary-deep: oklch(0.54 0.21 285); --ring: oklch(0.68 0.19 295); --primary-foreground: oklch(0.99 0.003 75); }
+[data-theme="gold"] { --primary: oklch(0.7 0.14 80); --primary-deep: oklch(0.6 0.14 62); --ring: oklch(0.7 0.14 80); --primary-foreground: oklch(0.2 0.02 70); }
+.dark[data-theme="gold"], .dark [data-theme="gold"] { --primary: oklch(0.8 0.14 85); --primary-deep: oklch(0.68 0.15 62); --ring: oklch(0.8 0.14 85); --primary-foreground: oklch(0.2 0.02 70); }
 
 /* Owner-selected page backgrounds. Glows are soft ellipses that fade to transparent well inside the page, so no hard edge or column can appear. */
-html {
+html, [data-bg="aurora"] {
   --page-glow:
     radial-gradient(ellipse 65% 65% at 88% 4%, color-mix(in oklab, var(--primary) 16%, transparent), transparent 70%),
     radial-gradient(ellipse 45% 50% at 0% 0%, color-mix(in oklab, var(--primary) 7%, transparent), transparent 75%);
+  --page-pattern: none;
+  --page-pattern-size: auto;
 }
-html[data-bg="spot"] { --page-glow: radial-gradient(ellipse 85% 60% at 50% 0%, color-mix(in oklab, var(--primary) 15%, transparent), transparent 72%); }
-html[data-bg="plain"], html[data-bg="grid"], html[data-bg="dots"] { --page-glow: none; }
-html[data-bg="grid"] body {
-  background-image: linear-gradient(color-mix(in oklab, var(--foreground) 4%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in oklab, var(--foreground) 4%, transparent) 1px, transparent 1px);
-  background-size: 44px 44px;
+[data-bg="spot"] { --page-glow: radial-gradient(ellipse 85% 60% at 50% 0%, color-mix(in oklab, var(--primary) 15%, transparent), transparent 72%); --page-pattern: none; --page-pattern-size: auto; }
+[data-bg="plain"], [data-bg="image"] { --page-glow: none; --page-pattern: none; --page-pattern-size: auto; }
+[data-bg="grid"] {
+  --page-glow: none;
+  --page-pattern: linear-gradient(color-mix(in oklab, var(--foreground) 4%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in oklab, var(--foreground) 4%, transparent) 1px, transparent 1px);
+  --page-pattern-size: 44px 44px;
 }
-html[data-bg="dots"] body {
-  background-image: radial-gradient(circle, color-mix(in oklab, var(--foreground) 10%, transparent) 1px, transparent 1.5px);
-  background-size: 22px 22px;
+[data-bg="dots"] {
+  --page-glow: none;
+  --page-pattern: radial-gradient(circle, color-mix(in oklab, var(--foreground) 10%, transparent) 1px, transparent 1.5px);
+  --page-pattern-size: 22px 22px;
 }
+body { background-image: var(--page-pattern); background-size: var(--page-pattern-size); }
+
+/* The owner's own background photo: one fixed layer behind the page (no fixed background-attachment, which stutters on iPhones), covered by the page color so text stays readable. */
+.site-photo { position: fixed; inset: 0; z-index: -1; pointer-events: none; background-size: cover; background-position: center; }
+.site-photo::after { content: ""; position: absolute; inset: 0; background: color-mix(in oklab, var(--background) var(--photo-dim, 55%), transparent); }
+
+/* Small boxes in admin → Görünüm that show a theme and background exactly as the page would paint them. */
+.look-preview { position: relative; overflow: hidden; background-color: var(--background); background-image: var(--page-glow); background-repeat: no-repeat; color: var(--foreground); }
+.look-pattern { position: absolute; inset: 0; pointer-events: none; background-image: var(--page-pattern); background-size: var(--page-pattern-size); }
+.look-pattern[data-scale="small"] { background-size: 14px 14px; }
 
 @layer base {
   * {

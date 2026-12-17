@@ -67,3 +67,4 @@ use the editor.
 - Money formats stored ₽/TMT values directly; never add display-only currency conversion, except the never-charged "≈ USDT" shop price (`usdtPrice`).
 - Phone navigation: ProductNavigation's bottom tab bar, not header links.
 - Ad banners: images signed only when active; links via `safeBannerLink`.
+- Site look (admin → Görünüm, src/components/admin/LookAdmin.tsx): values come through `buildLook`; theme/background CSS selectors match any element so previews can scope them; the background photo lives under `site/` in the private image bucket and is signed by `getSiteBackgroundUrl` only while selected.
