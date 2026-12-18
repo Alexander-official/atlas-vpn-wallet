@@ -8,8 +8,8 @@ import { toast } from "sonner";
 import { giftPlan } from "@/lib/vpn.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { isOnline, useIsAdmin } from "@/lib/auth";
-import { ChevronRight, Search, X } from "lucide-react";
-import { Chat, PresenceLabel } from "@/components/Chat";
+import { ArrowLeft, ChevronDown, ChevronRight, Search, X } from "lucide-react";
+import { Chat, PresenceLabel, PHONE_FULLSCREEN_CHAT } from "@/components/Chat";
 import type { Tables } from "@/integrations/supabase/types";
 import type { Lang } from "@/lib/i18n";
 import type { PlanTr, TrField } from "@/components/Plans";
@@ -463,14 +463,14 @@ function Chats({ meId }: { meId: string }) {
         })}
       </div>
       {sel ? (
-        <Chat key={sel} threadUserId={sel} meId={meId} header={
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex min-w-0 items-center gap-2"><button className="rounded-lg border border-border px-2 py-1 text-xs md:hidden" onClick={() => setSel(null)}>←</button><PresenceLabel lastSeen={selP?.last_seen} name={selP?.username ?? ""} /></div>
-            <div className="font-mono text-xs text-muted-foreground">
+        <Chat key={sel} threadUserId={sel} meId={meId} className={PHONE_FULLSCREEN_CHAT} header={
+          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
+            <div className="flex min-w-0 items-center gap-2.5"><button type="button" aria-label="Sohbetlere dön" className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-border bg-secondary/60 text-muted-foreground md:hidden" onClick={() => setSel(null)}><ArrowLeft className="h-5 w-5" /></button><PresenceLabel lastSeen={selP?.last_seen} name={selP?.username ?? ""} /></div>
+            <div className="text-right font-mono text-xs leading-5 text-muted-foreground">
               {selP?.tg_username && <a className="text-primary" href={`https://t.me/${selP.tg_username}`} target="_blank" rel="noreferrer">@{selP.tg_username}</a>} · {Number(selP?.balance_rub ?? 0)}₽ / {Number(selP?.balance_tmt ?? 0)} TMT
             </div>
           </div>
-        } footer={<UserTools userId={sel} />} />
+        } footer={<UserTools userId={sel} collapsibleOnPhone />} />
       ) : <div className="hidden rounded-2xl border border-dashed border-border p-10 text-center text-muted-foreground md:block">Bir sohbet seçin</div>}
     </div>
   );
@@ -540,8 +540,9 @@ function GiftVpn({ userId }: { userId: string }) {
   );
 }
 
-function UserTools({ userId, accountTools = true }: { userId: string; accountTools?: boolean }) {
+function UserTools({ userId, accountTools = true, collapsibleOnPhone = false }: { userId: string; accountTools?: boolean; collapsibleOnPhone?: boolean }) {
   const refresh = useAdminRefresh();
+  const [open, setOpen] = useState(false);
   const { data: pending } = useQuery({
     queryKey: ["userTopups", userId],
     refetchInterval: 5000,
@@ -559,7 +560,7 @@ function UserTools({ userId, accountTools = true }: { userId: string; accountToo
   });
   if (!accountTools && !(pending ?? []).length) return null;
   return (
-    <div className={accountTools ? "space-y-2 border-b border-border bg-secondary/40 px-4 py-3" : "space-y-2"}>
+    <div className={accountTools ? `shrink-0 space-y-2 border-b border-border bg-secondary/40 px-3 sm:px-4 ${collapsibleOnPhone ? "py-2 md:py-3" : "py-3"}` : "space-y-2"}>
       {(pending ?? []).map((x) => (
         <div key={x.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-primary/50 bg-card px-3 py-2 text-sm">
           <span>Ödeme talebi: <b>{Number(x.amount)} {x.method === "tmt" ? "TMT" : "₽"}</b></span>
@@ -569,7 +570,13 @@ function UserTools({ userId, accountTools = true }: { userId: string; accountToo
           </span>
         </div>
       ))}
-      {accountTools && <div className="flex flex-col gap-2">
+      {accountTools && collapsibleOnPhone && (
+        <button type="button" aria-expanded={open} onClick={() => setOpen((v) => !v)} className="flex min-h-10 w-full items-center justify-between gap-2 rounded-xl px-1 text-sm font-medium text-muted-foreground md:hidden">
+          <span>Bakiye yükle · VPN hediye et</span>
+          <ChevronDown className={`h-4 w-4 shrink-0 transition-transform ${open ? "rotate-180" : ""}`} />
+        </button>
+      )}
+      {accountTools && <div className={`${collapsibleOnPhone && !open ? "hidden md:flex" : "flex"} flex-col gap-2`}>
         <ManualBalance userId={userId} />
         <GiftVpn userId={userId} />
       </div>}

@@ -39,6 +39,10 @@ export function PresenceLabel({ lastSeen, name }: { lastSeen: string | null | un
   );
 }
 
+/** Phones: the conversation covers the whole screen like a messenger; from md up it is a normal card. */
+export const PHONE_FULLSCREEN_CHAT =
+  "fixed inset-0 z-[60] h-dvh rounded-none border-0 max-md:[background:var(--background)]! md:static md:z-auto md:h-[70vh] md:rounded-[28px] md:border";
+
 export function Chat({
   threadUserId,
   meId,
@@ -99,7 +103,7 @@ export function Chat({
         className ?? "h-[68dvh] min-h-[400px] rounded-[24px] sm:h-[70vh] sm:rounded-[28px]",
       )}
     >
-      <div className="shrink-0 border-b border-border px-3 py-3 sm:px-4">{header}</div>
+      <div className="shrink-0 border-b border-border px-3 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-4">{header}</div>
       {footer}
       <div className="min-h-0 flex-1 space-y-2 overflow-y-auto overscroll-contain p-3 sm:p-4">
         {(msgs ?? []).map((m) => {
