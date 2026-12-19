@@ -87,12 +87,12 @@ function Dashboard() {
       const { data: row, error } = await supabase.from("topups").insert({ user_id: userId, method, amount: a }).select("id").single();
       if (error) throw error;
       notify({ data: { kind: "topup", id: row.id } }).catch(() => {});
-      await supabase.from("messages").insert({ user_id: userId, sender_id: userId, body: `${t("topupMsg")}: ${a} ${method === "rub" ? `₽ (Т-Банк)\n+79600815131\n${t("tbankTopupHint")}` : "TMT"}` });
+      await supabase.from("messages").insert({ user_id: userId, sender_id: userId, channel: "topup", body: `${t("topupMsg")}: ${a} ${method === "rub" ? `₽ (Т-Банк)\n+79600815131\n${t("tbankTopupHint")}` : "TMT"}` });
     },
     onSuccess: () => {
       setAmount("");
       qc.invalidateQueries({ queryKey: ["topups"] });
-      navigate({ to: "/support" });
+      navigate({ to: "/support", search: { chat: "topup" } });
     },
     onError: (e) => toast.error(e.message),
   });

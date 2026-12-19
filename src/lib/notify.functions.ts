@@ -26,9 +26,9 @@ export const notifyEvent = createServerFn({ method: "POST" })
       if (!x || x.user_id !== userId) return { ok: false };
       return await notifyAdmin(`💱 <b>Yeni döviz talebi</b>\n${who}\n${Number(x.amount)} ${esc(x.from_code)}${x.chain ? ` (${esc(x.chain)})` : ""} → ${Number(x.receive_amount)} ${esc(x.to_code)}\nKur: ${Number(x.rate)}\nÖdeme yeri: <code>${esc(x.details)}</code>`, telegram);
     } else {
-      const { data: m } = await supabase.from("messages").select("body, image_path, sender_id, user_id").eq("id", data.id).single();
+      const { data: m } = await supabase.from("messages").select("body, image_path, sender_id, user_id, channel").eq("id", data.id).single();
       if (!m || m.sender_id !== userId || m.user_id !== userId) return { ok: false };
-      return await notifyAdmin(`💬 <b>Destek mesajı</b> — ${who}\n${m.body ? esc(m.body.slice(0, 500)) : "📷 Fotoğraf"}\n\n<code>/reply ${esc(me?.username ?? "")} cevabınız</code>`, telegram);
+      return await notifyAdmin(`${m.channel === "topup" ? "🧾 <b>Para yükleme sohbeti</b>" : "💬 <b>Destek mesajı</b>"} — ${who}\n${m.body ? esc(m.body.slice(0, 500)) : "📷 Fotoğraf"}\n\n<code>/reply ${esc(me?.username ?? "")} cevabınız</code>`, telegram);
     }
     return { ok: false as const, error: "Bildirim gönderilemedi." };
   });

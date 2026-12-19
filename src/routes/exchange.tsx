@@ -53,7 +53,7 @@ function ExchangePage() {
       const { data: id, error } = await supabase.rpc("create_exchange_request", { p_rate: rate.id, p_amount: value, p_details: details });
       if (error) throw error;
       notify({ data: { kind: "exchange", id } }).catch(() => {});
-      await supabase.from("messages").insert({ user_id: userId, sender_id: userId, body: `${t("exchangeMsg")}: ${value} ${pairSide(rate.from_code, rate.chain)} → ${receive} ${rate.to_code}` });
+      await supabase.from("messages").insert({ user_id: userId, sender_id: userId, channel: "support", body: `${t("exchangeMsg")}: ${value} ${pairSide(rate.from_code, rate.chain)} → ${receive} ${rate.to_code}` });
     },
     onSuccess: () => {
       setAmount(""); setDetails("");

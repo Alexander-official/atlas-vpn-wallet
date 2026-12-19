@@ -43,14 +43,21 @@ export function PresenceLabel({ lastSeen, name }: { lastSeen: string | null | un
 export const PHONE_FULLSCREEN_CHAT =
   "fixed inset-0 z-[60] h-dvh rounded-none border-0 max-md:[background:var(--background)]! md:static md:z-auto md:h-[70vh] md:rounded-[28px] md:border";
 
+/** A customer has two separate conversations with the admin: general support and top-up payments (receipts). */
+export const CHAT_CHANNELS = ["support", "topup"] as const;
+export type ChatChannel = (typeof CHAT_CHANNELS)[number];
+export const chatChannel = (value: unknown): ChatChannel => CHAT_CHANNELS.find((c) => c === value) ?? "support";
+
 export function Chat({
   threadUserId,
+  channel = "support",
   meId,
   header,
   footer,
   className,
 }: {
   threadUserId: string;
+  channel?: ChatChannel;
   meId: string;
   header: React.ReactNode;
   footer?: React.ReactNode;
@@ -63,10 +70,10 @@ export function Chat({
   const endRef = useRef<HTMLDivElement>(null);
 
   const { data: msgs } = useQuery({
-    queryKey: ["messages", threadUserId],
+    queryKey: ["messages", threadUserId, channel],
     refetchInterval: 3000,
     queryFn: async () => {
-      const { data, error } = await supabase.from("messages").select("*").eq("user_id", threadUserId).order("created_at").limit(500);
+      const { data, error } = await supabase.from("messages").select("*").eq("user_id", threadUserId).eq("channel", channel).order("created_at").limit(500);
       if (error) throw error;
       return data;
     },
@@ -84,7 +91,7 @@ export function Chat({
         const { error } = await supabase.storage.from("chat-images").upload(image_path, file);
         if (error) throw error;
       }
-      const { data: row, error } = await supabase.from("messages").insert({ user_id: threadUserId, sender_id: meId, body: body || null, image_path }).select("id").single();
+      const { data: row, error } = await supabase.from("messages").insert({ user_id: threadUserId, sender_id: meId, channel, body: body || null, image_path }).select("id").single();
       if (error) throw error;
       if (threadUserId === meId) notify({ data: { kind: "message", id: row.id } }).catch(() => {});
     },

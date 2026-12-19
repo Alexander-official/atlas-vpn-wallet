@@ -64,9 +64,9 @@ export async function handleTelegramUpdate(update: z.infer<typeof telegramUpdate
     if (command === "/user" || command === "/messages") {
       const p = await profile(args[0]);
       if (command === "/messages") {
-        const { data, error } = await supabaseAdmin.from("messages").select("body,image_path,sender_id").eq("user_id", p.id).order("created_at", { ascending: false }).limit(10);
+        const { data, error } = await supabaseAdmin.from("messages").select("body,image_path,sender_id,channel").eq("user_id", p.id).order("created_at", { ascending: false }).limit(10);
         if (error) throw error;
-        await send(`<b>${esc(p.username)} — son mesajlar</b>\n${(data ?? []).reverse().map((m) => `${m.sender_id === p.id ? "Müşteri" : "Yönetici"}: ${esc(m.body ?? "📷 Fotoğraf (sitede açın)")}`).join("\n")}\n\n<code>/reply ${esc(p.username)} mesajınız</code>`);
+        await send(`<b>${esc(p.username)} — son mesajlar</b>\n${(data ?? []).reverse().map((m) => `${m.channel === "topup" ? "🧾 " : ""}${m.sender_id === p.id ? "Müşteri" : "Yönetici"}: ${esc(m.body ?? "📷 Fotoğraf (sitede açın)")}`).join("\n")}\n\n<code>/reply ${esc(p.username)} mesajınız</code>`);
       } else {
         const { data, error } = await supabaseAdmin.from("subscriptions").select("plan_title,expires_at,is_gift").eq("user_id", p.id).order("created_at", { ascending: false }).limit(5);
         if (error) throw error;

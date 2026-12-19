@@ -57,3 +57,13 @@
 - [x] Telefonda ürün kartları Yandex Market gibi iki sütunlu ve küçük; 320/393 px ve bilgisayar (3 sütun) doğrulandı
 - [x] Telefon üst başlığındaki müşteri düğmelerini alt çubuğa taşıma, ürün kartlarını üç sütuna küçültme
 - [x] Sipariş yazıları "ürün hazırlanıyor"; reklamlara ikon + arka plan stili; panelden herkese uygulanan 6 renk teması ve 5 arka plan; kart bulanıklıkları kaldırılarak hızlandırma (393 px geçici yöneticiyle doğrulandı, gerçek telefonda hız ölçülmedi)
+
+## Kırmızı-siyah yeniden tasarım (sahibin gönderdiği görsel)
+- [ ] Destek ve para yükleme sohbetlerini ayır
+- [ ] Ana sayfa: koyu kahraman alanı, güven şeridi, popüler kategoriler, ürün kartları, indirim bandı
+- [ ] Site rengi kırmızı
+- [ ] Ürün sayfası
+- [ ] Giriş / kayıt sayfası
+- [ ] Profil / panel sayfaları
+- [ ] Yönetim paneli
+- [ ] Sepet: sahibin cevabı bekleniyor

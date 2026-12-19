@@ -9,7 +9,7 @@ import { giftPlan } from "@/lib/vpn.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { isOnline, useIsAdmin } from "@/lib/auth";
 import { ArrowLeft, ChevronDown, ChevronRight, Search, X } from "lucide-react";
-import { Chat, PresenceLabel, PHONE_FULLSCREEN_CHAT } from "@/components/Chat";
+import { Chat, PresenceLabel, PHONE_FULLSCREEN_CHAT, chatChannel, type ChatChannel } from "@/components/Chat";
 import type { Tables } from "@/integrations/supabase/types";
 import type { Lang } from "@/lib/i18n";
 import type { PlanTr, TrField } from "@/components/Plans";
@@ -25,7 +25,7 @@ import { BinanceAdmin } from "@/components/BinanceAdmin";
 import { activateTelegramBot, testTelegramNotification } from "@/lib/notify.functions";
 
 export const Route = createFileRoute("/_authenticated/admin")({
-  validateSearch: z.object({ userQ: z.string().optional(), userFilter: z.string().optional(), userSort: z.string().optional(), userPage: z.number().optional(), userId: z.string().optional(), tab: z.string().optional(), chatUser: z.string().optional(), historyPage: z.number().optional() }),
+  validateSearch: z.object({ userQ: z.string().optional(), userFilter: z.string().optional(), userSort: z.string().optional(), userPage: z.number().optional(), userId: z.string().optional(), tab: z.string().optional(), chatUser: z.string().optional(), chatKind: z.string().optional(), historyPage: z.number().optional() }),
   beforeLoad: ({ context }) => { if (!context.isAdmin) throw redirect({ to: "/dashboard" }); },
   head: () => ({ meta: [{ title: "Panel — ShopZara" }, { name: "description", content: "ShopZara." }, { name: "robots", content: "noindex" }, { property: "og:title", content: "ShopZara" }, { property: "og:description", content: "ShopZara." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   component: AdminPage,
@@ -434,27 +434,31 @@ function Chats({ meId }: { meId: string }) {
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   const sel = search.chatUser ?? null;
-  const setSel = (id: string | null) => navigate({ to: ".", search: (prev) => ({ ...prev, chatUser: id ?? undefined }) });
+  const kind = chatChannel(search.chatKind);
+  const setSel = (id: string | null, k: ChatChannel = "support") => navigate({ to: ".", search: (prev) => { const { chatUser: _u, chatKind: _k, ...rest } = prev; return { ...rest, ...(id ? { chatUser: id } : {}), ...(id && k === "topup" ? { chatKind: k } : {}) }; } });
   const { data: threads } = useQuery({
     queryKey: ["threads"],
     refetchInterval: 5000,
     queryFn: async () => {
-      const { data } = await supabase.from("messages").select("user_id, created_at, body, sender_id").order("created_at", { ascending: false }).limit(1000);
-      const seen = new Map<string, { last: string; body: string | null; fromUser: boolean }>();
-      for (const m of data ?? []) if (!seen.has(m.user_id)) seen.set(m.user_id, { last: m.created_at, body: m.body, fromUser: m.sender_id === m.user_id });
-      return [...seen.entries()];
+      const { data } = await supabase.from("messages").select("user_id, created_at, body, sender_id, channel").order("created_at", { ascending: false }).limit(1000);
+      // One row per customer and chat: support and top-up conversations are answered separately.
+      const seen = new Map<string, { uid: string; channel: ChatChannel; body: string | null; fromUser: boolean }>();
+      for (const m of data ?? []) { const key = `${m.user_id}:${m.channel}`; if (!seen.has(key)) seen.set(key, { uid: m.user_id, channel: chatChannel(m.channel), body: m.body, fromUser: m.sender_id === m.user_id }); }
+      return [...seen.values()];
     },
   });
   const selP = sel ? profiles?.[sel] : undefined;
   return (
     <div className="grid gap-4 md:grid-cols-[280px_1fr]">
       <div className={`${sel ? "hidden md:block" : "block"} max-h-[70vh] space-y-1 overflow-y-auto rounded-2xl border border-border bg-card p-2`}>
-        {(threads ?? []).map(([uid, info]) => {
+        {(threads ?? []).map((info) => {
+          const uid = info.uid;
+          const on = sel === uid && kind === info.channel;
           const p = profiles?.[uid];
           return (
-            <button key={uid} onClick={() => setSel(uid)} className={`block w-full rounded-xl p-3 text-left ${sel === uid ? "bg-secondary" : "hover:bg-secondary/60"}`}>
+            <button key={`${uid}:${info.channel}`} onClick={() => setSel(uid, info.channel)} className={`block w-full rounded-xl p-3 text-left ${on ? "bg-secondary" : "hover:bg-secondary/60"}`}>
               <div className="flex items-center justify-between gap-2">
-                <span className="truncate font-semibold">{p?.username ?? "…"}</span>
+                <span className="flex min-w-0 items-center gap-2"><span className="truncate font-semibold">{p?.username ?? "…"}</span><span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${info.channel === "topup" ? "bg-primary/15 text-primary" : "bg-secondary text-muted-foreground"}`}>{info.channel === "topup" ? "Para yükleme" : "Destek"}</span></span>
                 {info.fromUser && <span className="h-2 w-2 shrink-0 rounded-full bg-primary" />}
               </div>
               <div className="truncate text-xs text-muted-foreground">{info.body ?? "📷"}</div>
@@ -463,9 +467,9 @@ function Chats({ meId }: { meId: string }) {
         })}
       </div>
       {sel ? (
-        <Chat key={sel} threadUserId={sel} meId={meId} className={PHONE_FULLSCREEN_CHAT} header={
+        <Chat key={`${sel}:${kind}`} threadUserId={sel} channel={kind} meId={meId} className={PHONE_FULLSCREEN_CHAT} header={
           <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
-            <div className="flex min-w-0 items-center gap-2.5"><button type="button" aria-label="Sohbetlere dön" className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-border bg-secondary/60 text-muted-foreground md:hidden" onClick={() => setSel(null)}><ArrowLeft className="h-5 w-5" /></button><PresenceLabel lastSeen={selP?.last_seen} name={selP?.username ?? ""} /></div>
+            <div className="flex min-w-0 items-center gap-2.5"><button type="button" aria-label="Sohbetlere dön" className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-border bg-secondary/60 text-muted-foreground md:hidden" onClick={() => setSel(null)}><ArrowLeft className="h-5 w-5" /></button><PresenceLabel lastSeen={selP?.last_seen} name={`${selP?.username ?? ""} · ${kind === "topup" ? "Para yükleme" : "Destek"}`} /></div>
             <div className="text-right font-mono text-xs leading-5 text-muted-foreground">
               {selP?.tg_username && <a className="text-primary" href={`https://t.me/${selP.tg_username}`} target="_blank" rel="noreferrer">@{selP.tg_username}</a>} · {Number(selP?.balance_rub ?? 0)}₽ / {Number(selP?.balance_tmt ?? 0)} TMT
             </div>

@@ -233,6 +233,7 @@ export type Database = {
       messages: {
         Row: {
           body: string | null
+          channel: string
           created_at: string
           id: string
           image_path: string | null
@@ -242,6 +243,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           body?: string | null
+          channel: string
           created_at?: string
           id?: string
           image_path?: string | null
@@ -250,6 +252,7 @@ export type Database = {
         }
         Update: {
           body?: string | null
+          channel?: string
           created_at?: string
           id?: string
           image_path?: string | null

@@ -100,10 +100,15 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+  --color-stage: var(--stage);
+  --color-stage-foreground: var(--stage-foreground);
 }
 
 :root {
   --radius: 1rem;
+  /* Always-dark showcase surfaces (home hero, sale band): the same in the light and dark look. */
+  --stage: oklch(0.12 0.012 20);
+  --stage-foreground: oklch(0.97 0.005 60);
   --background: oklch(0.97 0.008 75);
   --foreground: oklch(0.19 0.012 45);
   --card: oklch(0.985 0.006 75);
